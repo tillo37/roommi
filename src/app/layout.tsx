@@ -34,9 +34,16 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>
-          <Providers>{children}</Providers>
-        </NextIntlClientProvider>
+        {/*
+          Not a <div> on purpose: browser extensions (e.g. Dark Reader) inject their own <div> into <body>
+          before React hydrates. React 19 skips unexpected <body> children only when the tag differs, so a
+          div here would be "matched" against the injected one and fail hydration.
+        */}
+        <jip-app className="contents">
+          <NextIntlClientProvider>
+            <Providers>{children}</Providers>
+          </NextIntlClientProvider>
+        </jip-app>
       </body>
     </html>
   );

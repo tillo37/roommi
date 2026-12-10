@@ -37,9 +37,11 @@ import { Button } from "@/components/ui/button";
 import { getRepository } from "@/lib/data";
 import { formatManwon, m2ToPyeong, monthlyTotal } from "@/lib/domain/money";
 import { ROOM_TYPE_TERM } from "@/lib/domain/terms";
+import type { UiLocale } from "@/lib/domain/types";
 import { mockTransitEstimate } from "@/lib/domain/geo";
 import { leaseFit } from "@/lib/domain/lease-fit";
 import { universityName } from "@/lib/domain/universities";
+import { localizeListings } from "@/lib/listings/localize";
 import { getCurrentUser } from "@/lib/session";
 import { getStudentContext } from "@/lib/student-context";
 
@@ -48,7 +50,9 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const listing = await getRepository().getListing(id);
-  return { title: listing?.title ?? "Listing" };
+  if (!listing) return { title: "Listing" };
+  const { listings } = await localizeListings([listing], (await getLocale()) as UiLocale);
+  return { title: listings[0].title };
 }
 
 function Fact({ icon, label, children }: { icon: ReactNode; label: ReactNode; children: ReactNode }) {
@@ -66,9 +70,12 @@ function Fact({ icon, label, children }: { icon: ReactNode; label: ReactNode; ch
 export default async function ListingPage({ params }: Props) {
   const { id } = await params;
   const repo = getRepository();
-  const listing = await repo.getListing(id);
+  const raw = await repo.getListing(id);
   const user = await getCurrentUser();
-  if (!listing || (listing.status !== "published" && listing.ownerId !== user.id)) notFound();
+  if (!raw || (raw.status !== "published" && raw.ownerId !== user.id)) notFound();
+  const localized = await localizeListings([raw], (await getLocale()) as UiLocale, { description: true });
+  const listing = localized.listings[0];
+  const textMeta = localized.meta.get(listing.id)!;
   const [owner, favoriteIds, ctx] = await Promise.all([
     repo.getProfile(listing.ownerId),
     repo.listFavoriteIds(user.id),
@@ -78,6 +85,7 @@ export default async function ListingPage({ params }: Props) {
   const pendingRequest = myRequests.some((r) => r.status === "pending");
   const t = await getTranslations();
   const locale = await getLocale();
+  const showOriginalNote = !textMeta.descriptionTranslated;
   const commute = ctx.campus ? mockTransitEstimate(listing, ctx.campus) : null;
   const fit = ctx.window ? leaseFit(listing, ctx.window) : null;
   const fmtDate = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00`), { month: "short", day: "numeric", year: "numeric" });
@@ -238,7 +246,10 @@ export default async function ListingPage({ params }: Props) {
 
       <section aria-labelledby="about" className="space-y-2">
         <h2 id="about" className="font-heading text-lg font-bold">{t("listing.about")}</h2>
-        <p className="leading-relaxed whitespace-pre-line text-foreground/90">{listing.description}</p>
+        {showOriginalNote && (
+          <p className="text-xs text-muted-foreground">{t("listing.originalLanguage", { language: t(`languages.${textMeta.source}`) })}</p>
+        )}
+        <p lang={showOriginalNote ? textMeta.source : undefined} className="leading-relaxed whitespace-pre-line text-foreground/90">{listing.description}</p>
       </section>
 
       <ChecklistCard checklist={listing.checklist} />

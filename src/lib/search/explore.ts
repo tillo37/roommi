@@ -1,7 +1,9 @@
 import "server-only";
 import { getLocale } from "next-intl/server";
 import { getRepository } from "@/lib/data";
+import { localizeListings } from "@/lib/listings/localize";
 import type { ListingSort } from "@/lib/data/repository";
+import type { UiLocale } from "@/lib/domain/types";
 import { universityName } from "@/lib/domain/universities";
 import { parseExploreParams, type ExploreQuery, type SearchParams } from "@/lib/explore-params";
 import { getCurrentUser } from "@/lib/session";
@@ -43,10 +45,12 @@ export async function loadExplore(sp: SearchParams): Promise<ExploreData> {
     fitsProgram: query.fitsProgram,
     sortByCommute: query.sort === "commute_asc" || (query.sortIsDefault && ctx.campus !== null),
   });
+  const localized = await localizeListings(results.map((r) => r.listing), locale as UiLocale);
+  const localizedResults = results.map((r, i) => ({ ...r, listing: localized.listings[i] }));
   return {
     query,
     ctx,
-    results,
+    results: localizedResults,
     favoriteIds: new Set(favoriteIds),
     campusName: ctx.campus ? universityName(ctx.campus, locale) : null,
     filterProps: {

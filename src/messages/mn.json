@@ -248,7 +248,8 @@
       "max_lease_too_short": "Дээд хугацаа {months} сар — сургалт дуусахаас өмнө сунгах эсвэл нүүх хэрэгтэй."
     },
     "leaseMonthsRange": "{min}–{max} сар",
-    "leaseMonthsOpen": "{min}+ сар"
+    "leaseMonthsOpen": "{min}+ сар",
+    "originalLanguage": "Байрны эзний бичсэнээр, {language} хэлээр харуулж байна."
   },
   "viewing": {
     "title": "Үзэх хүсэлт",

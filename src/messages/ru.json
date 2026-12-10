@@ -248,7 +248,8 @@
       "max_lease_too_short": "Максимальный срок {months} мес. — придётся продлить договор или переехать до конца учёбы."
     },
     "leaseMonthsRange": "{min}–{max} мес.",
-    "leaseMonthsOpen": "от {min} мес."
+    "leaseMonthsOpen": "от {min} мес.",
+    "originalLanguage": "Показано в оригинале арендодателя: {language}."
   },
   "viewing": {
     "title": "Запись на просмотр",

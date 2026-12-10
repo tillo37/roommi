@@ -248,7 +248,8 @@
       "max_lease_too_short": "Thời hạn tối đa {months} tháng — bạn cần gia hạn hoặc chuyển đi trước khi khóa học kết thúc."
     },
     "leaseMonthsRange": "{min}–{max} tháng",
-    "leaseMonthsOpen": "Từ {min} tháng"
+    "leaseMonthsOpen": "Từ {min} tháng",
+    "originalLanguage": "Hiển thị nguyên văn chủ nhà viết, bằng {language}."
   },
   "viewing": {
     "title": "Đặt lịch xem nhà",

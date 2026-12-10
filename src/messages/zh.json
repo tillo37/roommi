@@ -248,7 +248,8 @@
       "max_lease_too_short": "最长租期 {months} 个月 — 课程结束前需要续租或搬走。"
     },
     "leaseMonthsRange": "{min}–{max} 个月",
-    "leaseMonthsOpen": "{min} 个月以上"
+    "leaseMonthsOpen": "{min} 个月以上",
+    "originalLanguage": "按房东原文显示（{language}）。"
   },
   "viewing": {
     "title": "申请看房",

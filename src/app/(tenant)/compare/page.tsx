@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { CompareFromStore, CompareRemove } from "@/components/listings/compare-remove";
 import { getRepository } from "@/lib/data";
 import { formatManwon, m2ToPyeong, monthlyTotal } from "@/lib/domain/money";
-import type { Listing } from "@/lib/domain/types";
+import type { Listing, UiLocale } from "@/lib/domain/types";
+import { localizeListings } from "@/lib/listings/localize";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {
@@ -15,7 +16,7 @@ export async function generateMetadata() {
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ ids?: string }> }) {
   const { ids: raw } = await searchParams;
   const ids = (raw ?? "").split(",").filter(Boolean).slice(0, 3);
-  const listings = await getRepository().getListingsByIds(ids);
+  const { listings } = await localizeListings(await getRepository().getListingsByIds(ids), (await getLocale()) as UiLocale);
   const t = await getTranslations();
   const format = await getFormatter();
 

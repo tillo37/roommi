@@ -248,7 +248,8 @@
       "max_lease_too_short": "Maximum lease is {months} months — you'd need to renew or move before your program ends."
     },
     "leaseMonthsRange": "{min}–{max} months",
-    "leaseMonthsOpen": "{min}+ months"
+    "leaseMonthsOpen": "{min}+ months",
+    "originalLanguage": "Shown as the landlord wrote it, in {language}."
   },
   "viewing": {
     "title": "Request a viewing",

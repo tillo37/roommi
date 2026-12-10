@@ -248,7 +248,8 @@
       "max_lease_too_short": "최대 계약 기간이 {months}개월입니다 — 학업이 끝나기 전에 갱신하거나 이사해야 합니다."
     },
     "leaseMonthsRange": "{min}–{max}개월",
-    "leaseMonthsOpen": "{min}개월 이상"
+    "leaseMonthsOpen": "{min}개월 이상",
+    "originalLanguage": "집주인이 작성한 원문({language})으로 표시됩니다."
   },
   "viewing": {
     "title": "방문 요청",

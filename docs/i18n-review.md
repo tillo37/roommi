@@ -14,7 +14,7 @@ All other bundles are machine-translated and **must be reviewed by a native spea
 | ru | `src/messages/ru.json` | // TODO: native review (kept as 7th locale, see PLAN.md Decisions) |
 
 Also machine-translated: the glossary in `src/lib/domain/terms-i18n.ts` (zh/vi/ru/uz/mn) and the chat
-quick-reply templates in `src/lib/translation/templates.ts`.
+quick-reply templates in `src/lib/translation/templates.ts`, and the seed listing titles in `src/lib/data/mock/listing-i18n.ts` (real listings are machine-translated by Claude when `ANTHROPIC_API_KEY` is set).
 
 Rules:
 - Every new key goes into **all** bundles in the same commit (`src/i18n/i18n-keys.test.ts` enforces key + placeholder parity).

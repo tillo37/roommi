@@ -248,7 +248,8 @@
       "max_lease_too_short": "Maksimal muddat {months} oy — o'qish tugashidan oldin uzaytirish yoki ko'chish kerak bo'ladi."
     },
     "leaseMonthsRange": "{min}–{max} oy",
-    "leaseMonthsOpen": "{min}+ oy"
+    "leaseMonthsOpen": "{min}+ oy",
+    "originalLanguage": "Uy egasi yozganidek, {language} tilida ko'rsatilgan."
   },
   "viewing": {
     "title": "Ko'rishni so'rash",

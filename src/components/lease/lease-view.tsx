@@ -89,7 +89,7 @@ export async function LeaseView({ leaseId }: { leaseId: string }) {
           <div>
             <h2 id="rent" className="font-heading text-lg font-bold">{t("lease.rentSchedule")}</h2>
             <p className="text-sm text-muted-foreground">
-              <Term k="monthlyRent">월세</Term> ₩{formatManwon(lease.monthlyRent)} + <Term k="maintenanceFee">관리비</Term> ₩{formatManwon(lease.maintenanceFee)}
+              <Term k="monthlyRent">{t("common.rent")}</Term> ₩{formatManwon(lease.monthlyRent)} + <Term k="maintenanceFee">{t("common.maintenance")}</Term> ₩{formatManwon(lease.maintenanceFee)}
             </p>
           </div>
           {next ? (

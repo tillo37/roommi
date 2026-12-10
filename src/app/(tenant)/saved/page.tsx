@@ -1,7 +1,9 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CompareBar } from "@/components/listings/compare-bar";
 import { ListingCard } from "@/components/listings/listing-card";
 import { getRepository } from "@/lib/data";
+import { localizeListings } from "@/lib/listings/localize";
+import type { UiLocale } from "@/lib/domain/types";
 import { getCurrentUser } from "@/lib/session";
 
 export async function generateMetadata() {
@@ -13,7 +15,7 @@ export default async function SavedPage() {
   const user = await getCurrentUser();
   const repo = getRepository();
   const ids = await repo.listFavoriteIds(user.id);
-  const listings = await repo.getListingsByIds(ids);
+  const { listings } = await localizeListings(await repo.getListingsByIds(ids), (await getLocale()) as UiLocale);
   const t = await getTranslations("explore");
   return (
     <div className="space-y-4">
