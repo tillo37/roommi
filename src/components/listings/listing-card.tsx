@@ -1,4 +1,4 @@
-import { Building2, CalendarCheck, Footprints, MapPin, Ruler, TrainFront } from "lucide-react";
+import { BadgeCheck, Building2, CalendarCheck, Footprints, MapPin, Ruler, TrainFront } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { m2ToPyeong } from "@/lib/domain/money";
@@ -32,7 +32,7 @@ export function ListingCard({
   const t = useTranslations();
   const cover = listing.photos[0];
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-shadow hover:shadow-md">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         <Link href={`/listings/${listing.id}`} tabIndex={-1} aria-hidden>
           {cover && (
@@ -90,8 +90,18 @@ export function ListingCard({
             {listing.isSemiBasement ? t("common.basement") : t("common.floor", { floor: listing.floor })}
           </span>
         </p>
+        <ul className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+          {listing.landlordVerified && (
+            <li className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-success">
+              <BadgeCheck className="size-3" aria-hidden />
+              {t("listing.verifiedLandlord")}
+            </li>
+          )}
+          {listing.furnished && <li className="rounded-full bg-muted px-2 py-0.5">{t("listing.furnished")}</li>}
+          {listing.acceptsSemesterLease && <li className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">{t("listing.semesterOk")}</li>}
+        </ul>
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <FlagBadges flags={listing.flags} max={2} />
+          <FlagBadges flags={listing.flags} max={1} />
           <CompareToggle listingId={listing.id} className="relative z-10 shrink-0" />
         </div>
       </div>

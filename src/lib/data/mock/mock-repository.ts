@@ -167,6 +167,11 @@ export function matchesFilter(l: Listing, f: ListingFilter): boolean {
   if (f.excludeSemiBasement && l.isSemiBasement) return false;
   if (f.includeJeonse === false && l.monthlyRent === 0) return false;
   if (f.furnished && !l.furnished) return false;
+  if (f.stayMonths !== undefined) {
+    if (f.stayMonths <= 6 && !l.acceptsSemesterLease) return false;
+    if (f.stayMonths > 6 && l.minLeaseMonths > f.stayMonths) return false;
+    if (l.maxLeaseMonths !== null && l.maxLeaseMonths < f.stayMonths) return false;
+  }
   if (f.landlordVerified && !l.landlordVerified) return false;
   if (f.foreignStudentsOnly && !l.acceptsForeignStudents) return false;
   if (f.query) {

@@ -946,5 +946,82 @@
       "glossary": "Thuật ngữ thuê nhà",
       "signUp": "Đăng ký"
     }
+  },
+  "home": {
+    "title": "Nhà gần trường, bằng ngôn ngữ của bạn",
+    "subtitle": "Phòng cho du học sinh — từ 1 học kỳ đến khi tốt nghiệp. Thuê trực tiếp, chat bằng ngôn ngữ của bạn.",
+    "university": "Trường",
+    "anyUniversity": "Mọi trường",
+    "moveIn": "Tháng chuyển vào",
+    "stay": "Thời gian ở",
+    "anyStay": "Bất kỳ",
+    "staySemester": "1 học kỳ",
+    "stayYear": "1 năm",
+    "stayGraduation": "Đến khi tốt nghiệp",
+    "search": "Tìm",
+    "chips": {
+      "studio": "원룸 Phòng đơn",
+      "twoRoom": "투룸 Hai phòng",
+      "officetel": "Officetel",
+      "shareHouse": "Nhà chung",
+      "furnished": "Có nội thất",
+      "lowDeposit": "Cọc thấp / không cọc"
+    },
+    "how": {
+      "title": "Cách hoạt động",
+      "find": {
+        "title": "Tìm gần trường",
+        "text": "Xem thời gian đi bộ và phương tiện công cộng đến trường cho mỗi phòng."
+      },
+      "chat": {
+        "title": "Chat bằng ngôn ngữ của bạn",
+        "text": "Tin nhắn được dịch hai chiều: chủ nhà đọc tiếng Hàn, bạn đọc ngôn ngữ của mình."
+      },
+      "move": {
+        "title": "Chuyển vào an toàn",
+        "text": "Chủ nhà đã xác minh, hợp đồng theo lịch học và danh sách giấy tờ."
+      }
+    },
+    "rows": {
+      "near": "Gần {campus}",
+      "newest": "Mới đăng",
+      "lowDeposit": "Phòng cọc thấp",
+      "inha": "Gần Đại học Inha",
+      "songdo": "Khu đại học quốc tế Songdo"
+    },
+    "seeAll": "Xem tất cả",
+    "trust": {
+      "title": "Vì sao sinh viên chọn Roommi",
+      "comingSoon": "Sắp ra mắt",
+      "verified": {
+        "title": "Chủ nhà đã xác minh",
+        "text": "Chủ nhà xác minh danh tính và số điện thoại trước khi nhận hợp đồng."
+      },
+      "paperwork": {
+        "title": "Hợp đồng song ngữ + hỗ trợ ARC",
+        "text": "Giải thích điều khoản bằng ngôn ngữ của bạn và danh sách đăng ký ARC, địa chỉ."
+      },
+      "deposit": {
+        "title": "Bảo vệ tiền cọc",
+        "text": "Chúng tôi đang chuẩn bị bảo vệ tiền cọc cùng đối tác được cấp phép."
+      }
+    },
+    "reviews": {
+      "title": "Sinh viên nói gì",
+      "sampleNote": "Đánh giá mẫu cho bản demo — không phải từ người dùng thật.",
+      "sample": "Mẫu",
+      "r1": {
+        "quote": "Mình tìm được phòng đủ nội thất cách Inha 6 phút trước cả khi đến Hàn Quốc.",
+        "who": "Sinh viên trao đổi, Inha (mẫu)"
+      },
+      "r2": {
+        "quote": "Chủ nhà viết tiếng Hàn, mình đọc tiếng Việt. Không hiểu lầm gì về tiền cọc.",
+        "who": "Học viên thạc sĩ, Songdo (mẫu)"
+      },
+      "r3": {
+        "quote": "Hợp đồng một học kỳ đúng là thứ mình cần cho kỳ trao đổi.",
+        "who": "Sinh viên trao đổi, SUNY Korea (mẫu)"
+      }
+    }
   }
 }

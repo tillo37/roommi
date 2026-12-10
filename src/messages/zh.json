@@ -946,5 +946,82 @@
       "glossary": "韩国租房术语",
       "signUp": "注册"
     }
+  },
+  "home": {
+    "title": "校园附近的家，用你的语言",
+    "subtitle": "留学生房源 — 从一个学期到毕业。直接向房东租房，用你的语言聊天。",
+    "university": "大学",
+    "anyUniversity": "任意大学",
+    "moveIn": "入住月份",
+    "stay": "居住时长",
+    "anyStay": "不限",
+    "staySemester": "一个学期",
+    "stayYear": "一年",
+    "stayGraduation": "直到毕业",
+    "search": "搜索",
+    "chips": {
+      "studio": "원룸 单间",
+      "twoRoom": "两室",
+      "officetel": "Officetel 公寓",
+      "shareHouse": "合租屋",
+      "furnished": "带家具",
+      "lowDeposit": "低/无押金"
+    },
+    "how": {
+      "title": "使用方法",
+      "find": {
+        "title": "在校园附近找房",
+        "text": "每个房源都显示到学校的步行和公交时间。"
+      },
+      "chat": {
+        "title": "用你的语言聊天",
+        "text": "消息双向翻译，房东读韩语，你读自己的语言。"
+      },
+      "move": {
+        "title": "安心入住",
+        "text": "认证房东、按学期安排的租期和材料清单。"
+      }
+    },
+    "rows": {
+      "near": "{campus} 附近",
+      "newest": "最新房源",
+      "lowDeposit": "低押金精选",
+      "inha": "仁荷大学附近",
+      "songdo": "松岛国际校园"
+    },
+    "seeAll": "查看全部",
+    "trust": {
+      "title": "学生为什么选择 Roommi",
+      "comingSoon": "即将推出",
+      "verified": {
+        "title": "认证房东",
+        "text": "房东在接受租约前需验证身份和手机号。"
+      },
+      "paperwork": {
+        "title": "双语合同 + 外国人登录证帮助",
+        "text": "用你的语言解释合同条款，并提供登录证和地址登记清单。"
+      },
+      "deposit": {
+        "title": "押金保护",
+        "text": "我们正在与持牌合作伙伴准备押金保护服务。"
+      }
+    },
+    "reviews": {
+      "title": "学生怎么说",
+      "sampleNote": "本演示的示例评价，并非真实用户。",
+      "sample": "示例",
+      "r1": {
+        "quote": "还没到韩国，我就找到了离仁荷大学 6 分钟的带家具房间。",
+        "who": "交换生，仁荷大学（示例）"
+      },
+      "r2": {
+        "quote": "房东用韩语写，我用越南语读，押金方面没有任何误会。",
+        "who": "硕士生，松岛（示例）"
+      },
+      "r3": {
+        "quote": "一个学期的租约正好适合我的交换学期。",
+        "who": "交换生，SUNY Korea（示例）"
+      }
+    }
   }
 }

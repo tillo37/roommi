@@ -40,7 +40,10 @@ export function parseExploreParams(sp: SearchParams): ExploreQuery {
   const roomTypes = list<RoomType>(sp.types, ROOM_TYPES);
   const flags = list<ForeignerFlag>(sp.flags, FOREIGNER_FLAGS);
   const districts = list(sp.d, AREA_KEYS);
-  const moveIn = one(sp.moveIn);
+  const moveInRaw = one(sp.moveIn);
+  // <input type="month"> sends YYYY-MM: treat it as the first of that month.
+  const moveIn = moveInRaw && /^\d{4}-\d{2}$/.test(moveInRaw) ? `${moveInRaw}-01` : moveInRaw;
+  const stay = one(sp.stay);
   const filter: ListingFilter = {
     query: one(sp.q)?.trim() || undefined,
     maxDeposit: manwon(sp.maxDeposit),
@@ -52,6 +55,7 @@ export function parseExploreParams(sp: SearchParams): ExploreQuery {
     excludeSemiBasement: one(sp.noBanjiha) === "1" || undefined,
     includeJeonse: one(sp.jeonse) === "0" ? false : undefined,
     furnished: one(sp.furnished) === "1" || undefined,
+    stayMonths: stay === "semester" ? 6 : stay === "year" ? 12 : undefined,
     landlordVerified: one(sp.verified) === "1" || undefined,
     foreignStudentsOnly: true,
   };
@@ -61,11 +65,11 @@ export function parseExploreParams(sp: SearchParams): ExploreQuery {
   const maxCommuteMinutes = (COMMUTE_STEPS as readonly number[]).includes(commute) ? commute : undefined;
   const campusRaw = one(sp.campus);
   const campusId = campusRaw && /^[a-z0-9-]{2,64}$/.test(campusRaw) ? campusRaw : undefined;
-  const fitsProgram = one(sp.fit) === "1";
+  const fitsProgram = one(sp.fit) === "1" || stay === "graduation";
   const activeCount = [
     filter.maxDeposit, filter.maxMonthlyRent, filter.districts, filter.roomTypes, filter.flags, filter.moveInBy,
     filter.excludeSemiBasement, filter.includeJeonse === false ? true : undefined, filter.furnished,
-    filter.landlordVerified, maxCommuteMinutes, fitsProgram || undefined,
+    filter.landlordVerified, filter.stayMonths, maxCommuteMinutes, fitsProgram || undefined,
   ].filter((x) => x !== undefined).length;
   return { filter, sort, sortIsDefault: !sortRaw || !SORTS.includes(sortRaw), campusId, maxCommuteMinutes, fitsProgram, activeCount };
 }

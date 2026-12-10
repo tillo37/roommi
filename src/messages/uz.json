@@ -946,5 +946,82 @@
       "glossary": "Koreyacha ijara atamalari",
       "signUp": "Ro'yxatdan o'tish"
     }
+  },
+  "home": {
+    "title": "Kampus yonidagi uyingiz — o'z tilingizda",
+    "subtitle": "Xalqaro talabalar uchun xonalar — bir semestrdan bitiruvgacha. To'g'ridan-to'g'ri ijara, o'z tilingizda chat.",
+    "university": "Universitet",
+    "anyUniversity": "Istalgan universitet",
+    "moveIn": "Ko'chib kirish oyi",
+    "stay": "Muddat",
+    "anyStay": "Istalgan muddat",
+    "staySemester": "1 semestr",
+    "stayYear": "1 yil",
+    "stayGraduation": "Bitiruvgacha",
+    "search": "Qidirish",
+    "chips": {
+      "studio": "원룸 Studiya",
+      "twoRoom": "투룸 Ikki xonali",
+      "officetel": "Ofistel",
+      "shareHouse": "Umumiy uy",
+      "furnished": "Jihozlangan",
+      "lowDeposit": "Garov kam / yo'q"
+    },
+    "how": {
+      "title": "Qanday ishlaydi",
+      "find": {
+        "title": "Kampus yaqinidan toping",
+        "text": "Har bir xona uchun universitetgacha piyoda va transport vaqtini ko'ring."
+      },
+      "chat": {
+        "title": "O'z tilingizda chat",
+        "text": "Xabarlar ikki tomonga tarjima qilinadi: uy egasi koreyscha, siz o'z tilingizda o'qiysiz."
+      },
+      "move": {
+        "title": "Xavfsiz ko'chib kiring",
+        "text": "Tasdiqlangan uy egalari, o'quv kalendariga mos shartnoma va hujjatlar ro'yxati."
+      }
+    },
+    "rows": {
+      "near": "{campus} yaqinida",
+      "newest": "Yangi e'lonlar",
+      "lowDeposit": "Garovi kam xonalar",
+      "inha": "Inha universiteti yaqinida",
+      "songdo": "Songdo global kampusi"
+    },
+    "seeAll": "Hammasi",
+    "trust": {
+      "title": "Nega talabalar Roommi'ni tanlaydi",
+      "comingSoon": "Tez orada",
+      "verified": {
+        "title": "Tasdiqlangan uy egalari",
+        "text": "Uy egalari shartnomani qabul qilishdan oldin shaxsi va telefonini tasdiqlaydi."
+      },
+      "paperwork": {
+        "title": "Ikki tilli shartnoma + ARC yordami",
+        "text": "Shartnoma shartlari o'z tilingizda va ARC hamda manzilni ro'yxatdan o'tkazish ro'yxati."
+      },
+      "deposit": {
+        "title": "Garov himoyasi",
+        "text": "Litsenziyali hamkorlar bilan garov himoyasini tayyorlayapmiz."
+      }
+    },
+    "reviews": {
+      "title": "Talabalar fikri",
+      "sampleNote": "Demo uchun namunaviy sharhlar — haqiqiy foydalanuvchilardan emas.",
+      "sample": "Namuna",
+      "r1": {
+        "quote": "Koreyaga kelmasimdan oldin Inhadan 6 daqiqalik jihozlangan xona topdim.",
+        "who": "Almashinuv talabasi, Inha (namuna)"
+      },
+      "r2": {
+        "quote": "Uy egasi koreyscha yozdi, men vyetnamcha o'qidim. Garov bo'yicha hech qanday tushunmovchilik bo'lmadi.",
+        "who": "Magistrant, Songdo (namuna)"
+      },
+      "r3": {
+        "quote": "Bir semestrlik shartnoma almashinuv semestrim uchun aynan kerak edi.",
+        "who": "Almashinuv talabasi, SUNY Korea (namuna)"
+      }
+    }
   }
 }

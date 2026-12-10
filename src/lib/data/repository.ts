@@ -33,6 +33,8 @@ export interface ListingFilter {
   excludeSemiBasement?: boolean;
   includeJeonse?: boolean;
   furnished?: boolean;
+  /** Listing must allow a lease of this many months (6 = one semester, needs acceptsSemesterLease). */
+  stayMonths?: number;
   /** Only listings whose landlord passed identity verification. */
   landlordVerified?: boolean;
   /** Hide listings that don't accept foreign students (on for every student-facing search). */

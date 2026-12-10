@@ -1,15 +1,44 @@
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { HomeHero } from "@/components/home/home-hero";
+import { HowItWorks } from "@/components/home/how-it-works";
+import { ListingRow } from "@/components/home/listing-row";
+import { SampleReviews, TrustSection } from "@/components/home/trust-and-reviews";
 import { CompareBar } from "@/components/listings/compare-bar";
 import { ExploreFilters } from "@/components/listings/explore-filters";
 import { ListingCard } from "@/components/listings/listing-card";
 import type { SearchParams } from "@/lib/explore-params";
 import { loadExplore } from "@/lib/search/explore";
+import { loadHomeRows } from "@/lib/search/home-rows";
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  const { results, favoriteIds: favorites, campusName, ctx, filterProps } = await loadExplore(await searchParams);
+  const sp = await searchParams;
+  const { results, favoriteIds: favorites, campusName, ctx, filterProps } = await loadExplore(sp);
   const t = await getTranslations();
+  // Landing mode: no search yet → hero, how it works, curated rows, trust, reviews.
+  if (Object.keys(sp).length === 0) {
+    const rows = await loadHomeRows();
+    return (
+      <div className="space-y-10 md:space-y-14">
+        <HomeHero campuses={filterProps.campuses} campusId={filterProps.ownCampusId} />
+        <HowItWorks />
+        {rows.map((row) => (
+          <ListingRow
+            key={row.key}
+            title={row.key === "inha" && row.campusName ? t("home.rows.near", { campus: row.campusName }) : t(`home.rows.${row.key}`)}
+            href={row.href}
+            seeAll={t("home.seeAll")}
+            items={row.items}
+            favorites={favorites}
+          />
+        ))}
+        <TrustSection />
+        <SampleReviews />
+        <CompareBar />
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       <header className="space-y-1 pt-1">

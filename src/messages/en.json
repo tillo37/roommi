@@ -946,5 +946,82 @@
       "glossary": "Korean rental terms",
       "signUp": "Sign up"
     }
+  },
+  "home": {
+    "title": "Your home near campus, in your language",
+    "subtitle": "Rooms for international students — 1 semester to graduation. Rent directly, chat in your language.",
+    "university": "University",
+    "anyUniversity": "Any university",
+    "moveIn": "Move-in month",
+    "stay": "Stay length",
+    "anyStay": "Any length",
+    "staySemester": "1 semester",
+    "stayYear": "1 year",
+    "stayGraduation": "Until graduation",
+    "search": "Search",
+    "chips": {
+      "studio": "원룸 Studio",
+      "twoRoom": "투룸 Two-room",
+      "officetel": "Officetel",
+      "shareHouse": "Share house",
+      "furnished": "Furnished",
+      "lowDeposit": "Low / no deposit"
+    },
+    "how": {
+      "title": "How it works",
+      "find": {
+        "title": "Find near campus",
+        "text": "See walking and transit time to your university for every room."
+      },
+      "chat": {
+        "title": "Chat in your language",
+        "text": "Messages are translated both ways, so the landlord reads Korean and you read yours."
+      },
+      "move": {
+        "title": "Move in safely",
+        "text": "Verified landlords, lease terms on the academic calendar and a paperwork checklist."
+      }
+    },
+    "rows": {
+      "near": "Near {campus}",
+      "newest": "Newly listed",
+      "lowDeposit": "Low deposit picks",
+      "inha": "Near Inha University",
+      "songdo": "Songdo Global Campus"
+    },
+    "seeAll": "See all",
+    "trust": {
+      "title": "Why students use Roommi",
+      "comingSoon": "Coming soon",
+      "verified": {
+        "title": "Verified landlords",
+        "text": "Landlords confirm their identity and phone before they can accept a lease."
+      },
+      "paperwork": {
+        "title": "Bilingual contract + ARC help",
+        "text": "Contract terms explained in your language and a checklist for ARC and address registration."
+      },
+      "deposit": {
+        "title": "Deposit protection",
+        "text": "We're working on deposit protection with licensed partners."
+      }
+    },
+    "reviews": {
+      "title": "What students say",
+      "sampleNote": "Sample reviews for this demo — not from real users.",
+      "sample": "Sample",
+      "r1": {
+        "quote": "I found a furnished room 6 minutes from Inha before I even landed in Korea.",
+        "who": "Exchange student, Inha (sample)"
+      },
+      "r2": {
+        "quote": "The landlord wrote in Korean and I read everything in Vietnamese. No misunderstandings about the deposit.",
+        "who": "Master's student, Songdo (sample)"
+      },
+      "r3": {
+        "quote": "A one-semester lease was exactly what I needed for my exchange term.",
+        "who": "Exchange student, SUNY Korea (sample)"
+      }
+    }
   }
 }
