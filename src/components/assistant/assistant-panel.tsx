@@ -196,7 +196,7 @@ export function AssistantPanel() {
   const examples = [t("examples.e1"), t("examples.e2"), t("examples.e3")];
 
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-4 pb-40">
+    <div className="mx-auto flex max-w-2xl flex-col gap-4 pb-4">
       <header className="space-y-2">
         <h1 className="flex items-center gap-2 font-heading text-2xl font-bold">
           <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
@@ -271,9 +271,9 @@ export function AssistantPanel() {
           e.preventDefault();
           send(input);
         }}
-        className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 p-3 backdrop-blur md:bottom-0"
+        className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 md:bottom-5"
       >
-        <div className="mx-auto flex max-w-2xl items-end gap-2">
+        <div className="flex items-end gap-2">
           <label htmlFor="assistant-input" className="sr-only">{t("inputLabel")}</label>
           <Textarea
             id="assistant-input"
@@ -288,7 +288,7 @@ export function AssistantPanel() {
             placeholder={t("placeholder")}
             rows={1}
             maxLength={2000}
-            className="max-h-32 min-h-12 resize-none rounded-2xl text-base"
+            className="max-h-32 min-h-12 resize-none rounded-2xl border-border/60 bg-background/55 text-base shadow-lg backdrop-blur-md dark:bg-background/45"
           />
           <Button type="submit" size="icon-lg" className={cn("size-12 shrink-0 rounded-full")} disabled={loading || !input.trim()} aria-label={t("send")}>
             <ArrowUp className="size-5" aria-hidden />
