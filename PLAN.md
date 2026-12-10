@@ -11,7 +11,7 @@ and fraud checks. Earlier versions targeted all foreigners; the scope was narrow
 ## Current state (audit, 2026-12-10, before the student refocus)
 
 Checks: `pnpm typecheck` ✅ · `pnpm lint` ✅ · `pnpm test` ✅ 52 tests / 9 files · `pnpm build` ✅.
-Git: `main`, pushed to https://github.com/tillo37/jip (public) on 2026-12-10.
+Git: `main`, pushed to https://github.com/tillo37/roommi (public; renamed from `jip` on 2026-12-10).
 
 **Done (working on mock data)**
 - Explore list + Leaflet map, filters, sort, favourites, compare, listing detail with remote-viewing
