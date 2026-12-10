@@ -23,7 +23,8 @@ export async function HomeHero({ campuses, campusId }: { campuses: HeroCampus[];
   const cities = [...new Set(campuses.map((c) => c.city))];
   const field = "flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2 focus-within:bg-muted/70";
   return (
-    <section aria-labelledby="hero-title" className="-mx-4 bg-gradient-to-b from-accent/70 to-background px-4 pt-6 pb-4 sm:rounded-3xl md:mx-0 md:px-8 md:pt-10">
+    <section aria-labelledby="hero-title" className="relative isolate -mx-4 overflow-hidden px-4 pt-6 pb-4 sm:rounded-3xl md:mx-0 md:px-10 md:pt-12 md:pb-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_70%_at_15%_10%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_70%),radial-gradient(45%_60%_at_90%_30%,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_70%)]" />
       <h1 id="hero-title" className="max-w-2xl font-heading text-3xl leading-tight font-extrabold tracking-tight text-balance md:text-5xl">
         {t("title")}
       </h1>

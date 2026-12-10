@@ -29,6 +29,8 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
             title={row.key === "inha" && row.campusName ? t("home.rows.near", { campus: row.campusName }) : t(`home.rows.${row.key}`)}
             href={row.href}
             seeAll={t("home.seeAll")}
+            prev={t("home.scrollPrev")}
+            next={t("home.scrollNext")}
             items={row.items}
             favorites={favorites}
           />

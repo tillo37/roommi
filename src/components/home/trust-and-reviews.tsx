@@ -12,11 +12,11 @@ const REVIEWS = ["r1", "r2", "r3"] as const;
 export async function TrustSection() {
   const t = await getTranslations("home.trust");
   return (
-    <section aria-labelledby="trust-title" className="space-y-4">
+    <section aria-labelledby="trust-title" className="space-y-4 rounded-3xl border bg-card p-5 shadow-xs md:p-8">
       <h2 id="trust-title" className="font-heading text-xl font-bold md:text-2xl">{t("title")}</h2>
       <ul className="grid gap-3 sm:grid-cols-3">
         {BENEFITS.map(({ key, Icon, soon }) => (
-          <li key={key} className="rounded-2xl border bg-card p-5 shadow-xs">
+          <li key={key} className="rounded-2xl bg-background p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden />

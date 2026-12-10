@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ListingCard, type CardCommute } from "@/components/listings/listing-card";
 import type { Listing } from "@/lib/domain/types";
+import { RowScroller } from "./row-scroller";
 
 export interface RowItem {
   listing: Listing;
@@ -11,7 +12,7 @@ export interface RowItem {
 }
 
 /** Horizontally scrolling row of listing cards with a heading and a "see all" link. */
-export function ListingRow({ title, href, seeAll, items, favorites }: { title: ReactNode; href: string; seeAll: string; items: RowItem[]; favorites: Set<string> }) {
+export function ListingRow({ title, href, seeAll, prev, next, items, favorites }: { title: ReactNode; href: string; seeAll: string; prev: string; next: string; items: RowItem[]; favorites: Set<string> }) {
   if (items.length === 0) return null;
   const id = `row-${href.replace(/[^a-z0-9]/gi, "")}`;
   return (
@@ -23,13 +24,13 @@ export function ListingRow({ title, href, seeAll, items, favorites }: { title: R
           <ChevronRight className="size-4" aria-hidden />
         </Link>
       </div>
-      <ul className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2">
+      <RowScroller prevLabel={prev} nextLabel={next}>
         {items.map((r) => (
-          <li key={r.listing.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[31%]">
+          <li key={r.listing.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[31%] xl:w-[23.5%]">
             <ListingCard listing={r.listing} saved={favorites.has(r.listing.id)} commute={r.commute} fits={r.fits} />
           </li>
         ))}
-      </ul>
+      </RowScroller>
     </section>
   );
 }

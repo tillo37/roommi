@@ -13,7 +13,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-lg supports-[backdrop-filter]:bg-background/70">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 md:px-10">
           <Logo />
           <DesktopNav />
           <div className="flex items-center gap-1">
@@ -29,7 +29,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-28 md:pb-12">
+      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 md:px-10 pb-28 md:pb-12">
         {children}
       </main>
       <SiteFooter />

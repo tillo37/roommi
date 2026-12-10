@@ -13,8 +13,8 @@ export async function SiteFooter() {
   const t = await getTranslations("shell");
   const pilot = SEED_UNIVERSITIES.filter((u) => u.cluster === "incheon");
   return (
-    <footer className="mt-12 border-t bg-muted/40 pb-24 md:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-5">
+    <footer className="mt-12 border-t bg-card pb-24 md:pb-0">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:px-10 sm:grid-cols-2 lg:grid-cols-5">
         <div className="space-y-3 lg:col-span-2">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">{t("footerTagline")}</p>
@@ -43,7 +43,7 @@ export async function SiteFooter() {
         ))}
       </div>
       <div className="border-t">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted-foreground">{t("demoNote")}</p>
+        <p className="mx-auto max-w-7xl px-4 py-4 md:px-10 text-xs text-muted-foreground">{t("demoNote")}</p>
       </div>
     </footer>
   );
