@@ -1,8 +1,35 @@
 # Roommi — homes for international students in Korea
 
-Roommi connects foreign tenants directly with Korean landlords: listings explained in plain language, an AI assistant that turns "I study at Inha, budget 500/50, need ARC-friendly" into ranked homes, chat that translates every message into each reader's language, and demo deposit escrow + rent payments.
+Originally built as a direct-rental platform for foreigners in Korea: listings explained in plain language, an AI assistant that turns "I study at Inha, budget 500/50, need ARC-friendly" into ranked homes, chat that translates every message into each reader's language, and demo deposit escrow + rent payments.
 
 > **Status:** hackathon build. Runs entirely on in-memory mock data out of the box. Payments are **demo only** — no money moves, and the platform does not legally hold funds.
+
+Roommi helps **international university students in Korea** find a home near campus for anything from one
+semester to graduation. Pilot: Inha University and the Songdo Global Campus (Incheon).
+
+- **Campus-first search:** pick your university, move-in month and stay length (1 semester / 1 year / until
+  graduation); every room shows walking or transit time to campus and whether the lease fits your program.
+- **Your language:** UI in English, 한국어, Tiếng Việt, 中文, O'zbek, Монгол and Русский; listing titles and chat
+  are translated for each reader.
+- **Leases on the academic calendar:** request a room for a semester, a year or until graduation; landlords
+  accept or decline in Korean.
+- **Trust:** verified-landlord badges and Korean rental terms (보증금, 월세, 관리비) explained in plain language.
+
+> **Status — Supabase Builder Day Seoul (hackathon build).** The app currently runs on in-memory demo data. The
+> Supabase schema is written and applied separately (see below), but the app is **not yet reading from
+> Supabase**. Payments and deposit protection are demo / "coming soon"; the platform does not hold funds.
+
+## Supabase features
+
+| Feature | State |
+| --- | --- |
+| Postgres schema (`supabase/migrations/…01_schema.sql`): profiles, listings, photos, favorites, viewings, chats, messages + translations, leases, payments, escrow, moving | Written; applied via SQL editor / `supabase db push` |
+| Row Level Security on every table (`…02_rls.sql`) | Written |
+| Storage buckets + policies for listing photos (`…03_storage.sql`) | Written |
+| Auth (anonymous quick sign-in), Realtime chat, data access from the app | **Not wired yet**: the app uses `DATA_BACKEND=mock` |
+
+Next step: implement `src/lib/data/supabase/supabase-repository.ts` behind the existing `Repository`
+interface, seed the demo data and switch `DATA_BACKEND=supabase`.
 
 ## Features
 
