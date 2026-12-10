@@ -1045,5 +1045,9 @@
       "cta": "Өрөө зарлах",
       "credit": "Шөнийн Сондо · Зураг: {name} / Unsplash"
     }
+  },
+  "map": {
+    "chooseHome": "{count} байр үзэх…",
+    "closePreview": "Урьдчилан харахыг хаах"
   }
 }

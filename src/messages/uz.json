@@ -1045,5 +1045,9 @@
       "cta": "Xona joylash",
       "credit": "Tungi Songdo · Rasm: {name} / Unsplash"
     }
+  },
+  "map": {
+    "chooseHome": "{count} ta uyni ko'rish…",
+    "closePreview": "Ko'rinishni yopish"
   }
 }

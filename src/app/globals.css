@@ -185,3 +185,18 @@
     }
   }
 }
+
+/* Compact, unobtrusive map credit (required by the OpenStreetMap tile licence). */
+.leaflet-container .leaflet-control-attribution {
+  margin: 0 6px 6px 0;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 10px;
+  line-height: 1.6;
+  background: color-mix(in oklch, var(--background) 70%, transparent);
+  color: var(--muted-foreground);
+  backdrop-filter: blur(6px);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: inherit;
+}

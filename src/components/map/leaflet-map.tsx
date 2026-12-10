@@ -2,7 +2,7 @@
 
 import L from "leaflet";
 import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
+import { AttributionControl, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import type { MapProviderProps } from "./types";
 
 function escapeHtml(s: string): string {
@@ -46,12 +46,18 @@ function PanTo({ lat, lng }: { lat?: number; lng?: number }) {
   return null;
 }
 
+function DeselectOnMapClick({ onDeselect }: { onDeselect?: () => void }) {
+  useMapEvents({ click: () => onDeselect?.() });
+  return null;
+}
+
 export default function LeafletMap({
   center,
   zoom,
   markers,
   selectedId,
   onSelect,
+  onDeselect,
   anchor,
   fitToMarkers,
   className,
@@ -67,14 +73,17 @@ export default function LeafletMap({
       scrollWheelZoom={interactive}
       dragging={interactive}
       zoomControl={interactive}
-      attributionControl
+      attributionControl={false}
     >
+      {/* OSM's tile licence requires the credit; drop Leaflet's own prefix and keep it small. */}
+      <AttributionControl position="bottomright" prefix={false} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       {fitToMarkers && <FitBounds points={anchor ? [...points, [anchor.lat, anchor.lng]] : points} />}
       <PanTo lat={selected?.lat} lng={selected?.lng} />
+      <DeselectOnMapClick onDeselect={onDeselect} />
       {anchor && <Marker position={[anchor.lat, anchor.lng]} icon={anchorIcon} title={anchor.label} keyboard={false} />}
       {markers.map((m) => (
         <Marker

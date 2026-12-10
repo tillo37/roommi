@@ -1,10 +1,10 @@
 "use client";
 
 import { sizedPhoto } from "@/lib/photo-url";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatManwon } from "@/lib/domain/money";
 import type { Listing } from "@/lib/domain/types";
 import { MapView } from "./map-view";
@@ -13,8 +13,19 @@ const SEOUL_INCHEON = { lat: 37.49, lng: 126.83 };
 
 export function MapExplorer({ listings }: { listings: Listing[] }) {
   const t = useTranslations();
-  const [selectedId, setSelectedId] = useState<string | null>(listings[0]?.id ?? null);
+  // Nothing selected on open, so the map is free to explore; pick a pin to preview a home.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = listings.find((l) => l.id === selectedId) ?? null;
+  const clear = () => setSelectedId(null);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedId]);
 
   return (
     <div className="relative -mx-4 h-[calc(100dvh-16.5rem)] min-h-[420px] overflow-hidden md:mx-0 md:h-[calc(100dvh-14rem)] md:rounded-3xl md:border">
@@ -24,7 +35,8 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
         zoom={10}
         fitToMarkers
         selectedId={selectedId}
-        onSelect={setSelectedId}
+        onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+        onDeselect={clear}
         markers={listings.map((l) => ({
           id: l.id,
           lat: l.lat,
@@ -34,13 +46,14 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
         }))}
       />
       {/* Accessible alternative to clicking pins */}
-      <label className="absolute top-3 left-3 z-[500] max-w-[70%]">
+      <label className="absolute top-3 right-3 left-14 z-[500] sm:right-auto sm:w-80">
         <span className="sr-only">{t("nav.listings")}</span>
         <select
           value={selectedId ?? ""}
-          onChange={(e) => setSelectedId(e.target.value)}
+          onChange={(e) => setSelectedId(e.target.value || null)}
           className="h-10 w-full rounded-full border bg-background/95 px-3 text-sm font-medium shadow"
         >
+          <option value="">{t("map.chooseHome", { count: listings.length })}</option>
           {listings.map((l) => (
             <option key={l.id} value={l.id}>
               {l.title}
@@ -49,9 +62,18 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
         </select>
       </label>
       {selected && (
+        <div className="absolute inset-x-3 bottom-7 z-[500] md:right-auto md:w-[420px]">
+        <button
+          type="button"
+          onClick={clear}
+          aria-label={t("map.closePreview")}
+          className="absolute -top-3 -right-3 z-10 grid size-8 place-items-center rounded-full border bg-card text-muted-foreground shadow-md hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+        >
+          <X className="size-4" aria-hidden />
+        </button>
         <Link
           href={`/listings/${selected.id}`}
-          className="absolute inset-x-3 bottom-3 z-[500] flex gap-3 rounded-2xl border bg-card p-3 shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          className="flex gap-3 rounded-2xl border bg-card p-3 shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
           <img src={sizedPhoto(selected.photos[0]?.url ?? "", 200)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
@@ -73,6 +95,7 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
           </div>
           <ChevronRight className="size-5 self-center text-muted-foreground" aria-hidden />
         </Link>
+        </div>
       )}
     </div>
   );

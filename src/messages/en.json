@@ -1045,5 +1045,9 @@
       "cta": "List your room",
       "credit": "Songdo at night · Photo: {name} / Unsplash"
     }
+  },
+  "map": {
+    "chooseHome": "Browse {count} homes…",
+    "closePreview": "Close preview"
   }
 }

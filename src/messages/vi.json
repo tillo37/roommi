@@ -1045,5 +1045,9 @@
       "cta": "Đăng phòng",
       "credit": "Songdo về đêm · Ảnh: {name} / Unsplash"
     }
+  },
+  "map": {
+    "chooseHome": "Xem {count} phòng…",
+    "closePreview": "Đóng xem trước"
   }
 }

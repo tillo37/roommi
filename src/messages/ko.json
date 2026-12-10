@@ -1045,5 +1045,9 @@
       "cta": "방 내놓기",
       "credit": "송도의 밤 · 사진: {name} / Unsplash"
     }
+  },
+  "map": {
+    "chooseHome": "방 {count}개 둘러보기…",
+    "closePreview": "미리보기 닫기"
   }
 }

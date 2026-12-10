@@ -1045,5 +1045,9 @@
       "cta": "发布房源",
       "credit": "松岛夜景 · 照片：{name} / Unsplash"
     }
+  },
+  "map": {
+    "chooseHome": "浏览 {count} 套房源…",
+    "closePreview": "关闭预览"
   }
 }

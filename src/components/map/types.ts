@@ -18,6 +18,8 @@ export interface MapProviderProps {
   markers: MapMarker[];
   selectedId?: string | null;
   onSelect?: (id: string) => void;
+  /** Click on empty map: clear the selection. */
+  onDeselect?: () => void;
   /** Optional reference point (e.g. the tenant's university). */
   anchor?: (LatLng & { label: string }) | null;
   /** Fit the viewport to all markers on first render. */
