@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getRepository } from "@/lib/data";
@@ -37,6 +38,12 @@ export async function setChatLanguage(language: string): Promise<void> {
   const parsed = z.enum(LANGUAGES).safeParse(language);
   if (!parsed.success) return;
   const user = await getCurrentUser();
+  // The UI falls back to the chat language when no UI locale was chosen. Pin the UI language the
+  // user is looking at right now, so changing the chat language never changes the app language.
+  const store = await cookies();
+  if (!store.get(LOCALE_COOKIE)) {
+    store.set(LOCALE_COOKIE, await getLocale(), { path: "/", maxAge: YEAR, sameSite: "lax" });
+  }
   await getRepository().updateProfile(user.id, { preferredLanguage: parsed.data });
   revalidatePath("/", "layout");
 }
