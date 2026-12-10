@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max}개월",
     "leaseMonthsOpen": "{min}개월 이상",
-    "originalLanguage": "집주인이 작성한 원문({language})으로 표시됩니다."
+    "originalLanguage": "집주인이 작성한 원문({language})으로 표시됩니다.",
+    "photoCredit": "사진: {name} / Unsplash",
+    "photoCreditAnon": "사진: Unsplash"
   },
   "viewing": {
     "title": "방문 요청",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "왼쪽으로",
-    "scrollNext": "오른쪽으로"
+    "scrollNext": "오른쪽으로",
+    "eyebrow": "인천 시범 운영 · 인하대 & 송도",
+    "titleLead": "캠퍼스 근처 내 집,",
+    "titleTail": "내 언어로.",
+    "heroCredit": "송도 · 사진: {name} / Unsplash",
+    "proof": {
+      "walk": "인하대까지 도보 6분",
+      "translated": "보증금 — 내 언어로 설명",
+      "semester": "한 학기 계약 가능"
+    },
+    "landlord": {
+      "eyebrow": "집주인을 위해",
+      "title": "캠퍼스 근처에 방이 있으신가요?",
+      "text": "매물은 한국어로 쓰세요. 학생들은 자기 언어로 읽고 집주인과 채팅합니다.",
+      "cta": "방 내놓기",
+      "credit": "송도의 밤 · 사진: {name} / Unsplash"
+    }
   }
 }

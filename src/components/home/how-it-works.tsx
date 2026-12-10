@@ -10,7 +10,7 @@ const STEPS = [
 export async function HowItWorks() {
   const t = await getTranslations("home.how");
   return (
-    <section aria-labelledby="how-title" className="space-y-4 rounded-3xl border bg-card p-5 shadow-xs md:p-8">
+    <section aria-labelledby="how-title" className="reveal space-y-4 rounded-3xl border bg-card p-5 shadow-xs md:p-8">
       <h2 id="how-title" className="font-heading text-xl font-bold md:text-2xl">{t("title")}</h2>
       <ol className="grid gap-3 sm:grid-cols-3">
         {STEPS.map(({ key, Icon }, i) => (

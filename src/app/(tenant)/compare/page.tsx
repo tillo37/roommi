@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { sizedPhoto } from "@/lib/photo-url";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { CompareFromStore, CompareRemove } from "@/components/listings/compare-remove";
@@ -67,7 +68,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                 <th key={l.id} scope="col" className="p-1.5 align-top font-normal">
                   <div className="relative overflow-hidden rounded-2xl border bg-card text-left">
                     {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
-                    <img src={l.photos[0]?.url} alt="" className="aspect-[4/3] w-full object-cover" />
+                    <img src={sizedPhoto(l.photos[0]?.url ?? "", 640)} alt="" className="aspect-[4/3] w-full object-cover" />
                     <div className="absolute top-2 right-2">
                       <CompareRemove listingId={l.id} remaining={listings.filter((x) => x.id !== l.id).map((x) => x.id)} />
                     </div>

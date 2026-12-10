@@ -1,4 +1,6 @@
 import { leaseEndDate } from "@/lib/domain/lease-request";
+import { CITY_PHOTOS, ENTRANCE_PHOTOS, KITCHEN_PHOTOS, ROOM_PHOTOS, unsplashPage, type StockPhoto } from "./stock-photos";
+import { sizedPhoto } from "@/lib/photo-url";
 import type {
   Conversation,
   LeaseRequest,
@@ -187,7 +189,18 @@ const rows: Row[] = [
   { id: "l-sinchon-05", d: "sinchon", type: "one_room", title: "Large one-room near Sogang", addr: "서울특별시 마포구 백범로 20길 9", area: "Sinsu-dong, Mapo-gu", dLat: -0.0075, dLng: -0.0045, dep: 2000, rent: 55, fee: 6, incl: ["water"], m2: 26.4, floor: 2, floors: 4, avail: "2027-02-10", minLease: 12, maxLease: null, semester: false, furnished: false, opts: BASIC, flags: [], owner: "ll-park", sun: "E", noise: "low", station: "Gwangheungchang Stn (Line 6)", walk: 6, desc: "Spacious for a one-room, unfurnished." },
 ];
 
-const CAPTIONS = ["Room", "Kitchen", "Bathroom", "Building", "Neighbourhood"];
+/** 3–5 photos per listing: a room cover, kitchen, a second room, entrance, neighbourhood. */
+function stockPhotosFor(i: number): { photo: StockPhoto; caption: string }[] {
+  const at = <T,>(list: T[], n: number): T => list[n % list.length];
+  const all = [
+    { photo: at(ROOM_PHOTOS, i), caption: "Room" },
+    { photo: at(KITCHEN_PHOTOS, i), caption: "Kitchen" },
+    { photo: at(ROOM_PHOTOS, i + 5), caption: "Room" },
+    { photo: at(ENTRANCE_PHOTOS, i), caption: "Entrance" },
+    { photo: at(CITY_PHOTOS, i), caption: "Neighbourhood" },
+  ];
+  return all.slice(0, 3 + (i % 3));
+}
 
 function checklistFor(r: Row): ViewingChecklist {
   const semi = r.floor < 0;
@@ -242,11 +255,12 @@ export const seedListings: Listing[] = rows.map((r, i) => {
     depositNegotiable: r.depNeg ?? false,
     landlordLanguages: seedProfiles.find((p) => p.id === r.owner)?.speaks ?? ["ko"],
     landlordVerified: seedProfiles.find((p) => p.id === r.owner)?.identityVerified ?? false,
-    photos: CAPTIONS.slice(0, 3 + (i % 3)).map((caption, n) => ({
+    photos: stockPhotosFor(i).map((s, n) => ({
       id: `${r.id}-p${n}`,
-      url: `/api/placeholder/${r.id}-${n}?kind=${caption.toLowerCase()}`,
-      caption,
+      url: sizedPhoto(s.photo.src, 1200),
+      caption: s.caption,
       position: n,
+      credit: { name: s.photo.photographer, sourceUrl: unsplashPage(s.photo.id) },
     })),
     ...(i % 4 === 0 ? { videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" } : {}),
     options: r.opts,

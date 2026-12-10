@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { HomeHero } from "@/components/home/home-hero";
 import { HowItWorks } from "@/components/home/how-it-works";
+import { LandlordBand } from "@/components/home/landlord-band";
 import { ListingRow } from "@/components/home/listing-row";
 import { SampleReviews, TrustSection } from "@/components/home/trust-and-reviews";
 import { CompareBar } from "@/components/listings/compare-bar";
@@ -37,6 +38,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         ))}
         <TrustSection />
         <SampleReviews />
+        <LandlordBand />
         <CompareBar />
       </div>
     );

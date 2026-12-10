@@ -1,5 +1,6 @@
 "use client";
 
+import { sizedPhoto } from "@/lib/photo-url";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -53,7 +54,7 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
           className="absolute inset-x-3 bottom-3 z-[500] flex gap-3 rounded-2xl border bg-card p-3 shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
-          <img src={selected.photos[0]?.url} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
+          <img src={sizedPhoto(selected.photos[0]?.url ?? "", 200)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-primary">
               {t(`roomType.${selected.roomType}`)} · {selected.areaLabel}

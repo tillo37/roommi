@@ -12,7 +12,7 @@ const REVIEWS = ["r1", "r2", "r3"] as const;
 export async function TrustSection() {
   const t = await getTranslations("home.trust");
   return (
-    <section aria-labelledby="trust-title" className="space-y-4 rounded-3xl border bg-card p-5 shadow-xs md:p-8">
+    <section aria-labelledby="trust-title" className="reveal space-y-4 rounded-3xl border bg-card p-5 shadow-xs md:p-8">
       <h2 id="trust-title" className="font-heading text-xl font-bold md:text-2xl">{t("title")}</h2>
       <ul className="grid gap-3 sm:grid-cols-3">
         {BENEFITS.map(({ key, Icon, soon }) => (
@@ -35,8 +35,8 @@ export async function TrustSection() {
 export async function SampleReviews() {
   const t = await getTranslations("home.reviews");
   return (
-    <section aria-labelledby="reviews-title" className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
+    <section aria-labelledby="reviews-title" className="reveal space-y-3">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
         <h2 id="reviews-title" className="font-heading text-xl font-bold md:text-2xl">{t("title")}</h2>
         <span className="text-xs text-muted-foreground">{t("sampleNote")}</span>
       </div>

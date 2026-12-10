@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max} 个月",
     "leaseMonthsOpen": "{min} 个月以上",
-    "originalLanguage": "按房东原文显示（{language}）。"
+    "originalLanguage": "按房东原文显示（{language}）。",
+    "photoCredit": "照片：{name} / Unsplash",
+    "photoCreditAnon": "照片：Unsplash"
   },
   "viewing": {
     "title": "申请看房",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "向左滚动",
-    "scrollNext": "向右滚动"
+    "scrollNext": "向右滚动",
+    "eyebrow": "仁川试点 · 仁荷大学和松岛",
+    "titleLead": "校园附近的家，",
+    "titleTail": "用你的语言。",
+    "heroCredit": "松岛 · 照片：{name} / Unsplash",
+    "proof": {
+      "walk": "步行 6 分钟到仁荷大学",
+      "translated": "押金 — 用你的语言解释",
+      "semester": "可签一个学期"
+    },
+    "landlord": {
+      "eyebrow": "房东专区",
+      "title": "你在校园附近有房子吗？",
+      "text": "用韩语发布房源，学生会用自己的语言阅读并与你聊天。",
+      "cta": "发布房源",
+      "credit": "松岛夜景 · 照片：{name} / Unsplash"
+    }
   }
 }

@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max} мес.",
     "leaseMonthsOpen": "от {min} мес.",
-    "originalLanguage": "Показано в оригинале арендодателя: {language}."
+    "originalLanguage": "Показано в оригинале арендодателя: {language}.",
+    "photoCredit": "Фото: {name} / Unsplash",
+    "photoCreditAnon": "Фото: Unsplash"
   },
   "viewing": {
     "title": "Запись на просмотр",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "Прокрутить влево",
-    "scrollNext": "Прокрутить вправо"
+    "scrollNext": "Прокрутить вправо",
+    "eyebrow": "Пилот в Инчхоне · Inha и Сонгдо",
+    "titleLead": "Дом рядом с кампусом —",
+    "titleTail": "на вашем языке.",
+    "heroCredit": "Сонгдо · Фото: {name} / Unsplash",
+    "proof": {
+      "walk": "6 минут пешком до Inha",
+      "translated": "Депозит — объяснён на вашем языке",
+      "semester": "Можно на 1 семестр"
+    },
+    "landlord": {
+      "eyebrow": "Арендодателям",
+      "title": "Есть комната рядом с кампусом?",
+      "text": "Пишите объявление по-корейски. Студенты читают его и общаются с вами на своём языке.",
+      "cta": "Сдать комнату",
+      "credit": "Ночной Сонгдо · Фото: {name} / Unsplash"
+    }
   }
 }

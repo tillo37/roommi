@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max} сар",
     "leaseMonthsOpen": "{min}+ сар",
-    "originalLanguage": "Байрны эзний бичсэнээр, {language} хэлээр харуулж байна."
+    "originalLanguage": "Байрны эзний бичсэнээр, {language} хэлээр харуулж байна.",
+    "photoCredit": "Зураг: {name} / Unsplash",
+    "photoCreditAnon": "Зураг: Unsplash"
   },
   "viewing": {
     "title": "Үзэх хүсэлт",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "Зүүн тийш гүйлгэх",
-    "scrollNext": "Баруун тийш гүйлгэх"
+    "scrollNext": "Баруун тийш гүйлгэх",
+    "eyebrow": "Инчоны туршилт · Инха ба Сондо",
+    "titleLead": "Кампусын ойролцоох гэр —",
+    "titleTail": "өөрийн хэлээр.",
+    "heroCredit": "Сондо · Зураг: {name} / Unsplash",
+    "proof": {
+      "walk": "Инха хүртэл 6 минут алхана",
+      "translated": "Барьцаа — өөрийн хэлээр тайлбарласан",
+      "semester": "1 улирлын гэрээ болно"
+    },
+    "landlord": {
+      "eyebrow": "Байрны эздэд",
+      "title": "Кампусын ойролцоо өрөөтэй юу?",
+      "text": "Зараа солонгосоор бич. Оюутнууд өөрийн хэлээр уншиж, тантай чатлана.",
+      "cta": "Өрөө зарлах",
+      "credit": "Шөнийн Сондо · Зураг: {name} / Unsplash"
+    }
   }
 }

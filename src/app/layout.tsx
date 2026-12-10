@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
+
+/** Display face for headings (Latin + Vietnamese); Korean/Cyrillic glyphs fall back to Pretendard. */
+const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Roommi — homes for international students in Korea", template: "%s · Roommi" },
@@ -17,7 +21,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f9fc" },
+    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
     { media: "(prefers-color-scheme: dark)", color: "#141821" },
   ],
 };
@@ -26,7 +30,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const locale = await getLocale();
   const t = await getTranslations("common");
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={display.variable} suppressHydrationWarning>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased">
         <a
           href="#main"

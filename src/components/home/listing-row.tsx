@@ -16,7 +16,7 @@ export function ListingRow({ title, href, seeAll, prev, next, items, favorites }
   if (items.length === 0) return null;
   const id = `row-${href.replace(/[^a-z0-9]/gi, "")}`;
   return (
-    <section aria-labelledby={id} className="space-y-3">
+    <section aria-labelledby={id} className="reveal space-y-3">
       <div className="flex items-end justify-between gap-3">
         <h2 id={id} className="font-heading text-xl font-bold md:text-2xl">{title}</h2>
         <Link href={href} className="inline-flex shrink-0 items-center text-sm font-semibold text-primary hover:underline">

@@ -130,6 +130,8 @@ export interface ListingPhoto {
   url: string;
   caption?: string;
   position: number;
+  /** Credit for stock photos (Unsplash), shown in the gallery. */
+  credit?: { name: string | null; sourceUrl: string };
 }
 
 export type ListingStatus = "draft" | "published" | "archived";

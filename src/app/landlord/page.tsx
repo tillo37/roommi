@@ -1,4 +1,5 @@
 import { ChevronRight, Plus } from "lucide-react";
+import { sizedPhoto } from "@/lib/photo-url";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ListingStatusToggle } from "@/components/landlord/listing-status-toggle";
@@ -130,7 +131,7 @@ export default async function LandlordDashboard() {
             {listings.map((l) => (
               <li key={l.id} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
-                <img src={l.photos[0]?.url} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
+                <img src={sizedPhoto(l.photos[0]?.url ?? "", 160)} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 flex-1">
                   <Link href={`/listings/${l.id}`} className="line-clamp-1 font-semibold hover:underline">{l.title}</Link>
                   <p className="text-sm text-muted-foreground">

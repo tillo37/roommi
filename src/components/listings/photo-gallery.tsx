@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, PlayCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import type { ListingPhoto } from "@/lib/domain/types";
+import { photoSrcSet, sizedPhoto } from "@/lib/photo-url";
 import { cn } from "@/lib/utils";
 
 /** Swipeable photo gallery (touch, mouse drag, arrow buttons and ←/→ keys). */
@@ -46,8 +47,26 @@ export function PhotoGallery({ photos, videoUrl, title }: { photos: ListingPhoto
               aria-roledescription="slide"
               aria-label={t("photo", { n: i + 1, total })}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
-              <img src={p.url} alt={p.caption ?? ""} className="size-full object-cover" loading={i === 0 ? "eager" : "lazy"} draggable={false} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- remote stock photos / storage URLs, sized via srcset */}
+              <img
+                src={sizedPhoto(p.url, 1200)}
+                srcSet={photoSrcSet(p.url, [640, 960, 1400])}
+                sizes="(min-width: 1024px) 66vw, 100vw"
+                alt={p.caption ?? ""}
+                className="size-full object-cover"
+                loading={i === 0 ? "eager" : "lazy"}
+                draggable={false}
+              />
+              {p.credit && (
+                <a
+                  href={p.credit.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute right-3 bottom-3 rounded-full bg-black/45 px-2 py-0.5 text-[11px] text-white/90 hover:bg-black/65"
+                >
+                  {p.credit.name ? t("photoCredit", { name: p.credit.name }) : t("photoCreditAnon")}
+                </a>
+              )}
               {p.caption && (
                 <span className="absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-medium text-white">
                   {p.caption}

@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max} oy",
     "leaseMonthsOpen": "{min}+ oy",
-    "originalLanguage": "Uy egasi yozganidek, {language} tilida ko'rsatilgan."
+    "originalLanguage": "Uy egasi yozganidek, {language} tilida ko'rsatilgan.",
+    "photoCredit": "Rasm: {name} / Unsplash",
+    "photoCreditAnon": "Rasm: Unsplash"
   },
   "viewing": {
     "title": "Ko'rishni so'rash",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "Chapga aylantirish",
-    "scrollNext": "O'ngga aylantirish"
+    "scrollNext": "O'ngga aylantirish",
+    "eyebrow": "Incheon pilot · Inha va Songdo",
+    "titleLead": "Kampus yonidagi uyingiz —",
+    "titleTail": "o'z tilingizda.",
+    "heroCredit": "Songdo · Rasm: {name} / Unsplash",
+    "proof": {
+      "walk": "Inhagacha 6 daqiqa piyoda",
+      "translated": "Garov puli — o'z tilingizda tushuntirilgan",
+      "semester": "1 semestrlik shartnoma mumkin"
+    },
+    "landlord": {
+      "eyebrow": "Uy egalari uchun",
+      "title": "Kampus yaqinida xonangiz bormi?",
+      "text": "E'loningizni koreyscha yozing. Talabalar uni o'z tilida o'qiydi va siz bilan o'z tilida yozishadi.",
+      "cta": "Xona joylash",
+      "credit": "Tungi Songdo · Rasm: {name} / Unsplash"
+    }
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { sizedPhoto } from "@/lib/photo-url";
 import { AlertTriangle, ArrowUp, BookOpen, Check, RefreshCw, Sparkles, TrainFront } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -43,7 +44,7 @@ function ResultCard({ r }: { r: AssistantResult["results"][number] }) {
     <article className="overflow-hidden rounded-2xl border bg-card">
       <Link href={`/listings/${l.id}`} className="flex gap-3 p-3 outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50">
         {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
-        <img src={l.photos[0]?.url} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
+        <img src={sizedPhoto(l.photos[0]?.url ?? "", 200)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <p className="truncate text-xs font-semibold text-primary">

@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max} tháng",
     "leaseMonthsOpen": "Từ {min} tháng",
-    "originalLanguage": "Hiển thị nguyên văn chủ nhà viết, bằng {language}."
+    "originalLanguage": "Hiển thị nguyên văn chủ nhà viết, bằng {language}.",
+    "photoCredit": "Ảnh: {name} / Unsplash",
+    "photoCreditAnon": "Ảnh: Unsplash"
   },
   "viewing": {
     "title": "Đặt lịch xem nhà",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "Cuộn sang trái",
-    "scrollNext": "Cuộn sang phải"
+    "scrollNext": "Cuộn sang phải",
+    "eyebrow": "Thí điểm Incheon · Inha & Songdo",
+    "titleLead": "Nhà gần trường,",
+    "titleTail": "bằng ngôn ngữ của bạn.",
+    "heroCredit": "Songdo · Ảnh: {name} / Unsplash",
+    "proof": {
+      "walk": "Đi bộ 6 phút đến Inha",
+      "translated": "Tiền cọc — giải thích bằng ngôn ngữ của bạn",
+      "semester": "Nhận hợp đồng 1 học kỳ"
+    },
+    "landlord": {
+      "eyebrow": "Dành cho chủ nhà",
+      "title": "Bạn có phòng gần trường?",
+      "text": "Viết tin bằng tiếng Hàn. Sinh viên đọc và chat với bạn bằng ngôn ngữ của họ.",
+      "cta": "Đăng phòng",
+      "credit": "Songdo về đêm · Ảnh: {name} / Unsplash"
+    }
   }
 }

@@ -249,7 +249,9 @@
     },
     "leaseMonthsRange": "{min}–{max} months",
     "leaseMonthsOpen": "{min}+ months",
-    "originalLanguage": "Shown as the landlord wrote it, in {language}."
+    "originalLanguage": "Shown as the landlord wrote it, in {language}.",
+    "photoCredit": "Photo: {name} / Unsplash",
+    "photoCreditAnon": "Photo: Unsplash"
   },
   "viewing": {
     "title": "Request a viewing",
@@ -1024,6 +1026,22 @@
       }
     },
     "scrollPrev": "Scroll left",
-    "scrollNext": "Scroll right"
+    "scrollNext": "Scroll right",
+    "eyebrow": "Incheon pilot · Inha & Songdo",
+    "titleLead": "Your home near campus,",
+    "titleTail": "in your language.",
+    "heroCredit": "Songdo · Photo: {name} / Unsplash",
+    "proof": {
+      "walk": "6 min walk to Inha",
+      "translated": "Deposit — explained in your language",
+      "semester": "1-semester lease OK"
+    },
+    "landlord": {
+      "eyebrow": "For landlords",
+      "title": "Have a room near campus?",
+      "text": "Write your listing in Korean. Students read it — and chat with you — in their own language.",
+      "cta": "List your room",
+      "credit": "Songdo at night · Photo: {name} / Unsplash"
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { BadgeCheck, Building2, CalendarCheck, Footprints, MapPin, Ruler, TrainFront } from "lucide-react";
+import { photoSrcSet, sizedPhoto } from "@/lib/photo-url";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { m2ToPyeong } from "@/lib/domain/money";
@@ -32,13 +33,15 @@ export function ListingCard({
   const t = useTranslations();
   const cover = listing.photos[0];
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs transition-[box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+    <article className="group relative flex h-full flex-col rounded-3xl bg-card p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-black/5 transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_22px_44px_-18px_rgb(0_0_0/0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:ring-white/10">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
         <Link href={`/listings/${listing.id}`} tabIndex={-1} aria-hidden>
           {cover && (
-            // eslint-disable-next-line @next/next/no-img-element -- SVG placeholders; Supabase Storage URLs later
+            // eslint-disable-next-line @next/next/no-img-element -- remote stock photos / storage URLs, sized via srcset
             <img
-              src={cover.url}
+              src={sizedPhoto(cover.url, 640)}
+              srcSet={photoSrcSet(cover.url, [400, 640, 960])}
+              sizes="(min-width: 1280px) 24vw, (min-width: 640px) 45vw, 80vw"
               alt=""
               loading={priority ? "eager" : "lazy"}
               className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -48,9 +51,15 @@ export function ListingCard({
         <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur">
           {t(`roomType.${listing.roomType}`)}
         </span>
+        {listing.landlordVerified && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+            <BadgeCheck className="size-3.5 text-emerald-300" aria-hidden />
+            {t("listing.verifiedLandlord")}
+          </span>
+        )}
         <FavoriteButton listingId={listing.id} initial={saved} className="absolute top-2 right-2 z-10" />
       </div>
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 px-2.5 pt-3 pb-2">
         <div className="relative z-10 flex flex-col gap-1">
           <PriceHeadline listing={listing} />
           <PriceSub listing={listing} />
@@ -90,18 +99,12 @@ export function ListingCard({
             {listing.isSemiBasement ? t("common.basement") : t("common.floor", { floor: listing.floor })}
           </span>
         </p>
-        <ul className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-          {listing.landlordVerified && (
-            <li className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-success">
-              <BadgeCheck className="size-3" aria-hidden />
-              {t("listing.verifiedLandlord")}
-            </li>
-          )}
-          {listing.furnished && <li className="rounded-full bg-muted px-2 py-0.5">{t("listing.furnished")}</li>}
-          {listing.acceptsSemesterLease && <li className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">{t("listing.semesterOk")}</li>}
-        </ul>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <FlagBadges flags={listing.flags} max={1} />
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed pt-2.5">
+          <ul className="flex min-w-0 flex-wrap gap-1.5 text-[11px] font-semibold">
+            {listing.acceptsSemesterLease && <li className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">{t("listing.semesterOk")}</li>}
+            {listing.furnished && <li className="rounded-full bg-muted px-2 py-0.5">{t("listing.furnished")}</li>}
+            {!listing.acceptsSemesterLease && !listing.furnished && <li><FlagBadges flags={listing.flags} max={1} /></li>}
+          </ul>
           <CompareToggle listingId={listing.id} className="relative z-10 shrink-0" />
         </div>
       </div>
