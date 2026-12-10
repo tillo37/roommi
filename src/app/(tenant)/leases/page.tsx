@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LeaseRequestCard } from "@/components/lease/lease-request-card";
 import { getRepository } from "@/lib/data";
 import { formatManwon } from "@/lib/domain/money";
 import { getCurrentUser } from "@/lib/session";
@@ -9,10 +10,20 @@ export default async function LeasesPage() {
   const repo = getRepository();
   const user = await getCurrentUser();
   const t = await getTranslations("lease");
-  const leases = await repo.listLeases(user.id);
-  const listings = await repo.getListingsByIds(leases.map((l) => l.listingId));
+  const tr = await getTranslations("leaseRequest");
+  const [leases, allRequests] = await Promise.all([repo.listLeases(user.id), repo.listLeaseRequests(user.id)]);
+  const requests = allRequests.filter((r) => r.tenantId === user.id);
+  const listings = await repo.getListingsByIds([...new Set([...leases.map((l) => l.listingId), ...requests.map((r) => r.listingId)])]);
   return (
     <div className="mx-auto max-w-2xl space-y-4">
+      {requests.length > 0 && (
+        <section aria-labelledby="my-requests" className="space-y-3 pb-4">
+          <h2 id="my-requests" className="font-heading text-xl font-bold">{tr("myRequests")}</h2>
+          {requests.map((r) => (
+            <LeaseRequestCard key={r.id} request={r} viewer="tenant" listingTitle={listings.find((x) => x.id === r.listingId)?.title ?? ""} />
+          ))}
+        </section>
+      )}
       <h1 className="font-heading text-2xl font-bold">{t("myLeases")}</h1>
       {leases.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">{t("none")}</p>

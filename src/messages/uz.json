@@ -543,7 +543,8 @@
     "history": "To'lovlar tarixi",
     "tenant": "Talaba",
     "listing": "Uy",
-    "open": "Shartnomani ochish"
+    "open": "Shartnomani ochish",
+    "programEnds": "O'qish tugaydi: {date}"
   },
   "landlord": {
     "dashboard": "Boshqaruv",
@@ -851,5 +852,76 @@
         "invalid_file": "10 MB dan kichik PDF, JPG yoki PNG tanlang."
       }
     }
+  },
+  "leaseRequest": {
+    "cta": "Ijaraga so'rash",
+    "title": "Bu uyni ijaraga so'rash",
+    "description": "Qancha muddat kerakligini tanlang. Uy egasi muddatni, o'qishingiz tugash sanasini va tasdiqlash belgisini ko'radi.",
+    "moveIn": "Ko'chib kirish sanasi",
+    "term": "Ijara muddati",
+    "terms": {
+      "semester": "Bir semestr",
+      "year": "Bir yil",
+      "until_graduation": "Bitiruvgacha",
+      "custom": "Boshqa"
+    },
+    "months": "{months, plural, other {# oy}}",
+    "period": "{start} – {end}",
+    "customMonths": "Oylar soni (4–48)",
+    "message": "Uy egasiga xabar (ixtiyoriy)",
+    "messagePlaceholder": "O'zingiz haqingizda: dastur, odatlar, qachon kelasiz…",
+    "send": "So'rov yuborish",
+    "sent": "So'rov yuborildi! Uy egasining javobi “Shartnomalar” bo'limida chiqadi.",
+    "legalNote": "Uy-joy ijarasini himoya qilish qonuniga ko'ra, 2 yildan qisqa shartnomani ijarachi odatda 2 yillik deb hisoblashi mumkin, uy egasi esa yo'q — tugash sanasini yozma kelishib oling va shartnomaga tasdiqlangan sana oling. Faqat ma'lumot uchun, yuridik maslahat emas.",
+    "issues": {
+      "unknown_length": "Bu variant uchun o'qish tugash sanasini qo'shing.",
+      "too_short": "Jip faqat 4 oy va undan uzoq shartnomalar bilan ishlaydi.",
+      "too_long": "Ko'pi bilan 48 oy.",
+      "below_min": "Uy egasining minimal muddatidan ({min} oy) qisqa.",
+      "above_max": "Uy egasining maksimal muddatidan ({max} oy) uzoq.",
+      "semester_not_accepted": "Bu uy egasi bir semestrlik shartnoma qabul qilmaydi."
+    },
+    "errors": {
+      "invalid": "Formani tekshiring.",
+      "unknown_length": "Ijara muddatini tanlang.",
+      "move_in_past": "Kelajakdagi ko'chish sanasini tanlang.",
+      "duplicate_request": "Bu uyga allaqachon so'rov yuborgansiz.",
+      "not_allowed": "Buni qila olmaysiz.",
+      "not_found": "Bu uy endi mavjud emas.",
+      "invalid_transition": "Bu so'rovga allaqachon javob berilgan.",
+      "too_short": "Jip faqat 4 oy va undan uzoq shartnomalar bilan ishlaydi.",
+      "too_long": "Ko'pi bilan 48 oy.",
+      "below_min": "Uy egasining minimal muddatidan qisqa.",
+      "above_max": "Uy egasining maksimal muddatidan uzoq.",
+      "semester_not_accepted": "Bu uy egasi bir semestrlik shartnoma qabul qilmaydi."
+    },
+    "status": {
+      "pending": "Uy egasini kutmoqda",
+      "accepted": "Qabul qilindi — shartnoma yaratildi",
+      "declined": "Rad etildi",
+      "withdrawn": "Qaytarib olindi"
+    },
+    "declineReasons": {
+      "dates_dont_work": "Sanalar to'g'ri kelmaydi",
+      "listing_taken": "Uy allaqachon band",
+      "prefer_longer_lease": "Uzoqroq shartnoma kerak",
+      "other": "Boshqa sabab"
+    },
+    "incomingTitle": "Ijara so'rovlari",
+    "incomingHint": "Talabalar o'quv kalendariga mos muddat so'raydi. Qabul qilsangiz, shartnoma va ijara jadvali yaratiladi.",
+    "none": "Hali ijara so'rovlari yo'q.",
+    "dates": "Sanalar",
+    "programEnds": "Talabaning o'qishi tugaydi",
+    "endsAfterProgram": "Shartnoma o'qish tugaganidan keyin tugaydi — talaba ketayotganda shartnomani boshqaga o'tkazishi mumkin.",
+    "endsBeforeProgram": "Shartnoma o'qish tugashidan oldin tugaydi — talaba uzaytirishi yoki ko'chishi kerak bo'ladi.",
+    "accept": "Qabul qilish va shartnoma yaratish",
+    "decline": "Rad etish",
+    "declineReason": "Rad etish sababi",
+    "acceptedToast": "Qabul qilindi — shartnoma yaratildi.",
+    "declinedToast": "So'rov rad etildi.",
+    "withdrawnToast": "So'rov qaytarib olindi.",
+    "openLease": "Shartnomani ochish",
+    "withdraw": "So'rovni qaytarib olish",
+    "myRequests": "Ijara so'rovlarim"
   }
 }

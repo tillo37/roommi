@@ -1,9 +1,11 @@
+import type { DeclineReason, LeaseRequestAction, TermType } from "@/lib/domain/lease-request";
 import type {
   Conversation,
   Deposit,
   ForeignerFlag,
   Language,
   Lease,
+  LeaseRequest,
   Listing,
   ListingStatus,
   Message,
@@ -49,6 +51,16 @@ export type NewListingInput = Omit<Listing, "id" | "ownerId" | "createdAt" | "ph
   lng?: number;
   photoUrls: string[];
 };
+
+export interface NewLeaseRequestInput {
+  listingId: string;
+  tenantId: string;
+  termType: TermType;
+  /** Required for `custom`; derived for the other term types. */
+  customMonths?: number;
+  moveIn: string;
+  message?: string;
+}
 
 export interface NewViewingRequestInput {
   listingId: string;
@@ -119,6 +131,14 @@ export interface Repository {
   listLeases(userId: string): Promise<Lease[]>;
   getLease(id: string, userId: string): Promise<Lease | null>;
   createLease(input: Omit<Lease, "id" | "createdAt" | "status">): Promise<Lease>;
+
+  // Lease requests (student asks for a term → landlord accepts → lease)
+  createLeaseRequest(input: NewLeaseRequestInput): Promise<LeaseRequest>;
+  /** Requests where the user is the student or the landlord, newest first. */
+  listLeaseRequests(userId: string): Promise<LeaseRequest[]>;
+  getLeaseRequest(id: string, userId: string): Promise<LeaseRequest | null>;
+  /** Applies the state machine; accepting creates the lease and declines other pending requests for the home. */
+  decideLeaseRequest(id: string, actorId: string, action: LeaseRequestAction, reason?: DeclineReason): Promise<LeaseRequest>;
   listPayments(leaseId: string): Promise<RentPayment[]>;
   savePayment(p: RentPayment): Promise<void>;
   getDeposit(leaseId: string): Promise<Deposit | null>;
@@ -143,5 +163,13 @@ export class NotFoundError extends Error {
   constructor(message = "Not found") {
     super(message);
     this.name = "NotFoundError";
+  }
+}
+
+/** A business-rule rejection with a machine-readable code (mapped to an i18n message in the UI). */
+export class ValidationError extends Error {
+  constructor(public readonly code: string) {
+    super(code);
+    this.name = "ValidationError";
   }
 }

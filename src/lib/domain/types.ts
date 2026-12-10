@@ -1,3 +1,4 @@
+import type { DeclineReason, LeaseRequestStatus, TermType } from "./lease-request";
 /**
  * Domain types. These mirror the Supabase schema (snake_case in SQL, camelCase here);
  * the Supabase repository implementation maps between the two.
@@ -243,7 +244,30 @@ export interface Lease {
   maintenanceFee: number;
   rentDueDay: number; // 1..28
   status: LeaseStatus;
+  /** Academic-calendar term the student asked for (null for leases made outside a request). */
+  termType: TermType | null;
+  /** The student's program end when the lease was agreed, so both sides see lease end vs. program end. */
+  programEndDate: string | null;
   createdAt: string;
+}
+
+export interface LeaseRequest {
+  id: string;
+  listingId: string;
+  tenantId: string;
+  landlordId: string;
+  termType: TermType;
+  months: number;
+  moveIn: string;
+  endDate: string;
+  /** Snapshot of the student's program end at request time. */
+  programEndDate: string | null;
+  message?: string;
+  status: LeaseRequestStatus;
+  leaseId: string | null;
+  declineReason?: DeclineReason;
+  createdAt: string;
+  decidedAt?: string;
 }
 
 export type PaymentStatus = "scheduled" | "due" | "overdue" | "paid";

@@ -55,6 +55,13 @@ export async function LeaseView({ leaseId }: { leaseId: string }) {
         <p className="text-sm text-muted-foreground">
           {t("lease.period", { start: date(lease.startDate), end: date(lease.endDate) })} · {t("lease.rentDay", { day: lease.rentDueDay })}
         </p>
+        {(lease.termType || lease.programEndDate) && (
+          <p className="text-sm text-muted-foreground">
+            {lease.termType && t(`leaseRequest.terms.${lease.termType}`)}
+            {lease.termType && lease.programEndDate && " · "}
+            {lease.programEndDate && t("lease.programEnds", { date: date(lease.programEndDate) })}
+          </p>
+        )}
       </header>
 
       <div role="note" className="flex gap-3 rounded-2xl border border-primary/30 bg-accent/50 p-4 text-sm">

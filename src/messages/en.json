@@ -543,7 +543,8 @@
     "history": "Payment history",
     "tenant": "Tenant",
     "listing": "Home",
-    "open": "Open lease"
+    "open": "Open lease",
+    "programEnds": "Program ends {date}"
   },
   "landlord": {
     "dashboard": "Dashboard",
@@ -851,5 +852,76 @@
         "invalid_file": "Choose a PDF, JPG or PNG under 10 MB."
       }
     }
+  },
+  "leaseRequest": {
+    "cta": "Request to rent",
+    "title": "Request to rent this home",
+    "description": "Choose how long you need it. The landlord sees your term, your program end date and your verification badge.",
+    "moveIn": "Move-in date",
+    "term": "Lease term",
+    "terms": {
+      "semester": "One semester",
+      "year": "One year",
+      "until_graduation": "Until graduation",
+      "custom": "Custom"
+    },
+    "months": "{months, plural, one {# month} other {# months}}",
+    "period": "{start} – {end}",
+    "customMonths": "Number of months (4–48)",
+    "message": "Message to the landlord (optional)",
+    "messagePlaceholder": "Introduce yourself: program, habits, when you arrive…",
+    "send": "Send request",
+    "sent": "Request sent! You'll see the landlord's answer under Leases.",
+    "legalNote": "Under the Housing Lease Protection Act a tenant can usually treat a lease shorter than 2 years as a 2-year lease, but the landlord can't — so agree on the end date in writing and get a confirmed date for your contract. Informational only, not legal advice.",
+    "issues": {
+      "unknown_length": "Add your program end date to use this option.",
+      "too_short": "Jip only handles leases of 4 months or more.",
+      "too_long": "Maximum 48 months.",
+      "below_min": "Shorter than the landlord's minimum ({min} months).",
+      "above_max": "Longer than the landlord's maximum ({max} months).",
+      "semester_not_accepted": "This landlord doesn't take one-semester leases."
+    },
+    "errors": {
+      "invalid": "Please check the form.",
+      "unknown_length": "Choose a lease length.",
+      "move_in_past": "Pick a move-in date in the future.",
+      "duplicate_request": "You've already requested this home.",
+      "not_allowed": "You can't do that.",
+      "not_found": "This home is no longer available.",
+      "invalid_transition": "This request was already answered.",
+      "too_short": "Jip only handles leases of 4 months or more.",
+      "too_long": "Maximum 48 months.",
+      "below_min": "Shorter than the landlord's minimum lease.",
+      "above_max": "Longer than the landlord's maximum lease.",
+      "semester_not_accepted": "This landlord doesn't take one-semester leases."
+    },
+    "status": {
+      "pending": "Waiting for landlord",
+      "accepted": "Accepted — lease created",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "declineReasons": {
+      "dates_dont_work": "The dates don't work for me",
+      "listing_taken": "The home is already taken",
+      "prefer_longer_lease": "I'm looking for a longer lease",
+      "other": "Other reason"
+    },
+    "incomingTitle": "Lease requests",
+    "incomingHint": "Students ask for a term that matches their academic calendar. Accepting creates the lease and the rent schedule.",
+    "none": "No lease requests yet.",
+    "dates": "Dates",
+    "programEnds": "Student's program ends",
+    "endsAfterProgram": "The lease ends after the student's program — they may hand it over (lease takeover) when they leave.",
+    "endsBeforeProgram": "The lease ends before the student's program — they'll need to renew or move.",
+    "accept": "Accept & create lease",
+    "decline": "Decline",
+    "declineReason": "Reason for declining",
+    "acceptedToast": "Accepted — the lease was created.",
+    "declinedToast": "Request declined.",
+    "withdrawnToast": "Request withdrawn.",
+    "openLease": "Open lease",
+    "withdraw": "Withdraw request",
+    "myRequests": "My lease requests"
   }
 }

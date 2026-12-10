@@ -1,5 +1,6 @@
 import { buildRentSchedule, todayIso } from "@/lib/domain/rent";
 import type {
+  LeaseRequest,
   Conversation,
   Deposit,
   Lease,
@@ -14,11 +15,13 @@ import type {
   University,
   ViewingRequest,
 } from "@/lib/domain/types";
+import { checkTerm, leaseEndDate, LeaseRequestError, nextLeaseRequestStatus, termMonths } from "@/lib/domain/lease-request";
 import { MOVE_OUT_ITEM_KEYS } from "@/lib/domain/types";
 import { SEED_UNIVERSITIES } from "@/lib/domain/universities";
 import {
   NotAuthorizedError,
   NotFoundError,
+  ValidationError,
   type ListingFilter,
   type ListingSort,
   type Repository,
@@ -31,6 +34,7 @@ import {
   seedMessages,
   seedProfiles,
   seedStudentProfiles,
+  seedLeaseRequests,
   seedTranslations,
   seedViewingRequests,
   type DistrictKey,
@@ -48,6 +52,7 @@ interface Store {
   messages: Map<string, Message>;
   translations: Map<string, MessageTranslation>; // `${messageId}:${lang}`
   leases: Map<string, Lease>;
+  leaseRequests: Map<string, LeaseRequest>;
   payments: Map<string, RentPayment>;
   deposits: Map<string, Deposit>; // by leaseId
   moveOuts: Map<string, MoveOutReport>; // by leaseId
@@ -83,7 +88,7 @@ function seedLeases(store: Store): void {
     id: "lease-aziz", listingId: "l-inha-06", tenantId: "t-aziz", landlordId: "ll-kim",
     startDate: azizStart, endDate: lastDayBefore(addMonths(azizStart, 12)),
     deposit: 10_000_000, monthlyRent: 550_000, maintenanceFee: 130_000, rentDueDay: 15,
-    status: "active", createdAt: new Date(`${azizStart}T00:00:00Z`).toISOString(),
+    status: "active", termType: "year", programEndDate: "2028-08-31", createdAt: new Date(`${azizStart}T00:00:00Z`).toISOString(),
   };
 
   const elenaStart = addMonths(thisMonth, -11);
@@ -91,7 +96,7 @@ function seedLeases(store: Store): void {
     id: "lease-elena", listingId: "l-inha-02", tenantId: "t-elena", landlordId: "ll-kim",
     startDate: elenaStart, endDate: lastDayBefore(addMonths(elenaStart, 12)),
     deposit: 5_000_000, monthlyRent: 450_000, maintenanceFee: 70_000, rentDueDay: 1,
-    status: "active", createdAt: new Date(`${elenaStart}T00:00:00Z`).toISOString(),
+    status: "active", termType: "until_graduation", programEndDate: "2027-02-28", createdAt: new Date(`${elenaStart}T00:00:00Z`).toISOString(),
   };
 
   for (const lease of [aziz, elena]) {
@@ -140,6 +145,7 @@ function createStore(): Store {
     messages: new Map(seedMessages.map((m) => [m.id, clone(m)])),
     translations: new Map(seedTranslations.map((t) => [`${t.messageId}:${t.targetLanguage}`, clone(t)])),
     leases: new Map(),
+    leaseRequests: new Map(seedLeaseRequests.map((r) => [r.id, clone(r)])),
     payments: new Map(),
     deposits: new Map(),
     moveOuts: new Map(),
@@ -414,6 +420,84 @@ export function createMockRepository(): Repository {
         id: newId("dep"), leaseId: lease.id, amount: lease.deposit, status: "pending", refundAmount: null, events: [],
       });
       return clone(lease);
+    },
+    async createLeaseRequest(input) {
+      const tenant = s.profiles.get(input.tenantId);
+      if (tenant?.role !== "tenant") throw new NotAuthorizedError("Only students can request a lease");
+      const listing = s.listings.get(input.listingId);
+      if (!listing || listing.status !== "published") throw new NotFoundError("Listing not found");
+      const dup = [...s.leaseRequests.values()].some(
+        (r) => r.listingId === input.listingId && r.tenantId === input.tenantId && r.status === "pending",
+      );
+      if (dup) throw new ValidationError("duplicate_request");
+      const student = s.studentProfiles.get(input.tenantId) ?? null;
+      const programEnd = student?.programEnd ?? null;
+      const months = termMonths(input.termType, { moveIn: input.moveIn, programEnd, customMonths: input.customMonths });
+      const issues = checkTerm(listing, input.termType, months);
+      if (issues.length || months === null) throw new ValidationError(issues[0] ?? "unknown_length");
+      const req: LeaseRequest = {
+        id: newId("lr"),
+        listingId: listing.id,
+        tenantId: input.tenantId,
+        landlordId: listing.ownerId,
+        termType: input.termType,
+        months,
+        moveIn: input.moveIn,
+        endDate: leaseEndDate(input.moveIn, months),
+        programEndDate: programEnd,
+        ...(input.message ? { message: input.message } : {}),
+        status: "pending",
+        leaseId: null,
+        createdAt: new Date().toISOString(),
+      };
+      s.leaseRequests.set(req.id, req);
+      return clone(req);
+    },
+    async listLeaseRequests(userId) {
+      return [...s.leaseRequests.values()]
+        .filter((r) => r.tenantId === userId || r.landlordId === userId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map(clone);
+    },
+    async getLeaseRequest(id, userId) {
+      const r = s.leaseRequests.get(id);
+      return r && (r.tenantId === userId || r.landlordId === userId) ? clone(r) : null;
+    },
+    async decideLeaseRequest(id, actorId, action, reason) {
+      const r = s.leaseRequests.get(id);
+      if (!r) throw new NotFoundError("Lease request not found");
+      const actor = actorId === r.landlordId ? "landlord" : actorId === r.tenantId ? "tenant" : null;
+      if (!actor) throw new NotAuthorizedError();
+      let next;
+      try {
+        next = nextLeaseRequestStatus(r.status, action, actor);
+      } catch (e) {
+        if (e instanceof LeaseRequestError) throw new ValidationError(e.code);
+        throw e;
+      }
+      const now = new Date().toISOString();
+      if (next === "accepted") {
+        const listing = s.listings.get(r.listingId);
+        if (!listing) throw new NotFoundError("Listing not found");
+        const lease = await this.createLease({
+          listingId: r.listingId, tenantId: r.tenantId, landlordId: r.landlordId,
+          startDate: r.moveIn, endDate: r.endDate,
+          deposit: listing.deposit, monthlyRent: listing.monthlyRent, maintenanceFee: listing.maintenanceFee,
+          rentDueDay: Math.min(28, Number(r.moveIn.slice(8, 10))),
+          termType: r.termType, programEndDate: r.programEndDate,
+        });
+        r.leaseId = lease.id;
+        // The home is taken for that period: close the other pending requests for it.
+        for (const other of s.leaseRequests.values()) {
+          if (other.id !== r.id && other.listingId === r.listingId && other.status === "pending") {
+            Object.assign(other, { status: "declined", declineReason: "listing_taken", decidedAt: now });
+          }
+        }
+      }
+      r.status = next;
+      r.decidedAt = now;
+      if (next === "declined") r.declineReason = reason ?? "other";
+      return clone(r);
     },
     async listPayments(leaseId) {
       return [...s.payments.values()]

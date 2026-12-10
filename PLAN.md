@@ -108,9 +108,9 @@ Git: `main`, pushed to https://github.com/tillo37/jip (public) on 2026-12-10.
 - [x] Tooltips: 하숙, 반전세, 확정일자, 전입신고
 
 ### Step 3: Lease requests on the academic calendar
-- [ ] Request a home with a term: 1 semester / 1 year / until graduation / custom months
-- [ ] Landlord sees the term and the student's program end date; accept → lease (`term_type`, `program_end_date`)
-- [ ] Info note on the 2-year rule (single i18n key, needs legal review)
+- [x] Request a home with a term: 1 semester / 1 year / until graduation / custom months
+- [x] Landlord sees the term and the student's program end date; accept → lease (`term_type`, `program_end_date`)
+- [x] Info note on the 2-year rule (single i18n key, needs legal review)
 
 ### Step 4: Concierge (manual pilot)
 - [ ] Public "Find me a home" form (no account) → lead

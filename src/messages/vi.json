@@ -543,7 +543,8 @@
     "history": "Lịch sử thanh toán",
     "tenant": "Người thuê",
     "listing": "Nhà",
-    "open": "Mở hợp đồng"
+    "open": "Mở hợp đồng",
+    "programEnds": "Khóa học kết thúc {date}"
   },
   "landlord": {
     "dashboard": "Bảng điều khiển",
@@ -851,5 +852,76 @@
         "invalid_file": "Chọn tệp PDF, JPG hoặc PNG dưới 10 MB."
       }
     }
+  },
+  "leaseRequest": {
+    "cta": "Yêu cầu thuê",
+    "title": "Yêu cầu thuê nhà này",
+    "description": "Chọn thời gian bạn cần. Chủ nhà sẽ thấy thời hạn, ngày kết thúc khóa học và huy hiệu xác minh của bạn.",
+    "moveIn": "Ngày chuyển đến",
+    "term": "Thời hạn thuê",
+    "terms": {
+      "semester": "Một học kỳ",
+      "year": "Một năm",
+      "until_graduation": "Đến khi tốt nghiệp",
+      "custom": "Tùy chọn"
+    },
+    "months": "{months, plural, other {# tháng}}",
+    "period": "{start} – {end}",
+    "customMonths": "Số tháng (4–48)",
+    "message": "Lời nhắn cho chủ nhà (không bắt buộc)",
+    "messagePlaceholder": "Giới thiệu bản thân: khóa học, thói quen, ngày đến…",
+    "send": "Gửi yêu cầu",
+    "sent": "Đã gửi yêu cầu! Câu trả lời của chủ nhà sẽ hiện trong mục Hợp đồng.",
+    "legalNote": "Theo Luật Bảo vệ Thuê nhà ở, người thuê thường có thể coi hợp đồng dưới 2 năm là hợp đồng 2 năm, nhưng chủ nhà thì không — hãy thỏa thuận ngày kết thúc bằng văn bản và đăng ký ngày xác nhận cho hợp đồng. Chỉ để tham khảo, không phải tư vấn pháp lý.",
+    "issues": {
+      "unknown_length": "Thêm ngày kết thúc khóa học để dùng lựa chọn này.",
+      "too_short": "Jip chỉ xử lý hợp đồng từ 4 tháng.",
+      "too_long": "Tối đa 48 tháng.",
+      "below_min": "Ngắn hơn thời hạn tối thiểu của chủ nhà ({min} tháng).",
+      "above_max": "Dài hơn thời hạn tối đa của chủ nhà ({max} tháng).",
+      "semester_not_accepted": "Chủ nhà này không nhận hợp đồng một học kỳ."
+    },
+    "errors": {
+      "invalid": "Vui lòng kiểm tra biểu mẫu.",
+      "unknown_length": "Hãy chọn thời hạn thuê.",
+      "move_in_past": "Chọn ngày chuyển đến trong tương lai.",
+      "duplicate_request": "Bạn đã gửi yêu cầu cho nhà này.",
+      "not_allowed": "Bạn không thể làm việc này.",
+      "not_found": "Nhà này không còn cho thuê.",
+      "invalid_transition": "Yêu cầu này đã được xử lý.",
+      "too_short": "Jip chỉ xử lý hợp đồng từ 4 tháng.",
+      "too_long": "Tối đa 48 tháng.",
+      "below_min": "Ngắn hơn thời hạn tối thiểu của chủ nhà.",
+      "above_max": "Dài hơn thời hạn tối đa của chủ nhà.",
+      "semester_not_accepted": "Chủ nhà này không nhận hợp đồng một học kỳ."
+    },
+    "status": {
+      "pending": "Chờ chủ nhà",
+      "accepted": "Đã chấp nhận — đã tạo hợp đồng",
+      "declined": "Bị từ chối",
+      "withdrawn": "Đã rút"
+    },
+    "declineReasons": {
+      "dates_dont_work": "Ngày không phù hợp",
+      "listing_taken": "Nhà đã có người thuê",
+      "prefer_longer_lease": "Tôi muốn hợp đồng dài hơn",
+      "other": "Lý do khác"
+    },
+    "incomingTitle": "Yêu cầu thuê",
+    "incomingHint": "Sinh viên yêu cầu thời hạn theo lịch học. Chấp nhận sẽ tạo hợp đồng và lịch trả tiền thuê.",
+    "none": "Chưa có yêu cầu thuê.",
+    "dates": "Thời gian",
+    "programEnds": "Khóa học của sinh viên kết thúc",
+    "endsAfterProgram": "Hợp đồng kết thúc sau khóa học — sinh viên có thể sang nhượng hợp đồng khi rời đi.",
+    "endsBeforeProgram": "Hợp đồng kết thúc trước khóa học — sinh viên sẽ cần gia hạn hoặc chuyển đi.",
+    "accept": "Chấp nhận & tạo hợp đồng",
+    "decline": "Từ chối",
+    "declineReason": "Lý do từ chối",
+    "acceptedToast": "Đã chấp nhận — hợp đồng đã được tạo.",
+    "declinedToast": "Đã từ chối yêu cầu.",
+    "withdrawnToast": "Đã rút yêu cầu.",
+    "openLease": "Mở hợp đồng",
+    "withdraw": "Rút yêu cầu",
+    "myRequests": "Yêu cầu thuê của tôi"
   }
 }

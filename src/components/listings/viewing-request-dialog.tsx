@@ -21,7 +21,15 @@ function defaultSlot(daysAhead: number): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function ViewingRequestDialog({ listingId, triggerClassName }: { listingId: string; triggerClassName?: string }) {
+export function ViewingRequestDialog({
+  listingId,
+  triggerClassName,
+  triggerVariant = "default",
+}: {
+  listingId: string;
+  triggerClassName?: string;
+  triggerVariant?: "default" | "outline";
+}) {
   const t = useTranslations("viewing");
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<ViewingMode>("video");
@@ -48,7 +56,7 @@ export function ViewingRequestDialog({ listingId, triggerClassName }: { listingI
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className={cn("h-12 rounded-xl text-base", triggerClassName)}>
+          <Button variant={triggerVariant} className={cn("h-12 rounded-xl text-base", triggerClassName)}>
             <CalendarPlus aria-hidden />
             {t("title")}
           </Button>

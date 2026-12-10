@@ -44,7 +44,7 @@
     "profile": "我的",
     "dashboard": "控制台",
     "listings": "房源",
-    "requests": "看房申请",
+    "requests": "申请",
     "leases": "租约",
     "newListing": "发布房源",
     "main": "主导航",
@@ -543,7 +543,8 @@
     "history": "付款记录",
     "tenant": "租客",
     "listing": "房源",
-    "open": "打开租约"
+    "open": "打开租约",
+    "programEnds": "课程结束 {date}"
   },
   "landlord": {
     "dashboard": "控制台",
@@ -851,5 +852,76 @@
         "invalid_file": "请选择 10 MB 以下的 PDF、JPG 或 PNG 文件。"
       }
     }
+  },
+  "leaseRequest": {
+    "cta": "申请租房",
+    "title": "申请租这套房",
+    "description": "选择你需要的租期。房东会看到你的租期、课程结束日期和认证标志。",
+    "moveIn": "入住日期",
+    "term": "租期",
+    "terms": {
+      "semester": "一学期",
+      "year": "一年",
+      "until_graduation": "到毕业",
+      "custom": "自定义"
+    },
+    "months": "{months, plural, other {# 个月}}",
+    "period": "{start} – {end}",
+    "customMonths": "月数（4–48）",
+    "message": "给房东的留言（可选）",
+    "messagePlaceholder": "介绍一下自己：课程、生活习惯、到达时间……",
+    "send": "发送申请",
+    "sent": "申请已发送！房东的回复会显示在“租约”中。",
+    "legalNote": "根据《住宅租赁保护法》，租期不满 2 年的租约，租客通常可以主张按 2 年计算，但房东不能 — 请书面约定结束日期，并为合同办理确定日期。仅供参考，不构成法律建议。",
+    "issues": {
+      "unknown_length": "填写课程结束日期后才能使用此选项。",
+      "too_short": "Jip 只处理 4 个月及以上的租约。",
+      "too_long": "最长 48 个月。",
+      "below_min": "短于房东的最短租期（{min} 个月）。",
+      "above_max": "长于房东的最长租期（{max} 个月）。",
+      "semester_not_accepted": "该房东不接受一学期租约。"
+    },
+    "errors": {
+      "invalid": "请检查表单。",
+      "unknown_length": "请选择租期。",
+      "move_in_past": "请选择今天之后的入住日期。",
+      "duplicate_request": "你已经申请过这套房。",
+      "not_allowed": "你无权执行此操作。",
+      "not_found": "这套房已不可租。",
+      "invalid_transition": "该申请已处理。",
+      "too_short": "Jip 只处理 4 个月及以上的租约。",
+      "too_long": "最长 48 个月。",
+      "below_min": "短于房东的最短租期。",
+      "above_max": "长于房东的最长租期。",
+      "semester_not_accepted": "该房东不接受一学期租约。"
+    },
+    "status": {
+      "pending": "等待房东回复",
+      "accepted": "已接受 — 租约已创建",
+      "declined": "已拒绝",
+      "withdrawn": "已撤回"
+    },
+    "declineReasons": {
+      "dates_dont_work": "日期不合适",
+      "listing_taken": "房子已租出",
+      "prefer_longer_lease": "希望租期更长",
+      "other": "其他原因"
+    },
+    "incomingTitle": "租房申请",
+    "incomingHint": "学生按学期安排申请租期。接受后会生成租约和租金计划。",
+    "none": "还没有租房申请。",
+    "dates": "日期",
+    "programEnds": "学生课程结束日期",
+    "endsAfterProgram": "租约在学生课程结束后才到期 — 离开时可能需要转让租约。",
+    "endsBeforeProgram": "租约在课程结束前到期 — 学生需要续租或搬家。",
+    "accept": "接受并创建租约",
+    "decline": "拒绝",
+    "declineReason": "拒绝原因",
+    "acceptedToast": "已接受 — 租约已创建。",
+    "declinedToast": "已拒绝申请。",
+    "withdrawnToast": "已撤回申请。",
+    "openLease": "查看租约",
+    "withdraw": "撤回申请",
+    "myRequests": "我的租房申请"
   }
 }

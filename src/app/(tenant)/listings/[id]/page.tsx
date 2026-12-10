@@ -29,6 +29,7 @@ import { FavoriteButton } from "@/components/listings/favorite-button";
 import { FlagBadges } from "@/components/listings/flag-badges";
 import { PhotoGallery } from "@/components/listings/photo-gallery";
 import { MoneyWithHint } from "@/components/listings/price";
+import { LeaseRequestDialog } from "@/components/lease/lease-request-dialog";
 import { ViewingRequestDialog } from "@/components/listings/viewing-request-dialog";
 import { MapView } from "@/components/map/map-view";
 import { VerifiedLandlordBadge } from "@/components/student/verified-badge";
@@ -73,6 +74,8 @@ export default async function ListingPage({ params }: Props) {
     repo.listFavoriteIds(user.id),
     getStudentContext(repo, user),
   ]);
+  const myRequests = user.role === "tenant" ? (await repo.listLeaseRequests(user.id)).filter((r) => r.tenantId === user.id && r.listingId === listing.id) : [];
+  const pendingRequest = myRequests.some((r) => r.status === "pending");
   const t = await getTranslations();
   const locale = await getLocale();
   const commute = ctx.campus ? mockTransitEstimate(listing, ctx.campus) : null;
@@ -314,13 +317,23 @@ export default async function ListingPage({ params }: Props) {
       {!isOwner && (
         <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 p-3 backdrop-blur md:bottom-0">
           <div className="mx-auto flex max-w-3xl gap-2">
-            <form action={startChat} className="flex-1">
-              <Button type="submit" variant="outline" className="h-12 w-full rounded-xl text-base">
+            <form action={startChat}>
+              <Button type="submit" variant="outline" size="icon" aria-label={t("listing.chat")} title={t("listing.chat")} className="size-12 rounded-xl">
                 <MessageCircle aria-hidden />
-                {t("listing.chat")}
               </Button>
             </form>
-            <ViewingRequestDialog listingId={listing.id} triggerClassName="flex-1" />
+            <ViewingRequestDialog listingId={listing.id} triggerVariant="outline" triggerClassName="flex-1 px-2" />
+            {user.role === "tenant" && (
+              <LeaseRequestDialog
+                listingId={listing.id}
+                limits={{ minLeaseMonths: listing.minLeaseMonths, maxLeaseMonths: listing.maxLeaseMonths, acceptsSemesterLease: listing.acceptsSemesterLease }}
+                defaultMoveIn={fit?.leaseStart ?? (listing.availableFrom > today ? listing.availableFrom : today)}
+                programEnd={ctx.window?.programEnd ?? null}
+                hasStudentProfile={ctx.student !== null}
+                pendingRequest={pendingRequest}
+                triggerClassName="flex-1 px-2"
+              />
+            )}
           </div>
         </div>
       )}

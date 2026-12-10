@@ -8,7 +8,7 @@ import { createMockRepository } from "./mock/mock-repository";
  */
 const globalForRepo = globalThis as unknown as { __jipRepo?: Repository; __jipRepoVersion?: number };
 /** Bump when the Repository interface changes so a running dev server rebuilds the store. */
-const REPO_VERSION = 3;
+const REPO_VERSION = 4;
 
 export function getRepository(): Repository {
   const backend = process.env.DATA_BACKEND ?? "mock";

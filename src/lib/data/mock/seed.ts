@@ -1,5 +1,7 @@
+import { leaseEndDate } from "@/lib/domain/lease-request";
 import type {
   Conversation,
+  LeaseRequest,
   Direction,
   ForeignerFlag,
   HeatingType,
@@ -367,3 +369,26 @@ export const seedFavorites: Array<{ userId: string; listingId: string }> = [
   { userId: "t-aziz", listingId: "l-inha-02" },
   { userId: "t-aziz", listingId: "l-songdo-03" },
 ];
+
+// ---- Lease requests (student asks for an academic-calendar term) ------------------------------
+type R = [id: string, listingId: string, tenantId: string, term: LeaseRequest["termType"], months: number, moveIn: string, status: LeaseRequest["status"], message?: string];
+export const seedLeaseRequests: LeaseRequest[] = ([
+  ["lr-bat", "l-inha-01", "t-bat", "year", 12, "2027-02-25", "pending", "Hello! I start my bachelor's at Inha in March. Could I rent for the first year?"],
+  ["lr-dilnoza", "l-inha-07", "t-dilnoza", "until_graduation", 12, "2027-02-26", "pending", "Korean language program, one year. I don't smoke and I'm quiet."],
+  ["lr-tuan", "l-songdo-05", "t-tuan", "semester", 6, "2027-02-27", "pending", "Exchange semester at INU (Mar–Aug)."],
+  ["lr-yuki", "l-inha-01", "t-yuki", "custom", 10, "2027-03-01", "pending"],
+  ["lr-siti", "l-songdo-02", "t-siti", "semester", 6, "2027-02-25", "declined"],
+] satisfies R[]).map(([id, listingId, tenantId, termType, months, moveIn, status, message]) => {
+  const listing = seedListings.find((l) => l.id === listingId)!;
+  const student = seedStudentProfiles.find((s) => s.userId === tenantId);
+  return {
+    id, listingId, tenantId, landlordId: listing.ownerId, termType, months, moveIn,
+    endDate: leaseEndDate(moveIn, months),
+    programEndDate: student?.programEnd ?? null,
+    ...(message ? { message } : {}),
+    status,
+    leaseId: null,
+    ...(status === "declined" ? { declineReason: "prefer_longer_lease" as const, decidedAt: created } : {}),
+    createdAt: created,
+  };
+});

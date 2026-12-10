@@ -5,7 +5,7 @@ import type { Lease } from "./types";
 const lease: Lease = {
   id: "lease-1", listingId: "l", tenantId: "t", landlordId: "ll",
   startDate: "2026-09-01", endDate: "2027-08-31", deposit: 10_000_000,
-  monthlyRent: 550_000, maintenanceFee: 130_000, rentDueDay: 15, status: "active", createdAt: "2026-09-01",
+  monthlyRent: 550_000, maintenanceFee: 130_000, rentDueDay: 15, status: "active", termType: "year", programEndDate: null, createdAt: "2026-09-01",
 };
 
 describe("rent schedule", () => {
