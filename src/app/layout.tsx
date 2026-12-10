@@ -7,9 +7,9 @@ import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 
 export const metadata: Metadata = {
-  title: { default: "Jip — rent directly in Korea", template: "%s · Jip" },
+  title: { default: "Roommi — homes for international students in Korea", template: "%s · Roommi" },
   description: "Find a home in Korea as a foreigner. Rent directly from landlords — translated chat, remote viewing checklists and deposit protection.",
-  applicationName: "Jip",
+  applicationName: "Roommi",
 };
 
 export const viewport: Viewport = {
@@ -39,11 +39,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           before React hydrates. React 19 skips unexpected <body> children only when the tag differs, so a
           div here would be "matched" against the injected one and fail hydration.
         */}
-        <jip-app className="contents">
+        <roommi-app className="contents">
           <NextIntlClientProvider>
             <Providers>{children}</Providers>
           </NextIntlClientProvider>
-        </jip-app>
+        </roommi-app>
       </body>
     </html>
   );

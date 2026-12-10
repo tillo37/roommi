@@ -1,6 +1,6 @@
-# Jip (집) — an online 부동산 for foreigners in Korea
+# Roommi — homes for international students in Korea
 
-Jip connects foreign tenants directly with Korean landlords: listings explained in plain language, an AI assistant that turns "I study at Inha, budget 500/50, need ARC-friendly" into ranked homes, chat that translates every message into each reader's language, and demo deposit escrow + rent payments.
+Roommi connects foreign tenants directly with Korean landlords: listings explained in plain language, an AI assistant that turns "I study at Inha, budget 500/50, need ARC-friendly" into ranked homes, chat that translates every message into each reader's language, and demo deposit escrow + rent payments.
 
 > **Status:** hackathon build. Runs entirely on in-memory mock data out of the box. Payments are **demo only** — no money moves, and the platform does not legally hold funds.
 

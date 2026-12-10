@@ -1,7 +1,7 @@
 import type { MoveService } from "./estimate";
 
 /**
- * Online moving platforms that work for foreigners (researched Dec 2026). Jip is not affiliated
+ * Online moving platforms that work for foreigners (researched Dec 2026). Roommi is not affiliated
  * with any of them; descriptions live in i18n messages (moving.providers.<id>).
  */
 export interface MovingProvider {

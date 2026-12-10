@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Jip",
+    "appName": "Roommi",
     "tagline": "한국의 유학생을 위한 집 — 캠퍼스 가까이, 학사 일정에 맞춰.",
     "save": "저장",
     "saved": "저장됨",
@@ -612,7 +612,7 @@
       "invalid": "표시된 항목을 확인하세요.",
       "maxLeaseMonths": "최대 계약 기간 (개월)",
       "maxLease": "최대 계약 기간 (개월, 비우면 제한 없음)",
-      "leaseHint": "Jip은 4개월 이상 임대차만 등록합니다 — 그보다 짧은 숙박은 숙박업에 해당합니다. 학생들은 보통 한 학기(약 6개월), 1년 또는 졸업까지를 찾습니다.",
+      "leaseHint": "Roommi는 4개월 이상 임대차만 등록합니다 — 그보다 짧은 숙박은 숙박업에 해당합니다. 학생들은 보통 한 학기(약 6개월), 1년 또는 졸업까지를 찾습니다.",
       "furnished": "가구 포함",
       "acceptsForeignStudents": "외국인 학생 가능",
       "acceptsSemesterLease": "한 학기(약 6개월) 계약 가능",
@@ -627,7 +627,7 @@
   "moving": {
     "title": "이사 도우미",
     "subtitle": "이사 서비스를 비교하고, 비용을 예상하고, 견적을 요청하고, 서류도 온라인으로 — 방문 없이 처리하세요.",
-    "disclaimer": "가격은 2026년 12월에 조사한 일반적인 시세 범위이며 견적이 아닙니다. Jip은 아래 업체들과 제휴 관계가 없으니 반드시 업체에 확인하세요.",
+    "disclaimer": "가격은 2026년 12월에 조사한 일반적인 시세 범위이며 견적이 아닙니다. Roommi는 아래 업체들과 제휴 관계가 없으니 반드시 업체에 확인하세요.",
     "servicesTitle": "어떤 이사가 필요하세요?",
     "services": {
       "van_only": {
@@ -768,7 +768,7 @@
     "promo": "이사 예정인가요? 이사 업체 비교와 서류 처리를 온라인으로"
   },
   "onboarding": {
-    "title": "Jip 계정 만들기",
+    "title": "Roommi 계정 만들기",
     "subtitle": "학생은 캠퍼스 근처 집을 찾고, 집주인은 부동산 없이 인증된 학생에게 임대합니다.",
     "student": "학생입니다",
     "studentDesc": "학사, 석사, 박사, 교환학생, 어학연수 — 4개월 이상 거주.",
@@ -782,7 +782,7 @@
     "demoNote": "데모: 메모리에 로컬 계정을 만듭니다(비밀번호 없음). 실제 로그인은 Supabase Auth로 제공됩니다.",
     "back": "뒤로",
     "create": "계정 만들기",
-    "welcome": "Jip에 오신 것을 환영합니다!",
+    "welcome": "Roommi에 오신 것을 환영합니다!",
     "checkFields": "표시된 항목을 확인해 주세요."
   },
   "student": {
@@ -822,7 +822,7 @@
     "errors": {
       "invalid": "이 항목을 확인해 주세요.",
       "end_before_start": "종료일은 시작일 이후여야 합니다.",
-      "too_short": "Jip은 4개월 이상 거주를 위한 서비스입니다.",
+      "too_short": "Roommi는 4개월 이상 거주를 위한 서비스입니다.",
       "not_found": "목록에서 학교를 선택하세요."
     },
     "verification": {
@@ -841,8 +841,8 @@
       "emailHint": "허용 도메인: {domains}. 데모: 도메인이 맞으면 바로 인증되며, 실제 서비스에서는 인증 코드를 보냅니다.",
       "documentLabel": "또는 입학허가서나 학생증 업로드",
       "documentSubmit": "업로드",
-      "documentHint": "PDF, JPG, PNG 10MB 이하. 비공개로 저장되며 Jip 팀만 검토합니다.",
-      "pendingDoc": "제출됨: {name}. Jip 팀이 영업일 기준 1일 이내에 검토합니다.",
+      "documentHint": "PDF, JPG, PNG 10MB 이하. 비공개로 저장되며 Roommi 팀만 검토합니다.",
+      "pendingDoc": "제출됨: {name}. Roommi 팀이 영업일 기준 1일 이내에 검토합니다.",
       "verifiedNow": "인증이 완료되었습니다!",
       "submitted": "감사합니다 — 서류를 검토하겠습니다.",
       "verifiedHint": "집주인은 요청에서 “인증된 학생” 배지를 봅니다.",
@@ -876,7 +876,7 @@
     "legalNote": "주택임대차보호법상 2년 미만으로 정한 임대차는 임차인이 2년으로 주장할 수 있지만 임대인은 그럴 수 없습니다. 종료일을 서면으로 합의하고 계약서에 확정일자를 받으세요. 참고용 정보이며 법률 자문이 아닙니다.",
     "issues": {
       "unknown_length": "이 옵션을 쓰려면 학업 종료일을 입력하세요.",
-      "too_short": "Jip은 4개월 이상 계약만 다룹니다.",
+      "too_short": "Roommi는 4개월 이상 계약만 다룹니다.",
       "too_long": "최대 48개월입니다.",
       "below_min": "집주인의 최소 계약 기간({min}개월)보다 짧습니다.",
       "above_max": "집주인의 최대 계약 기간({max}개월)보다 깁니다.",
@@ -890,7 +890,7 @@
       "not_allowed": "권한이 없습니다.",
       "not_found": "더 이상 이용할 수 없는 집입니다.",
       "invalid_transition": "이미 처리된 요청입니다.",
-      "too_short": "Jip은 4개월 이상 계약만 다룹니다.",
+      "too_short": "Roommi는 4개월 이상 계약만 다룹니다.",
       "too_long": "최대 48개월입니다.",
       "below_min": "집주인의 최소 계약 기간보다 짧습니다.",
       "above_max": "집주인의 최대 계약 기간보다 깁니다.",

@@ -58,7 +58,7 @@ ${ANCHORS.map((a) => `  ${a.id}: ${a.name} (${a.nameKo})`).join("\n")}
 - recentConversation (oldest first) is context only: use it to resolve references like "cheaper", "that area", "the second one".
 - Leave fields null/empty when not mentioned. Never invent budgets.`;
 
-const SYSTEM_EXPLAIN = `You are Jip's housing assistant for foreigners renting in Korea. You get the tenant's message, their structured preferences and a ranked shortlist computed by the app.
+const SYSTEM_EXPLAIN = `You are Roommi's housing assistant for foreigners renting in Korea. You get the tenant's message, their structured preferences and a ranked shortlist computed by the app.
 Write in the SAME language the tenant used (if they mixed languages, use the non-Korean one unless they wrote mostly Korean).
 - recentConversation (oldest first) gives context for follow-up questions such as "which of those is closest?"; answer them using the shortlist.
 - reply: 1–4 short sentences. Summarise the shortlist honestly. If they asked a question about Korean rental concepts or risks (보증금, 전세, 관리비, 반지하, 확정일자, 전입신고 …), answer it plainly and accurately first. Flag real risks (e.g. jeonse on a property with loans, very high deposit). End with a short note that this is informational, not legal advice, when you discuss legal/financial risk.

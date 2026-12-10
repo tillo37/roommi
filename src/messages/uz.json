@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Jip",
+    "appName": "Roommi",
     "tagline": "Koreyadagi xalqaro talabalar uchun uylar — kampusingiz yaqinida, o'quv kalendaringizga mos.",
     "save": "Saqlash",
     "saved": "Saqlandi",
@@ -612,7 +612,7 @@
       "invalid": "Belgilangan maydonlarni tekshiring.",
       "maxLeaseMonths": "Maksimal muddat (oy)",
       "maxLease": "Maksimal muddat (oy, bo'sh = cheksiz)",
-      "leaseHint": "Jip faqat 4 oy va undan uzoq shartnomalarni joylaydi — qisqaroq turish mehmonxona hisoblanadi. Talabalar odatda bir semestr (≈6 oy), bir yil yoki bitiruvgacha izlaydi.",
+      "leaseHint": "Roommi faqat 4 oy va undan uzoq shartnomalarni joylaydi — qisqaroq turish mehmonxona hisoblanadi. Talabalar odatda bir semestr (≈6 oy), bir yil yoki bitiruvgacha izlaydi.",
       "furnished": "Mebelli",
       "acceptsForeignStudents": "Chet ellik talabalarni qabul qiladi",
       "acceptsSemesterLease": "Bir semestrlik (≈6 oy) shartnoma mumkin",
@@ -627,7 +627,7 @@
   "moving": {
     "title": "Ko'chishda yordam",
     "subtitle": "Ko'chish xizmatlarini solishtiring, narxni hisoblang, taklif so'rang va hujjatlarni onlayn rasmiylashtiring — idoralarga bormasdan.",
-    "disclaimer": "Narxlar 2026-yil dekabrida o'rganilgan odatiy bozor oralig'i, taklif emas. Jip ro'yxatdagi kompaniyalar bilan bog'liq emas — har doim ko'chiruvchi bilan aniqlang.",
+    "disclaimer": "Narxlar 2026-yil dekabrida o'rganilgan odatiy bozor oralig'i, taklif emas. Roommi ro'yxatdagi kompaniyalar bilan bog'liq emas — har doim ko'chiruvchi bilan aniqlang.",
     "servicesTitle": "Sizga qanday ko'chish kerak?",
     "services": {
       "van_only": {
@@ -768,7 +768,7 @@
     "promo": "Ko'chyapsizmi? Ko'chiruvchilarni solishtiring va hujjatlarni onlayn qiling"
   },
   "onboarding": {
-    "title": "Jip akkauntini yarating",
+    "title": "Roommi akkauntini yarating",
     "subtitle": "Talabalar kampus yaqinidan uy topadi; uy egalari agentliksiz tasdiqlangan talabalarga ijaraga beradi.",
     "student": "Men talabaman",
     "studentDesc": "Bakalavr, magistr, PhD, almashinuv yoki til kursi — 4 oy va undan ko'p.",
@@ -782,7 +782,7 @@
     "demoNote": "Demo: xotirada mahalliy akkaunt yaratiladi (parolsiz). Haqiqiy kirish Supabase Auth bilan bo'ladi.",
     "back": "Orqaga",
     "create": "Akkaunt yaratish",
-    "welcome": "Jip'ga xush kelibsiz!",
+    "welcome": "Roommi'ga xush kelibsiz!",
     "checkFields": "Belgilangan maydonlarni tekshiring."
   },
   "student": {
@@ -822,7 +822,7 @@
     "errors": {
       "invalid": "Bu maydonni tekshiring.",
       "end_before_start": "Tugash sanasi boshlanishdan keyin bo'lishi kerak.",
-      "too_short": "Jip 4 oy va undan uzoq yashash uchun.",
+      "too_short": "Roommi 4 oy va undan uzoq yashash uchun.",
       "not_found": "Ro'yxatdan universitetni tanlang."
     },
     "verification": {
@@ -841,8 +841,8 @@
       "emailHint": "Qabul qilinadigan domenlar: {domains}. Demo: mos manzil darhol tasdiqlanadi; haqiqiy versiyada kod yuboriladi.",
       "documentLabel": "Yoki qabul xati yoki talaba guvohnomasini yuklang",
       "documentSubmit": "Yuklash",
-      "documentHint": "PDF, JPG yoki PNG, 10 MB gacha. Maxfiy saqlanadi; faqat Jip jamoasi ko'radi.",
-      "pendingDoc": "Yuborildi: {name}. Jip jamoasi bir ish kuni ichida ko'rib chiqadi.",
+      "documentHint": "PDF, JPG yoki PNG, 10 MB gacha. Maxfiy saqlanadi; faqat Roommi jamoasi ko'radi.",
+      "pendingDoc": "Yuborildi: {name}. Roommi jamoasi bir ish kuni ichida ko'rib chiqadi.",
       "verifiedNow": "Siz tasdiqlandingiz!",
       "submitted": "Rahmat — hujjatingizni ko'rib chiqamiz.",
       "verifiedHint": "Uy egalari so'rovlaringizda “Tasdiqlangan talaba” belgisini ko'radi.",
@@ -876,7 +876,7 @@
     "legalNote": "Uy-joy ijarasini himoya qilish qonuniga ko'ra, 2 yildan qisqa shartnomani ijarachi odatda 2 yillik deb hisoblashi mumkin, uy egasi esa yo'q — tugash sanasini yozma kelishib oling va shartnomaga tasdiqlangan sana oling. Faqat ma'lumot uchun, yuridik maslahat emas.",
     "issues": {
       "unknown_length": "Bu variant uchun o'qish tugash sanasini qo'shing.",
-      "too_short": "Jip faqat 4 oy va undan uzoq shartnomalar bilan ishlaydi.",
+      "too_short": "Roommi faqat 4 oy va undan uzoq shartnomalar bilan ishlaydi.",
       "too_long": "Ko'pi bilan 48 oy.",
       "below_min": "Uy egasining minimal muddatidan ({min} oy) qisqa.",
       "above_max": "Uy egasining maksimal muddatidan ({max} oy) uzoq.",
@@ -890,7 +890,7 @@
       "not_allowed": "Buni qila olmaysiz.",
       "not_found": "Bu uy endi mavjud emas.",
       "invalid_transition": "Bu so'rovga allaqachon javob berilgan.",
-      "too_short": "Jip faqat 4 oy va undan uzoq shartnomalar bilan ishlaydi.",
+      "too_short": "Roommi faqat 4 oy va undan uzoq shartnomalar bilan ishlaydi.",
       "too_long": "Ko'pi bilan 48 oy.",
       "below_min": "Uy egasining minimal muddatidan qisqa.",
       "above_max": "Uy egasining maksimal muddatidan uzoq.",

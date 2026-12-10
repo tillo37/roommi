@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Jip",
+    "appName": "Roommi",
     "tagline": "Nhà cho du học sinh tại Hàn Quốc — gần trường, theo lịch học của bạn.",
     "save": "Lưu",
     "saved": "Đã lưu",
@@ -612,7 +612,7 @@
       "invalid": "Vui lòng kiểm tra các trường được đánh dấu.",
       "maxLeaseMonths": "Thời hạn thuê tối đa (tháng)",
       "maxLease": "Thời hạn thuê tối đa (tháng, để trống = không giới hạn)",
-      "leaseHint": "Jip chỉ đăng hợp đồng từ 4 tháng trở lên — ở ngắn hơn được xem là lưu trú. Sinh viên thường tìm một học kỳ (≈6 tháng), một năm hoặc đến khi tốt nghiệp.",
+      "leaseHint": "Roommi chỉ đăng hợp đồng từ 4 tháng trở lên — ở ngắn hơn được xem là lưu trú. Sinh viên thường tìm một học kỳ (≈6 tháng), một năm hoặc đến khi tốt nghiệp.",
       "furnished": "Có nội thất",
       "acceptsForeignStudents": "Nhận sinh viên nước ngoài",
       "acceptsSemesterLease": "Nhận hợp đồng một học kỳ (≈6 tháng)",
@@ -627,7 +627,7 @@
   "moving": {
     "title": "Hỗ trợ chuyển nhà",
     "subtitle": "So sánh dịch vụ chuyển nhà, ước tính chi phí, yêu cầu báo giá và làm giấy tờ trực tuyến — không cần đến văn phòng.",
-    "disclaimer": "Giá là khoảng giá thị trường phổ biến được khảo sát vào tháng 12/2026, không phải báo giá. Jip không liên kết với các công ty được liệt kê — hãy luôn xác nhận với bên chuyển nhà.",
+    "disclaimer": "Giá là khoảng giá thị trường phổ biến được khảo sát vào tháng 12/2026, không phải báo giá. Roommi không liên kết với các công ty được liệt kê — hãy luôn xác nhận với bên chuyển nhà.",
     "servicesTitle": "Bạn cần kiểu chuyển nhà nào?",
     "services": {
       "van_only": {
@@ -768,7 +768,7 @@
     "promo": "Sắp chuyển nhà? So sánh bên chuyển nhà và làm giấy tờ trực tuyến"
   },
   "onboarding": {
-    "title": "Tạo tài khoản Jip",
+    "title": "Tạo tài khoản Roommi",
     "subtitle": "Sinh viên tìm nhà gần trường; chủ nhà cho sinh viên đã xác minh thuê mà không cần môi giới.",
     "student": "Tôi là sinh viên",
     "studentDesc": "Cử nhân, thạc sĩ, tiến sĩ, trao đổi hoặc khóa tiếng — ở từ 4 tháng trở lên.",
@@ -782,7 +782,7 @@
     "demoNote": "Demo: tạo tài khoản cục bộ trong bộ nhớ (không mật khẩu). Đăng nhập thật sẽ dùng Supabase Auth.",
     "back": "Quay lại",
     "create": "Tạo tài khoản",
-    "welcome": "Chào mừng đến với Jip!",
+    "welcome": "Chào mừng đến với Roommi!",
     "checkFields": "Vui lòng kiểm tra các trường được đánh dấu."
   },
   "student": {
@@ -822,7 +822,7 @@
     "errors": {
       "invalid": "Vui lòng kiểm tra trường này.",
       "end_before_start": "Ngày kết thúc phải sau ngày bắt đầu.",
-      "too_short": "Jip dành cho thời gian ở từ 4 tháng trở lên.",
+      "too_short": "Roommi dành cho thời gian ở từ 4 tháng trở lên.",
       "not_found": "Hãy chọn trường trong danh sách."
     },
     "verification": {
@@ -841,8 +841,8 @@
       "emailHint": "Tên miền được chấp nhận: {domains}. Demo: địa chỉ khớp sẽ được xác minh ngay; bản thật sẽ gửi mã.",
       "documentLabel": "Hoặc tải lên thư nhập học hoặc thẻ sinh viên",
       "documentSubmit": "Tải lên",
-      "documentHint": "PDF, JPG hoặc PNG tối đa 10 MB. Lưu riêng tư; chỉ đội Jip xem xét.",
-      "pendingDoc": "Đã gửi: {name}. Đội Jip sẽ xem xét trong một ngày làm việc.",
+      "documentHint": "PDF, JPG hoặc PNG tối đa 10 MB. Lưu riêng tư; chỉ đội Roommi xem xét.",
+      "pendingDoc": "Đã gửi: {name}. Đội Roommi sẽ xem xét trong một ngày làm việc.",
       "verifiedNow": "Bạn đã được xác minh!",
       "submitted": "Cảm ơn — chúng tôi sẽ xem xét giấy tờ của bạn.",
       "verifiedHint": "Chủ nhà thấy huy hiệu “Sinh viên đã xác minh” trên yêu cầu của bạn.",
@@ -876,7 +876,7 @@
     "legalNote": "Theo Luật Bảo vệ Thuê nhà ở, người thuê thường có thể coi hợp đồng dưới 2 năm là hợp đồng 2 năm, nhưng chủ nhà thì không — hãy thỏa thuận ngày kết thúc bằng văn bản và đăng ký ngày xác nhận cho hợp đồng. Chỉ để tham khảo, không phải tư vấn pháp lý.",
     "issues": {
       "unknown_length": "Thêm ngày kết thúc khóa học để dùng lựa chọn này.",
-      "too_short": "Jip chỉ xử lý hợp đồng từ 4 tháng.",
+      "too_short": "Roommi chỉ xử lý hợp đồng từ 4 tháng.",
       "too_long": "Tối đa 48 tháng.",
       "below_min": "Ngắn hơn thời hạn tối thiểu của chủ nhà ({min} tháng).",
       "above_max": "Dài hơn thời hạn tối đa của chủ nhà ({max} tháng).",
@@ -890,7 +890,7 @@
       "not_allowed": "Bạn không thể làm việc này.",
       "not_found": "Nhà này không còn cho thuê.",
       "invalid_transition": "Yêu cầu này đã được xử lý.",
-      "too_short": "Jip chỉ xử lý hợp đồng từ 4 tháng.",
+      "too_short": "Roommi chỉ xử lý hợp đồng từ 4 tháng.",
       "too_long": "Tối đa 48 tháng.",
       "below_min": "Ngắn hơn thời hạn tối thiểu của chủ nhà.",
       "above_max": "Dài hơn thời hạn tối đa của chủ nhà.",

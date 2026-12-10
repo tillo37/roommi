@@ -1,6 +1,6 @@
-# Jip — build plan
+# Roommi — build plan
 
-Jip ("집", home) helps **foreign university students in Korea** find a home for a semester up to the
+Roommi (formerly "Jip") helps **foreign university students in Korea** find a home for a semester up to the
 end of their degree. Students rent directly from landlords, search by commute to their campus, and
 get lease terms that follow the academic calendar. The main selling point is trust: deposit protection
 and fraud checks. Earlier versions targeted all foreigners; the scope was narrowed on 2026-12-10
@@ -56,7 +56,7 @@ Git: `main`, pushed to https://github.com/tillo37/jip (public) on 2026-12-10.
   2. Lease terms follow the academic calendar.
   3. Trust and safety come first.
   4. Speak the student's language: en, ko, vi, zh, uz, mn.
-  5. Renting to a foreign student is easier for a landlord on Jip than through a 부동산.
+  5. Renting to a foreign student is easier for a landlord on Roommi than through a 부동산.
 
 ### Decisions
 - **UI locales:** en, ko, vi, zh, uz, mn, **plus ru**. Russian was added at the user's request before this

@@ -159,7 +159,7 @@ export interface Listing {
   totalFloors: number;
   isSemiBasement: boolean;
   availableFrom: string; // ISO date (YYYY-MM-DD)
-  /** ≥ 4: Jip only lists residential leases (no lodging). */
+  /** ≥ 4: Roommi only lists residential leases (no lodging). */
   minLeaseMonths: number;
   /** null = no maximum. */
   maxLeaseMonths: number | null;

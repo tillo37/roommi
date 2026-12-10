@@ -64,7 +64,7 @@ export const seedProfiles: Profile[] = [
   { id: "ll-choi", role: "landlord", displayName: "최은경", preferredLanguage: "ko", avatarColor: "#b45309", speaks: ["ko", "en", "zh"], phoneVerified: true, identityVerified: true, createdAt: created },
   { id: "ll-jung", role: "landlord", displayName: "정하늘", preferredLanguage: "ko", avatarColor: "#be123c", speaks: ["ko"], phoneVerified: true, identityVerified: false, createdAt: created },
   { id: "ll-han", role: "landlord", displayName: "한정숙", preferredLanguage: "ko", avatarColor: "#a16207", speaks: ["ko"], phoneVerified: true, identityVerified: false, createdAt: created },
-  { id: DEMO_ADMIN_ID, role: "admin", displayName: "정소연 (Jip concierge)", preferredLanguage: "ko", avatarColor: "#111827", speaks: ["ko", "en"], phoneVerified: true, identityVerified: true, createdAt: created },
+  { id: DEMO_ADMIN_ID, role: "admin", displayName: "정소연 (Roommi concierge)", preferredLanguage: "ko", avatarColor: "#111827", speaks: ["ko", "en"], phoneVerified: true, identityVerified: true, createdAt: created },
 ];
 
 function daysBefore(isoDate: string, days: number): string {

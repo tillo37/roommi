@@ -92,7 +92,7 @@ export const TERMS: Record<TermKey, Term> = {
   },
   arc: {
     ko: "외국인등록증", romanized: "oegugin deungnokjeung", en: "ARC (Alien Registration Card)",
-    explainEn: "The residence card (Residence Card / 외국인등록증) students staying 90+ days receive. You register within 90 days of arrival and must report every address change. Most landlords on Jip accept a passport and admission letter until your ARC is issued.",
+    explainEn: "The residence card (Residence Card / 외국인등록증) students staying 90+ days receive. You register within 90 days of arrival and must report every address change. Most landlords on Roommi accept a passport and admission letter until your ARC is issued.",
     explainKo: "90일 이상 체류하는 외국인의 등록증입니다.",
   },
   confirmedDate: {
@@ -107,7 +107,7 @@ export const TERMS: Record<TermKey, Term> = {
   },
   brokerFee: {
     ko: "중개수수료", romanized: "junggae susuryo", en: "Broker fee",
-    explainEn: "The fee a real-estate agency (부동산) charges. Renting directly from the landlord on Jip means no broker fee.",
+    explainEn: "The fee a real-estate agency (부동산) charges. Renting directly from the landlord on Roommi means no broker fee.",
     explainKo: "부동산 중개 수수료입니다. 직거래 시 발생하지 않습니다.",
   },
   guarantor: {

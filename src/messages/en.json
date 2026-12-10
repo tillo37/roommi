@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Jip",
+    "appName": "Roommi",
     "tagline": "Homes for international students in Korea — near your campus, on your academic calendar.",
     "save": "Save",
     "saved": "Saved",
@@ -612,7 +612,7 @@
       "invalid": "Please check the highlighted fields.",
       "maxLeaseMonths": "Maximum lease (months)",
       "maxLease": "Maximum lease (months, blank = no limit)",
-      "leaseHint": "Jip only lists leases of 4 months or longer — shorter stays count as lodging. Students usually look for one semester (≈6 months), one year or until graduation.",
+      "leaseHint": "Roommi only lists leases of 4 months or longer — shorter stays count as lodging. Students usually look for one semester (≈6 months), one year or until graduation.",
       "furnished": "Furnished",
       "acceptsForeignStudents": "Accepts foreign students",
       "acceptsSemesterLease": "Accepts a one-semester lease (≈6 months)",
@@ -627,7 +627,7 @@
   "moving": {
     "title": "Moving help",
     "subtitle": "Compare moving services, estimate the cost, request quotes and do the paperwork online — no office visits.",
-    "disclaimer": "Prices are typical market ranges researched in December 2026, not quotes. Jip is not affiliated with the companies listed — always confirm with the mover.",
+    "disclaimer": "Prices are typical market ranges researched in December 2026, not quotes. Roommi is not affiliated with the companies listed — always confirm with the mover.",
     "servicesTitle": "Which kind of move do you need?",
     "services": {
       "van_only": {
@@ -768,7 +768,7 @@
     "promo": "Moving out? Compare movers and do the paperwork online"
   },
   "onboarding": {
-    "title": "Create your Jip account",
+    "title": "Create your Roommi account",
     "subtitle": "Students find homes near campus; landlords rent to verified students without a 부동산.",
     "student": "I'm a student",
     "studentDesc": "Bachelor's, master's, PhD, exchange or language program — staying 4 months or longer.",
@@ -782,7 +782,7 @@
     "demoNote": "Demo: this creates a local account in memory (no password). Real sign-in comes with Supabase Auth.",
     "back": "Back",
     "create": "Create account",
-    "welcome": "Welcome to Jip!",
+    "welcome": "Welcome to Roommi!",
     "checkFields": "Please check the highlighted fields."
   },
   "student": {
@@ -822,7 +822,7 @@
     "errors": {
       "invalid": "Please check this field.",
       "end_before_start": "The end date must be after the start date.",
-      "too_short": "Jip is for stays of 4 months or longer.",
+      "too_short": "Roommi is for stays of 4 months or longer.",
       "not_found": "Pick a university from the list."
     },
     "verification": {
@@ -841,8 +841,8 @@
       "emailHint": "Accepted domains: {domains}. Demo: a matching address verifies instantly; the real version sends a code.",
       "documentLabel": "Or upload an admission letter or student ID",
       "documentSubmit": "Upload",
-      "documentHint": "PDF, JPG or PNG up to 10 MB. Stored privately; only the Jip team reviews it.",
-      "pendingDoc": "Submitted: {name}. The Jip team reviews it within one working day.",
+      "documentHint": "PDF, JPG or PNG up to 10 MB. Stored privately; only the Roommi team reviews it.",
+      "pendingDoc": "Submitted: {name}. The Roommi team reviews it within one working day.",
       "verifiedNow": "You're verified!",
       "submitted": "Thanks — we'll review your document.",
       "verifiedHint": "Landlords see a “Verified student” badge on your requests.",
@@ -876,7 +876,7 @@
     "legalNote": "Under the Housing Lease Protection Act a tenant can usually treat a lease shorter than 2 years as a 2-year lease, but the landlord can't — so agree on the end date in writing and get a confirmed date for your contract. Informational only, not legal advice.",
     "issues": {
       "unknown_length": "Add your program end date to use this option.",
-      "too_short": "Jip only handles leases of 4 months or more.",
+      "too_short": "Roommi only handles leases of 4 months or more.",
       "too_long": "Maximum 48 months.",
       "below_min": "Shorter than the landlord's minimum ({min} months).",
       "above_max": "Longer than the landlord's maximum ({max} months).",
@@ -890,7 +890,7 @@
       "not_allowed": "You can't do that.",
       "not_found": "This home is no longer available.",
       "invalid_transition": "This request was already answered.",
-      "too_short": "Jip only handles leases of 4 months or more.",
+      "too_short": "Roommi only handles leases of 4 months or more.",
       "too_long": "Maximum 48 months.",
       "below_min": "Shorter than the landlord's minimum lease.",
       "above_max": "Longer than the landlord's maximum lease.",

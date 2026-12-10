@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Jip",
+    "appName": "Roommi",
     "tagline": "为在韩留学生找房 — 离校园近，配合学期安排。",
     "save": "保存",
     "saved": "已保存",
@@ -612,7 +612,7 @@
       "invalid": "请检查标出的字段。",
       "maxLeaseMonths": "最长租期（月）",
       "maxLease": "最长租期（月，留空 = 不限）",
-      "leaseHint": "Jip 只发布 4 个月及以上的租约 — 更短的入住属于住宿业。学生通常找一学期（约 6 个月）、一年或到毕业。",
+      "leaseHint": "Roommi 只发布 4 个月及以上的租约 — 更短的入住属于住宿业。学生通常找一学期（约 6 个月）、一年或到毕业。",
       "furnished": "带家具",
       "acceptsForeignStudents": "接受外国留学生",
       "acceptsSemesterLease": "接受一学期（约 6 个月）租约",
@@ -627,7 +627,7 @@
   "moving": {
     "title": "搬家帮手",
     "subtitle": "比较搬家服务、估算费用、索取报价，并在线办理手续 — 无需跑办公室。",
-    "disclaimer": "价格为 2026 年 12 月调查的常见市场区间，并非报价。Jip 与所列公司无合作关系 — 请务必向搬家公司确认。",
+    "disclaimer": "价格为 2026 年 12 月调查的常见市场区间，并非报价。Roommi 与所列公司无合作关系 — 请务必向搬家公司确认。",
     "servicesTitle": "你需要哪种搬家？",
     "services": {
       "van_only": {
@@ -768,7 +768,7 @@
     "promo": "要搬家？在线比较搬家公司并办理手续"
   },
   "onboarding": {
-    "title": "创建 Jip 账户",
+    "title": "创建 Roommi 账户",
     "subtitle": "学生在校园附近找房；房东无需中介即可租给已认证的学生。",
     "student": "我是学生",
     "studentDesc": "本科、硕士、博士、交换生或语言课程 — 居住 4 个月及以上。",
@@ -782,7 +782,7 @@
     "demoNote": "演示：在内存中创建本地账户（无密码）。正式登录将使用 Supabase Auth。",
     "back": "返回",
     "create": "创建账户",
-    "welcome": "欢迎来到 Jip！",
+    "welcome": "欢迎来到 Roommi！",
     "checkFields": "请检查标出的字段。"
   },
   "student": {
@@ -822,7 +822,7 @@
     "errors": {
       "invalid": "请检查此字段。",
       "end_before_start": "结束日期必须晚于开始日期。",
-      "too_short": "Jip 只适用于 4 个月及以上的居住。",
+      "too_short": "Roommi 只适用于 4 个月及以上的居住。",
       "not_found": "请从列表中选择学校。"
     },
     "verification": {
@@ -841,8 +841,8 @@
       "emailHint": "接受的域名：{domains}。演示：域名匹配即刻认证；正式版会发送验证码。",
       "documentLabel": "或上传录取通知书或学生证",
       "documentSubmit": "上传",
-      "documentHint": "PDF、JPG 或 PNG，最大 10 MB。私密存储，仅 Jip 团队审核。",
-      "pendingDoc": "已提交：{name}。Jip 团队会在一个工作日内审核。",
+      "documentHint": "PDF、JPG 或 PNG，最大 10 MB。私密存储，仅 Roommi 团队审核。",
+      "pendingDoc": "已提交：{name}。Roommi 团队会在一个工作日内审核。",
       "verifiedNow": "认证成功！",
       "submitted": "谢谢 — 我们会审核你的文件。",
       "verifiedHint": "房东会在你的申请上看到“已认证学生”标志。",
@@ -876,7 +876,7 @@
     "legalNote": "根据《住宅租赁保护法》，租期不满 2 年的租约，租客通常可以主张按 2 年计算，但房东不能 — 请书面约定结束日期，并为合同办理确定日期。仅供参考，不构成法律建议。",
     "issues": {
       "unknown_length": "填写课程结束日期后才能使用此选项。",
-      "too_short": "Jip 只处理 4 个月及以上的租约。",
+      "too_short": "Roommi 只处理 4 个月及以上的租约。",
       "too_long": "最长 48 个月。",
       "below_min": "短于房东的最短租期（{min} 个月）。",
       "above_max": "长于房东的最长租期（{max} 个月）。",
@@ -890,7 +890,7 @@
       "not_allowed": "你无权执行此操作。",
       "not_found": "这套房已不可租。",
       "invalid_transition": "该申请已处理。",
-      "too_short": "Jip 只处理 4 个月及以上的租约。",
+      "too_short": "Roommi 只处理 4 个月及以上的租约。",
       "too_long": "最长 48 个月。",
       "below_min": "短于房东的最短租期。",
       "above_max": "长于房东的最长租期。",

@@ -10,7 +10,7 @@ import {
 } from "./types";
 import { AREA_KEYS } from "./areas";
 
-/** Jip lists residential leases only — anything shorter counts as lodging (Tourism Promotion Act). */
+/** Roommi lists residential leases only — anything shorter counts as lodging (Tourism Promotion Act). */
 export const MIN_LEASE_MONTHS = 4;
 
 const level = z.enum(["low", "medium", "high"]);
