@@ -404,7 +404,9 @@
       "bad_output": "javobni o'qib bo'lmadi",
       "api_error": "Claude API xatosi",
       "network": "Claude bilan aloqa yo'q"
-    }
+    },
+    "composerChip": "AI uy qidiruvi",
+    "enterHint": "Yuborish uchun Enter · Yangi qator uchun Shift+Enter"
   },
   "chat": {
     "title": "Chatlar",

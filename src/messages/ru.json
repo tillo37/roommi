@@ -404,7 +404,9 @@
       "bad_output": "не удалось прочитать ответ",
       "api_error": "ошибка Claude API",
       "network": "нет связи с Claude"
-    }
+    },
+    "composerChip": "AI-поиск жилья",
+    "enterHint": "Enter — отправить · Shift+Enter — новая строка"
   },
   "chat": {
     "title": "Чаты",

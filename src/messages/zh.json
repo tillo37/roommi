@@ -404,7 +404,9 @@
       "bad_output": "无法读取回复",
       "api_error": "Claude API 错误",
       "network": "无法连接 Claude"
-    }
+    },
+    "composerChip": "AI 找房",
+    "enterHint": "按 Enter 发送 · Shift+Enter 换行"
   },
   "chat": {
     "title": "聊天",

@@ -404,7 +404,9 @@
       "bad_output": "không đọc được phản hồi",
       "api_error": "lỗi Claude API",
       "network": "không kết nối được Claude"
-    }
+    },
+    "composerChip": "Tìm nhà bằng AI",
+    "enterHint": "Enter để gửi · Shift+Enter để xuống dòng"
   },
   "chat": {
     "title": "Tin nhắn",

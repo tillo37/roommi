@@ -404,7 +404,9 @@
       "bad_output": "хариултыг уншиж чадсангүй",
       "api_error": "Claude API алдаа",
       "network": "Claude-тай холбогдож чадсангүй"
-    }
+    },
+    "composerChip": "AI байр хайлт",
+    "enterHint": "Илгээх: Enter · Шинэ мөр: Shift+Enter"
   },
   "chat": {
     "title": "Чат",

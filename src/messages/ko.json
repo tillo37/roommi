@@ -404,7 +404,9 @@
       "bad_output": "응답을 읽을 수 없음",
       "api_error": "Claude API 오류",
       "network": "Claude에 연결할 수 없음"
-    }
+    },
+    "composerChip": "AI 집 검색",
+    "enterHint": "Enter로 보내기 · Shift+Enter로 줄바꿈"
   },
   "chat": {
     "title": "채팅",

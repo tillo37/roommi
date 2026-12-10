@@ -404,7 +404,9 @@
       "bad_output": "unreadable response",
       "api_error": "Claude API error",
       "network": "can't reach Claude"
-    }
+    },
+    "composerChip": "AI home search",
+    "enterHint": "Enter to send · Shift+Enter for a new line"
   },
   "chat": {
     "title": "Chats",

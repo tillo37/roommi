@@ -12,7 +12,6 @@ import type { AssistantResult } from "@/lib/assistant/service";
 import { formatManwon } from "@/lib/domain/money";
 import { TERMS } from "@/lib/domain/terms";
 import { termExplain, termName } from "@/lib/domain/terms-i18n";
-import { cn } from "@/lib/utils";
 import { PreferenceChips } from "./preference-chips";
 import { useReasonText } from "./reason-text";
 
@@ -266,6 +265,7 @@ export function AssistantPanel() {
       <p className="text-xs text-muted-foreground">{t("disclaimer")}</p>
       <div ref={endRef} />
 
+      {/* Composer: solid raised card, pinned within this section; the fade above it is the only see-through part. */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -273,7 +273,8 @@ export function AssistantPanel() {
         }}
         className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 md:bottom-5"
       >
-        <div className="flex items-end gap-2">
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-background to-transparent" />
+        <div className="rounded-3xl border border-foreground/15 bg-card p-2 shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.25)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/15 dark:border-white/15 dark:bg-muted dark:shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)]">
           <label htmlFor="assistant-input" className="sr-only">{t("inputLabel")}</label>
           <Textarea
             id="assistant-input"
@@ -286,13 +287,22 @@ export function AssistantPanel() {
               }
             }}
             placeholder={t("placeholder")}
-            rows={1}
+            rows={2}
             maxLength={2000}
-            className="max-h-32 min-h-12 resize-none rounded-2xl border-border/60 bg-background/55 text-base shadow-lg backdrop-blur-md dark:bg-background/45"
+            className="max-h-40 min-h-14 resize-none border-0 bg-transparent px-3 pt-2 text-base shadow-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent"
           />
-          <Button type="submit" size="icon-lg" className={cn("size-12 shrink-0 rounded-full")} disabled={loading || !input.trim()} aria-label={t("send")}>
-            <ArrowUp className="size-5" aria-hidden />
-          </Button>
+          <div className="flex items-center justify-between gap-2 px-1 pt-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground">
+              <Sparkles className="size-3.5" aria-hidden />
+              {t("composerChip")}
+            </span>
+            <span className="flex items-center gap-3">
+              <span className="hidden text-xs text-muted-foreground sm:inline">{t("enterHint")}</span>
+              <Button type="submit" size="icon-lg" className="size-10 shrink-0 rounded-full" disabled={loading || !input.trim()} aria-label={t("send")}>
+                <ArrowUp className="size-5" aria-hidden />
+              </Button>
+            </span>
+          </div>
         </div>
       </form>
     </div>
