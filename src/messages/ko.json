@@ -924,5 +924,27 @@
     "openLease": "계약 보기",
     "withdraw": "요청 취소",
     "myRequests": "내 임대 요청"
+  },
+  "shell": {
+    "listYourRoom": "방 내놓기",
+    "footerTagline": "캠퍼스 근처 유학생을 위한 집 — 직거래, 각자의 언어로 채팅.",
+    "universities": "시범 대학",
+    "demoNote": "해커톤 데모 프로젝트 — 샘플 데이터이며 실제 결제는 없습니다.",
+    "columns": {
+      "students": "학생",
+      "landlords": "집주인",
+      "company": "Roommi"
+    },
+    "links": {
+      "explore": "집 찾기",
+      "aiSearch": "AI 검색",
+      "mapSearch": "지도 검색",
+      "moving": "이사 도움",
+      "listYourRoom": "방 내놓기",
+      "dashboard": "집주인 대시보드",
+      "requests": "요청",
+      "glossary": "부동산 용어",
+      "signUp": "회원가입"
+    }
   }
 }

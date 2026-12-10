@@ -924,5 +924,27 @@
     "openLease": "查看租约",
     "withdraw": "撤回申请",
     "myRequests": "我的租房申请"
+  },
+  "shell": {
+    "listYourRoom": "发布房源",
+    "footerTagline": "为留学生提供校园附近的住房 — 直接租房，用你的语言聊天。",
+    "universities": "试点大学",
+    "demoNote": "黑客松演示项目 — 示例数据，无真实付款。",
+    "columns": {
+      "students": "学生",
+      "landlords": "房东",
+      "company": "Roommi"
+    },
+    "links": {
+      "explore": "找房",
+      "aiSearch": "AI 搜索",
+      "mapSearch": "地图找房",
+      "moving": "搬家帮助",
+      "listYourRoom": "发布房源",
+      "dashboard": "房东后台",
+      "requests": "申请",
+      "glossary": "韩国租房术语",
+      "signUp": "注册"
+    }
   }
 }

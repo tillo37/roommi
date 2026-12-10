@@ -924,5 +924,27 @@
     "openLease": "Mở hợp đồng",
     "withdraw": "Rút yêu cầu",
     "myRequests": "Yêu cầu thuê của tôi"
+  },
+  "shell": {
+    "listYourRoom": "Đăng phòng",
+    "footerTagline": "Nhà cho du học sinh gần trường — thuê trực tiếp, chat bằng ngôn ngữ của bạn.",
+    "universities": "Trường thí điểm",
+    "demoNote": "Dự án demo hackathon — dữ liệu mẫu, không có thanh toán thật.",
+    "columns": {
+      "students": "Sinh viên",
+      "landlords": "Chủ nhà",
+      "company": "Roommi"
+    },
+    "links": {
+      "explore": "Tìm nhà",
+      "aiSearch": "Tìm bằng AI",
+      "mapSearch": "Tìm trên bản đồ",
+      "moving": "Hỗ trợ chuyển nhà",
+      "listYourRoom": "Đăng phòng",
+      "dashboard": "Bảng chủ nhà",
+      "requests": "Yêu cầu",
+      "glossary": "Thuật ngữ thuê nhà",
+      "signUp": "Đăng ký"
+    }
   }
 }

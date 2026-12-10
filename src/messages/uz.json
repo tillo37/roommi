@@ -924,5 +924,27 @@
     "openLease": "Shartnomani ochish",
     "withdraw": "So'rovni qaytarib olish",
     "myRequests": "Ijara so'rovlarim"
+  },
+  "shell": {
+    "listYourRoom": "Xona joylash",
+    "footerTagline": "Xalqaro talabalar uchun kampus yaqinidagi uylar — to'g'ridan-to'g'ri ijara, o'z tilingizda chat.",
+    "universities": "Pilot universitetlar",
+    "demoNote": "Hakaton demo loyihasi — namunaviy ma'lumotlar, haqiqiy to'lov yo'q.",
+    "columns": {
+      "students": "Talabalar",
+      "landlords": "Uy egalari",
+      "company": "Roommi"
+    },
+    "links": {
+      "explore": "Uy topish",
+      "aiSearch": "AI qidiruv",
+      "mapSearch": "Xaritada qidirish",
+      "moving": "Ko'chishda yordam",
+      "listYourRoom": "Xona joylash",
+      "dashboard": "Uy egasi paneli",
+      "requests": "So'rovlar",
+      "glossary": "Koreyacha ijara atamalari",
+      "signUp": "Ro'yxatdan o'tish"
+    }
   }
 }

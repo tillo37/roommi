@@ -924,5 +924,27 @@
     "openLease": "Open lease",
     "withdraw": "Withdraw request",
     "myRequests": "My lease requests"
+  },
+  "shell": {
+    "listYourRoom": "List your room",
+    "footerTagline": "Homes for international students near campus — rent directly, chat in your language.",
+    "universities": "Pilot universities",
+    "demoNote": "Hackathon demo project — sample data, no real payments.",
+    "columns": {
+      "students": "Students",
+      "landlords": "Landlords",
+      "company": "Roommi"
+    },
+    "links": {
+      "explore": "Find a home",
+      "aiSearch": "AI search",
+      "mapSearch": "Map search",
+      "moving": "Moving help",
+      "listYourRoom": "List your room",
+      "dashboard": "Landlord dashboard",
+      "requests": "Requests",
+      "glossary": "Korean rental terms",
+      "signUp": "Sign up"
+    }
   }
 }
