@@ -1,0 +1,45 @@
+# Glossary
+
+**Tenant** — a person (usually a foreigner in Korea) looking for or renting a home through Jip.
+
+**Landlord** — the owner of a home who lists it directly on Jip. Not an agent (부동산).
+
+**Listing** — one rentable home offered by a Landlord, with its prices, options, rules and media.
+A Listing is *draft*, *published* or *archived*; only published Listings are visible to the public.
+
+**Room type** — 원룸 (one room + kitchenette), 투룸 (two rooms), 오피스텔 (studio in a mixed-use
+building), 쉐어하우스 (share house: private room, shared common areas), 고시원 (very small room,
+shared facilities, usually no deposit).
+
+**Deposit (보증금)** — a lump sum the Tenant pays at move-in and gets back at move-out, minus agreed
+deductions.
+
+**Monthly rent (월세)** — rent paid every month on the lease's rent day.
+
+**Jeonse (전세)** — a lease with a very large Deposit and no Monthly rent.
+
+**Maintenance fee (관리비)** — monthly building fee, separate from rent; the Listing states what it covers.
+
+**Remote viewing checklist** — the Landlord's structured answers about the parts of a home that are
+hard to judge from photos (sunlight, water pressure, mold, noise, transit, heating, internet,
+security).
+
+**Viewing request** — a Tenant's proposal of time slots to see a Listing, in person or by video call.
+The Landlord accepts exactly one slot, or declines.
+
+**Conversation** — the 1:1 thread between one Tenant and one Landlord about one Listing.
+
+**Original language** — the language a Message was written in. Every reader sees the Message in their
+own preferred language, and can always reveal the original.
+
+**Lease** — the agreement that a Tenant rents a Listing from a Landlord for a period, with a Deposit,
+Monthly rent and rent day.
+
+**Rent payment** — one month's rent under a Lease. It is *scheduled*, *due*, *overdue* or *paid*.
+
+**Deposit escrow status** — where the Deposit stands: *pending* (not paid), *held* (paid, held by the
+platform), *released to landlord* (handed to the Landlord at move-in), *refund requested* (move-out
+agreed, return in progress), *refunded*, or *disputed*.
+
+**Move-out report** — the condition checklist with photos that both the Tenant and the Landlord confirm
+before the Deposit is returned. Disagreement opens a **Dispute**, whose evidence forms a timeline.

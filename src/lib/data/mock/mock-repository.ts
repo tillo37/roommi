@@ -1,0 +1,461 @@
+import { buildRentSchedule, todayIso } from "@/lib/domain/rent";
+import type {
+  Conversation,
+  Deposit,
+  Lease,
+  Listing,
+  Message,
+  MessageTranslation,
+  MoveOutReport,
+  Profile,
+  RentPayment,
+  MovingRequest,
+  StudentProfile,
+  University,
+  ViewingRequest,
+} from "@/lib/domain/types";
+import { MOVE_OUT_ITEM_KEYS } from "@/lib/domain/types";
+import { SEED_UNIVERSITIES } from "@/lib/domain/universities";
+import {
+  NotAuthorizedError,
+  NotFoundError,
+  type ListingFilter,
+  type ListingSort,
+  type Repository,
+} from "../repository";
+import {
+  DISTRICTS,
+  seedConversations,
+  seedFavorites,
+  seedListings,
+  seedMessages,
+  seedProfiles,
+  seedStudentProfiles,
+  seedTranslations,
+  seedViewingRequests,
+  type DistrictKey,
+} from "./seed";
+
+interface Store {
+  profiles: Map<string, Profile>;
+  listings: Map<string, Listing>;
+  favorites: Set<string>; // `${userId}:${listingId}`
+  viewingRequests: Map<string, ViewingRequest>;
+  movingRequests: Map<string, MovingRequest>;
+  universities: Map<string, University>;
+  studentProfiles: Map<string, StudentProfile>;
+  conversations: Map<string, Conversation>;
+  messages: Map<string, Message>;
+  translations: Map<string, MessageTranslation>; // `${messageId}:${lang}`
+  leases: Map<string, Lease>;
+  payments: Map<string, RentPayment>;
+  deposits: Map<string, Deposit>; // by leaseId
+  moveOuts: Map<string, MoveOutReport>; // by leaseId
+}
+
+let counter = 0;
+export function newId(prefix: string): string {
+  counter += 1;
+  return `${prefix}-${Date.now().toString(36)}${counter.toString(36)}`;
+}
+
+const clone = <T>(v: T): T => structuredClone(v);
+
+function addMonths(isoDate: string, months: number): string {
+  const [y, m] = isoDate.split("-").map(Number);
+  const total = y * 12 + (m - 1) + months;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}-01`;
+}
+
+function lastDayBefore(isoFirstOfMonth: string): string {
+  const d = new Date(`${isoFirstOfMonth}T00:00:00Z`);
+  d.setUTCDate(0);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Leases are seeded relative to today so the demo always shows paid, due and upcoming rent. */
+function seedLeases(store: Store): void {
+  const today = todayIso();
+  const thisMonth = `${today.slice(0, 7)}-01`;
+
+  const azizStart = addMonths(thisMonth, -3);
+  const aziz: Lease = {
+    id: "lease-aziz", listingId: "l-inha-06", tenantId: "t-aziz", landlordId: "ll-kim",
+    startDate: azizStart, endDate: lastDayBefore(addMonths(azizStart, 12)),
+    deposit: 10_000_000, monthlyRent: 550_000, maintenanceFee: 130_000, rentDueDay: 15,
+    status: "active", createdAt: new Date(`${azizStart}T00:00:00Z`).toISOString(),
+  };
+
+  const elenaStart = addMonths(thisMonth, -11);
+  const elena: Lease = {
+    id: "lease-elena", listingId: "l-inha-02", tenantId: "t-elena", landlordId: "ll-kim",
+    startDate: elenaStart, endDate: lastDayBefore(addMonths(elenaStart, 12)),
+    deposit: 5_000_000, monthlyRent: 450_000, maintenanceFee: 70_000, rentDueDay: 1,
+    status: "active", createdAt: new Date(`${elenaStart}T00:00:00Z`).toISOString(),
+  };
+
+  for (const lease of [aziz, elena]) {
+    store.leases.set(lease.id, lease);
+    for (const p of buildRentSchedule(lease, (pm) => `pay-${lease.id}-${pm}`)) {
+      // Everything before the current month is already paid.
+      if (p.dueDate < thisMonth) {
+        p.paidAt = new Date(`${p.dueDate}T01:00:00Z`).toISOString();
+        p.receiptNo = `DEMO-${p.periodMonth.replace("-", "")}-${lease.id.slice(-4).toUpperCase()}`;
+        p.providerRef = `mock_${p.id}`;
+      }
+      store.payments.set(p.id, p);
+    }
+  }
+
+  const fundedAt = (lease: Lease) => new Date(new Date(lease.createdAt).getTime() - 7 * 86_400_000).toISOString();
+  store.deposits.set(aziz.id, {
+    id: "dep-aziz", leaseId: aziz.id, amount: aziz.deposit, status: "held", refundAmount: null,
+    events: [{ id: "de-1", at: fundedAt(aziz), actorId: "t-aziz", from: "pending", to: "held", note: "Deposit paid (demo)" }],
+  });
+  store.deposits.set(elena.id, {
+    id: "dep-elena", leaseId: elena.id, amount: elena.deposit, status: "held", refundAmount: null,
+    events: [{ id: "de-2", at: fundedAt(elena), actorId: "t-elena", from: "pending", to: "held", note: "Deposit paid (demo)" }],
+  });
+  store.moveOuts.set(elena.id, {
+    leaseId: elena.id,
+    items: MOVE_OUT_ITEM_KEYS.map((key) => ({ key, ok: key !== "walls", ...(key === "walls" ? { note: "Small scuff near the desk" } : {}) })),
+    photoUrls: ["/api/placeholder/moveout-elena-0?kind=room", "/api/placeholder/moveout-elena-1?kind=bathroom"],
+    tenantConfirmedAt: new Date(Date.now() - 30 * 3_600_000).toISOString(),
+    landlordConfirmedAt: null,
+    proposedDeduction: 50_000,
+    updatedAt: new Date(Date.now() - 30 * 3_600_000).toISOString(),
+  });
+}
+
+function createStore(): Store {
+  const store: Store = {
+    profiles: new Map(seedProfiles.map((p) => [p.id, clone(p)])),
+    listings: new Map(seedListings.map((l) => [l.id, clone(l)])),
+    favorites: new Set(seedFavorites.map((f) => `${f.userId}:${f.listingId}`)),
+    viewingRequests: new Map(seedViewingRequests.map((v) => [v.id, clone(v)])),
+    movingRequests: new Map(),
+    universities: new Map(SEED_UNIVERSITIES.map((u) => [u.id, clone(u)])),
+    studentProfiles: new Map(seedStudentProfiles.map((p) => [p.userId, clone(p)])),
+    conversations: new Map(seedConversations.map((c) => [c.id, clone(c)])),
+    messages: new Map(seedMessages.map((m) => [m.id, clone(m)])),
+    translations: new Map(seedTranslations.map((t) => [`${t.messageId}:${t.targetLanguage}`, clone(t)])),
+    leases: new Map(),
+    payments: new Map(),
+    deposits: new Map(),
+    moveOuts: new Map(),
+  };
+  seedLeases(store);
+  return store;
+}
+
+export function matchesFilter(l: Listing, f: ListingFilter): boolean {
+  const statuses = f.statuses ?? ["published"];
+  if (!statuses.includes(l.status)) return false;
+  if (f.ownerId && l.ownerId !== f.ownerId) return false;
+  if (f.maxDeposit !== undefined && l.deposit > f.maxDeposit) return false;
+  if (f.maxMonthlyRent !== undefined && l.monthlyRent > f.maxMonthlyRent) return false;
+  if (f.districts?.length && !f.districts.includes(l.district)) return false;
+  if (f.roomTypes?.length && !f.roomTypes.includes(l.roomType)) return false;
+  if (f.moveInBy && l.availableFrom > f.moveInBy) return false;
+  if (f.flags?.length && !f.flags.every((flag) => l.flags.includes(flag))) return false;
+  if (f.excludeSemiBasement && l.isSemiBasement) return false;
+  if (f.includeJeonse === false && l.monthlyRent === 0) return false;
+  if (f.furnished && !l.furnished) return false;
+  if (f.landlordVerified && !l.landlordVerified) return false;
+  if (f.foreignStudentsOnly && !l.acceptsForeignStudents) return false;
+  if (f.query) {
+    const q = f.query.toLowerCase();
+    const hay = `${l.title} ${l.areaLabel} ${l.addressKo} ${l.description}`.toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+
+export function sortListings(list: Listing[], sort: ListingSort): Listing[] {
+  const sorted = [...list];
+  switch (sort) {
+    case "rent_asc":
+      return sorted.sort((a, b) => a.monthlyRent - b.monthlyRent);
+    case "deposit_asc":
+      return sorted.sort((a, b) => a.deposit - b.deposit);
+    case "total_asc":
+      return sorted.sort((a, b) => a.monthlyRent + a.maintenanceFee - (b.monthlyRent + b.maintenanceFee));
+    case "size_desc":
+      return sorted.sort((a, b) => b.sizeM2 - a.sizeM2);
+    case "newest":
+    default:
+      return sorted.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+}
+
+export function createMockRepository(): Repository {
+  const s = createStore();
+
+  const isParticipant = (c: { tenantId: string; landlordId: string }, userId: string) =>
+    c.tenantId === userId || c.landlordId === userId;
+
+  return {
+    async createProfile(input) {
+      const palette = ["#2563eb", "#db2777", "#16a34a", "#ea580c", "#7c3aed", "#0891b2"];
+      const profile: Profile = {
+        id: newId(input.role === "landlord" ? "ll" : "t"),
+        role: input.role,
+        displayName: input.displayName,
+        preferredLanguage: input.preferredLanguage,
+        speaks: input.speaks,
+        avatarColor: palette[s.profiles.size % palette.length],
+        phoneVerified: false,
+        identityVerified: false,
+        createdAt: new Date().toISOString(),
+      };
+      s.profiles.set(profile.id, profile);
+      return clone(profile);
+    },
+    async listUniversities() {
+      return [...s.universities.values()].map(clone);
+    },
+    async getUniversity(id) {
+      const u = s.universities.get(id);
+      return u ? clone(u) : null;
+    },
+    async getStudentProfile(userId) {
+      const p = s.studentProfiles.get(userId);
+      return p ? clone(p) : null;
+    },
+    async listStudentProfiles() {
+      return [...s.studentProfiles.values()].map(clone);
+    },
+    async saveStudentProfile(input) {
+      if (s.profiles.get(input.userId)?.role !== "tenant") throw new NotAuthorizedError("Only students have a student profile");
+      if (!s.universities.has(input.universityId)) throw new NotFoundError("University not found");
+      const prev = s.studentProfiles.get(input.userId);
+      // Changing university invalidates an earlier verification.
+      const verification = prev && prev.universityId === input.universityId ? prev.verification : { status: "none" as const, method: null };
+      const next: StudentProfile = { ...clone(input), verification, updatedAt: new Date().toISOString() };
+      s.studentProfiles.set(input.userId, next);
+      return clone(next);
+    },
+    async setVerification(userId, verification) {
+      const prev = s.studentProfiles.get(userId);
+      if (!prev) throw new NotFoundError("Student profile not found");
+      prev.verification = clone(verification);
+      prev.updatedAt = new Date().toISOString();
+      return clone(prev);
+    },
+    async getProfile(id) {
+      const p = s.profiles.get(id);
+      return p ? clone(p) : null;
+    },
+    async listProfiles() {
+      return [...s.profiles.values()].map(clone);
+    },
+    async updateProfile(id, patch) {
+      const p = s.profiles.get(id);
+      if (!p) throw new NotFoundError("Profile not found");
+      Object.assign(p, patch);
+      return clone(p);
+    },
+
+    async listListings(filter = {}, sort = "newest") {
+      return sortListings([...s.listings.values()].filter((l) => matchesFilter(l, filter)), sort).map(clone);
+    },
+    async getListing(id) {
+      const l = s.listings.get(id);
+      return l ? clone(l) : null;
+    },
+    async getListingsByIds(ids) {
+      return ids.map((id) => s.listings.get(id)).filter((l): l is Listing => Boolean(l)).map(clone);
+    },
+    async createListing(ownerId, input) {
+      const owner = s.profiles.get(ownerId);
+      if (owner?.role !== "landlord") throw new NotAuthorizedError("Only landlords can create listings");
+      const id = newId("l");
+      const district = (input.district in DISTRICTS ? input.district : "inha") as DistrictKey;
+      const base = DISTRICTS[district];
+      const { photoUrls, ...rest } = input;
+      const listing: Listing = {
+        ...rest,
+        id,
+        ownerId,
+        district,
+        landlordVerified: owner.identityVerified,
+        lat: input.lat ?? base.lat + (Math.random() - 0.5) * 0.01,
+        lng: input.lng ?? base.lng + (Math.random() - 0.5) * 0.01,
+        photos: (photoUrls.length ? photoUrls : [`/api/placeholder/${id}-0?kind=room`]).map((url, position) => ({
+          id: `${id}-p${position}`,
+          url,
+          position,
+        })),
+        createdAt: new Date().toISOString(),
+      };
+      s.listings.set(id, listing);
+      return clone(listing);
+    },
+    async setListingStatus(ownerId, listingId, status) {
+      const l = s.listings.get(listingId);
+      if (!l) throw new NotFoundError("Listing not found");
+      if (l.ownerId !== ownerId) throw new NotAuthorizedError();
+      l.status = status;
+      return clone(l);
+    },
+
+    async listFavoriteIds(userId) {
+      return [...s.favorites].filter((k) => k.startsWith(`${userId}:`)).map((k) => k.split(":")[1]);
+    },
+    async toggleFavorite(userId, listingId) {
+      const key = `${userId}:${listingId}`;
+      if (s.favorites.has(key)) {
+        s.favorites.delete(key);
+        return false;
+      }
+      s.favorites.add(key);
+      return true;
+    },
+
+    async createViewingRequest(input) {
+      const listing = s.listings.get(input.listingId);
+      if (!listing) throw new NotFoundError("Listing not found");
+      const req: ViewingRequest = {
+        id: newId("v"),
+        listingId: input.listingId,
+        tenantId: input.tenantId,
+        landlordId: listing.ownerId,
+        mode: input.mode,
+        slots: input.slots,
+        acceptedSlot: null,
+        status: "pending",
+        ...(input.note ? { note: input.note } : {}),
+        createdAt: new Date().toISOString(),
+      };
+      s.viewingRequests.set(req.id, req);
+      return clone(req);
+    },
+    async listViewingRequests(userId) {
+      return [...s.viewingRequests.values()]
+        .filter((v) => isParticipant(v, userId))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map(clone);
+    },
+    async respondToViewingRequest(landlordId, requestId, response) {
+      const v = s.viewingRequests.get(requestId);
+      if (!v) throw new NotFoundError();
+      if (v.landlordId !== landlordId) throw new NotAuthorizedError();
+      if (v.status !== "pending") return clone(v);
+      if ("accept" in response) {
+        if (!v.slots.includes(response.accept)) throw new Error("Slot was not proposed by the tenant");
+        v.status = "accepted";
+        v.acceptedSlot = response.accept;
+      } else {
+        v.status = "declined";
+      }
+      return clone(v);
+    },
+
+    async getOrCreateConversation(listingId, tenantId) {
+      const listing = s.listings.get(listingId);
+      if (!listing) throw new NotFoundError("Listing not found");
+      const existing = [...s.conversations.values()].find(
+        (c) => c.listingId === listingId && c.tenantId === tenantId,
+      );
+      if (existing) return clone(existing);
+      const now = new Date().toISOString();
+      const conv: Conversation = {
+        id: newId("c"), listingId, tenantId, landlordId: listing.ownerId, createdAt: now, lastMessageAt: now,
+      };
+      s.conversations.set(conv.id, conv);
+      return clone(conv);
+    },
+    async listConversations(userId) {
+      return [...s.conversations.values()]
+        .filter((c) => isParticipant(c, userId))
+        .sort((a, b) => b.lastMessageAt.localeCompare(a.lastMessageAt))
+        .map(clone);
+    },
+    async getConversation(id, userId) {
+      const c = s.conversations.get(id);
+      return c && isParticipant(c, userId) ? clone(c) : null;
+    },
+    async listMessages(conversationId, userId) {
+      const c = s.conversations.get(conversationId);
+      if (!c || !isParticipant(c, userId)) throw new NotAuthorizedError();
+      return [...s.messages.values()]
+        .filter((m) => m.conversationId === conversationId)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map(clone);
+    },
+    async addMessage(input) {
+      const c = s.conversations.get(input.conversationId);
+      if (!c || !isParticipant(c, input.senderId)) throw new NotAuthorizedError();
+      const msg: Message = { ...input, id: newId("m"), createdAt: new Date().toISOString() };
+      s.messages.set(msg.id, msg);
+      c.lastMessageAt = msg.createdAt;
+      return clone(msg);
+    },
+    async getTranslation(messageId, target) {
+      const t = s.translations.get(`${messageId}:${target}`);
+      return t ? clone(t) : null;
+    },
+    async saveTranslation(t) {
+      s.translations.set(`${t.messageId}:${t.targetLanguage}`, clone(t));
+    },
+
+    async listLeases(userId) {
+      return [...s.leases.values()].filter((l) => isParticipant(l, userId)).map(clone);
+    },
+    async getLease(id, userId) {
+      const l = s.leases.get(id);
+      return l && isParticipant(l, userId) ? clone(l) : null;
+    },
+    async createLease(input) {
+      const lease: Lease = { ...input, id: newId("lease"), status: "active", createdAt: new Date().toISOString() };
+      s.leases.set(lease.id, lease);
+      for (const p of buildRentSchedule(lease, (pm) => `pay-${lease.id}-${pm}`)) s.payments.set(p.id, p);
+      s.deposits.set(lease.id, {
+        id: newId("dep"), leaseId: lease.id, amount: lease.deposit, status: "pending", refundAmount: null, events: [],
+      });
+      return clone(lease);
+    },
+    async listPayments(leaseId) {
+      return [...s.payments.values()]
+        .filter((p) => p.leaseId === leaseId)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+        .map(clone);
+    },
+    async savePayment(p) {
+      s.payments.set(p.id, clone(p));
+    },
+    async getDeposit(leaseId) {
+      const d = s.deposits.get(leaseId);
+      return d ? clone(d) : null;
+    },
+    async saveDeposit(d) {
+      s.deposits.set(d.leaseId, clone(d));
+    },
+    async getMoveOutReport(leaseId) {
+      const r = s.moveOuts.get(leaseId);
+      return r ? clone(r) : null;
+    },
+    async saveMoveOutReport(r) {
+      s.moveOuts.set(r.leaseId, clone(r));
+    },
+
+    async createMovingRequest(input) {
+      const req: MovingRequest = { ...clone(input), id: newId("mv"), status: "submitted", createdAt: new Date().toISOString() };
+      s.movingRequests.set(req.id, req);
+      return clone(req);
+    },
+    async listMovingRequests(tenantId) {
+      return [...s.movingRequests.values()]
+        .filter((r) => r.tenantId === tenantId)
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        .map(clone);
+    },
+    async cancelMovingRequest(tenantId, id) {
+      const req = s.movingRequests.get(id);
+      if (!req) throw new NotFoundError("Moving request not found");
+      if (req.tenantId !== tenantId) throw new NotAuthorizedError();
+      req.status = "cancelled";
+      return clone(req);
+    },
+  };
+}

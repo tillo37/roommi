@@ -1,0 +1,58 @@
+import { Sparkles } from "lucide-react";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { CompareBar } from "@/components/listings/compare-bar";
+import { ExploreFilters } from "@/components/listings/explore-filters";
+import { ListingCard } from "@/components/listings/listing-card";
+import type { SearchParams } from "@/lib/explore-params";
+import { loadExplore } from "@/lib/search/explore";
+
+export default async function ExplorePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const { results, favoriteIds: favorites, campusName, ctx, filterProps } = await loadExplore(await searchParams);
+  const t = await getTranslations();
+  return (
+    <div className="space-y-4">
+      <header className="space-y-1 pt-1">
+        <h1 className="font-heading text-2xl font-bold tracking-tight md:text-3xl">
+          {campusName ? t("explore.nearCampus", { campus: campusName }) : t("explore.title")}
+        </h1>
+        <p className="text-sm text-muted-foreground">{t("common.tagline")}</p>
+      </header>
+
+      <ExploreFilters {...filterProps} />
+
+      <Link
+        href="/assistant"
+        className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-accent/60 p-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent"
+      >
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+          <Sparkles className="size-4.5" aria-hidden />
+        </span>
+        {t("explore.askAssistant")}
+      </Link>
+
+      {results.length === 0 ? (
+        <div className="rounded-2xl border border-dashed p-10 text-center">
+          <p className="font-semibold">{t("explore.noResults")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("explore.noResultsHint")}</p>
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {results.map((r, i) => (
+            <li key={r.listing.id}>
+              <ListingCard
+                listing={r.listing}
+                saved={favorites.has(r.listing.id)}
+                priority={i < 2}
+                commute={r.commute && campusName ? { ...r.commute, campus: campusName } : null}
+                fits={r.fit?.fits ?? null}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {ctx.campus && <p className="text-xs text-muted-foreground">{t("explore.commuteDisclaimer")}</p>}
+      <CompareBar />
+    </div>
+  );
+}

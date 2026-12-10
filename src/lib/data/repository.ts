@@ -1,0 +1,147 @@
+import type {
+  Conversation,
+  Deposit,
+  ForeignerFlag,
+  Language,
+  Lease,
+  Listing,
+  ListingStatus,
+  Message,
+  MessageTranslation,
+  MoveOutReport,
+  Profile,
+  RentPayment,
+  RoomType,
+  MovingRequest,
+  StudentProfile,
+  StudentVerification,
+  University,
+  ViewingRequest,
+} from "@/lib/domain/types";
+
+/** Filters for browsing published listings. All money in KRW. */
+export interface ListingFilter {
+  maxDeposit?: number;
+  maxMonthlyRent?: number;
+  districts?: string[];
+  roomTypes?: RoomType[];
+  /** Listing must be available on or before this date (YYYY-MM-DD). */
+  moveInBy?: string;
+  flags?: ForeignerFlag[];
+  excludeSemiBasement?: boolean;
+  includeJeonse?: boolean;
+  furnished?: boolean;
+  /** Only listings whose landlord passed identity verification. */
+  landlordVerified?: boolean;
+  /** Hide listings that don't accept foreign students (on for every student-facing search). */
+  foreignStudentsOnly?: boolean;
+  query?: string;
+  ownerId?: string;
+  /** Defaults to ["published"]. Owners may request drafts of their own listings. */
+  statuses?: ListingStatus[];
+}
+
+/** `commute_asc` is applied by the campus-search layer (needs a campus), the repository treats it as newest. */
+export type ListingSort = "newest" | "rent_asc" | "deposit_asc" | "total_asc" | "size_desc" | "commute_asc";
+
+export type NewListingInput = Omit<Listing, "id" | "ownerId" | "createdAt" | "photos" | "lat" | "lng" | "landlordVerified"> & {
+  lat?: number;
+  lng?: number;
+  photoUrls: string[];
+};
+
+export interface NewViewingRequestInput {
+  listingId: string;
+  tenantId: string;
+  mode: ViewingRequest["mode"];
+  slots: string[];
+  note?: string;
+}
+
+/**
+ * The single seam between UI and storage. The mock implementation lives in `./mock`;
+ * a Supabase implementation only needs to satisfy this interface (see README).
+ * Authorization is enforced by RLS in Supabase; the mock enforces the same rules in code.
+ */
+export interface NewProfileInput {
+  role: "tenant" | "landlord";
+  displayName: string;
+  preferredLanguage: Language;
+  speaks: Language[];
+}
+
+export interface Repository {
+  // Profiles
+  getProfile(id: string): Promise<Profile | null>;
+  listProfiles(): Promise<Profile[]>;
+  createProfile(input: NewProfileInput): Promise<Profile>;
+  updateProfile(id: string, patch: Partial<Pick<Profile, "preferredLanguage" | "displayName">>): Promise<Profile>;
+
+  // Universities & students
+  listUniversities(): Promise<University[]>;
+  getUniversity(id: string): Promise<University | null>;
+  getStudentProfile(userId: string): Promise<StudentProfile | null>;
+  /** Admin / concierge use (metrics, roommate matching uses its own opt-in table). */
+  listStudentProfiles(): Promise<StudentProfile[]>;
+  saveStudentProfile(profile: Omit<StudentProfile, "verification" | "updatedAt">): Promise<StudentProfile>;
+  setVerification(userId: string, verification: StudentVerification): Promise<StudentProfile>;
+
+  // Listings
+  listListings(filter?: ListingFilter, sort?: ListingSort): Promise<Listing[]>;
+  getListing(id: string): Promise<Listing | null>;
+  getListingsByIds(ids: string[]): Promise<Listing[]>;
+  createListing(ownerId: string, input: NewListingInput): Promise<Listing>;
+  setListingStatus(ownerId: string, listingId: string, status: ListingStatus): Promise<Listing>;
+
+  // Favorites
+  listFavoriteIds(userId: string): Promise<string[]>;
+  toggleFavorite(userId: string, listingId: string): Promise<boolean>;
+
+  // Viewing requests
+  createViewingRequest(input: NewViewingRequestInput): Promise<ViewingRequest>;
+  listViewingRequests(userId: string): Promise<ViewingRequest[]>;
+  respondToViewingRequest(
+    landlordId: string,
+    requestId: string,
+    response: { accept: string } | { decline: true },
+  ): Promise<ViewingRequest>;
+
+  // Chat
+  getOrCreateConversation(listingId: string, tenantId: string): Promise<Conversation>;
+  listConversations(userId: string): Promise<Conversation[]>;
+  getConversation(id: string, userId: string): Promise<Conversation | null>;
+  listMessages(conversationId: string, userId: string): Promise<Message[]>;
+  addMessage(input: Omit<Message, "id" | "createdAt">): Promise<Message>;
+  getTranslation(messageId: string, target: Language): Promise<MessageTranslation | null>;
+  saveTranslation(t: MessageTranslation): Promise<void>;
+
+  // Leases & payments (demo)
+  listLeases(userId: string): Promise<Lease[]>;
+  getLease(id: string, userId: string): Promise<Lease | null>;
+  createLease(input: Omit<Lease, "id" | "createdAt" | "status">): Promise<Lease>;
+  listPayments(leaseId: string): Promise<RentPayment[]>;
+  savePayment(p: RentPayment): Promise<void>;
+  getDeposit(leaseId: string): Promise<Deposit | null>;
+  saveDeposit(d: Deposit): Promise<void>;
+  getMoveOutReport(leaseId: string): Promise<MoveOutReport | null>;
+  saveMoveOutReport(r: MoveOutReport): Promise<void>;
+
+  // Moving
+  createMovingRequest(input: Omit<MovingRequest, "id" | "createdAt" | "status">): Promise<MovingRequest>;
+  listMovingRequests(tenantId: string): Promise<MovingRequest[]>;
+  cancelMovingRequest(tenantId: string, id: string): Promise<MovingRequest>;
+}
+
+export class NotAuthorizedError extends Error {
+  constructor(message = "Not authorized") {
+    super(message);
+    this.name = "NotAuthorizedError";
+  }
+}
+
+export class NotFoundError extends Error {
+  constructor(message = "Not found") {
+    super(message);
+    this.name = "NotFoundError";
+  }
+}

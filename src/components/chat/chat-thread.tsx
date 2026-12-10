@@ -1,0 +1,177 @@
+"use client";
+
+import { ArrowUp, ChevronLeft, Languages } from "lucide-react";
+import Link from "next/link";
+import { useFormatter, useTranslations } from "next-intl";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import type { ChatMessageView, ChatThreadView } from "@/lib/chat/types";
+import { QUICK_REPLY_TEMPLATES, type QuickReplyTemplateId } from "@/lib/domain/types";
+import { cn } from "@/lib/utils";
+
+const POLL_MS = 3000;
+
+function Bubble({ m }: { m: ChatMessageView }) {
+  const t = useTranslations();
+  const format = useFormatter();
+  const [showOriginal, setShowOriginal] = useState(false);
+  const translated = m.translatedFrom !== null;
+  return (
+    <li className={cn("flex flex-col gap-1", m.mine ? "items-end" : "items-start")}>
+      <div
+        className={cn(
+          "max-w-[85%] rounded-2xl px-4 py-2.5 leading-relaxed whitespace-pre-wrap",
+          m.mine ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm bg-muted",
+        )}
+        lang={showOriginal || !translated ? m.originalLanguage : undefined}
+      >
+        {showOriginal ? m.originalText : m.text}
+      </div>
+      <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
+        <time dateTime={m.createdAt}>{format.dateTime(new Date(m.createdAt), { hour: "numeric", minute: "2-digit" })}</time>
+        {translated && (
+          <>
+            <span aria-hidden>·</span>
+            <button
+              type="button"
+              onClick={() => setShowOriginal((v) => !v)}
+              aria-pressed={showOriginal}
+              className="inline-flex min-h-6 items-center gap-1 rounded underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            >
+              <Languages className="size-3" aria-hidden />
+              {showOriginal
+                ? t("chat.showTranslation")
+                : `${t("chat.translatedFrom", { language: t(`languages.${m.originalLanguage}`) })} · ${t("chat.showOriginal")}`}
+            </button>
+          </>
+        )}
+      </div>
+      {translated && m.provider === "demo" && !showOriginal && (
+        <p className="px-1 text-[11px] text-warning">{t("chat.demoTranslation")}</p>
+      )}
+    </li>
+  );
+}
+
+export function ChatThread({ initial, backHref }: { initial: ChatThreadView; backHref: string }) {
+  const t = useTranslations();
+  const [thread, setThread] = useState(initial);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const count = thread.messages.length;
+
+  const refresh = useCallback(async () => {
+    const res = await fetch(`/api/chat/${initial.conversationId}`, { cache: "no-store" });
+    if (res.ok) setThread((await res.json()) as ChatThreadView);
+  }, [initial.conversationId]);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, POLL_MS);
+    return () => clearInterval(id);
+  }, [refresh]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "end" });
+  }, [count]);
+
+  async function send(body: { text: string } | { templateId: QuickReplyTemplateId }) {
+    setSending(true);
+    try {
+      const res = await fetch(`/api/chat/${initial.conversationId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        setThread((await res.json()) as ChatThreadView);
+        if ("text" in body) setText("");
+      }
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col pb-44">
+      <header className="sticky top-14 z-20 -mx-4 flex items-center gap-3 border-b bg-background/95 px-4 py-2 backdrop-blur">
+        <Link href={backHref} aria-label={t("common.back")} className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-muted">
+          <ChevronLeft className="size-5" aria-hidden />
+        </Link>
+        {thread.other && (
+          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full font-bold text-white" style={{ backgroundColor: thread.other.avatarColor }}>
+            {thread.other.displayName.slice(0, 1)}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-semibold">{thread.other?.displayName}</h1>
+          {thread.listing && (
+            <Link href={`/listings/${thread.listing.id}`} className="block truncate text-xs text-muted-foreground hover:underline">
+              {t("chat.aboutListing", { title: thread.listing.title })}
+            </Link>
+          )}
+        </div>
+      </header>
+
+      <p className="my-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <Languages className="size-3.5" aria-hidden />
+        {t("chat.readingIn", { language: t(`languages.${thread.readerLanguage}`) })}
+      </p>
+
+      <ol className="flex flex-col gap-3" aria-live="polite" aria-label={t("chat.title")}>
+        {thread.messages.map((m) => (
+          <Bubble key={m.id} m={m} />
+        ))}
+      </ol>
+      <div ref={endRef} />
+
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 backdrop-blur md:bottom-0">
+        <div className="mx-auto max-w-2xl space-y-2 p-3">
+          <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3" role="group" aria-label={t("chat.quickReplies")}>
+            {QUICK_REPLY_TEMPLATES.map((id) => (
+              <button
+                key={id}
+                type="button"
+                disabled={sending}
+                onClick={() => void send({ templateId: id })}
+                className="h-9 shrink-0 rounded-full border bg-card px-3 text-sm font-medium hover:bg-muted disabled:opacity-50"
+              >
+                {t(`chat.templates.${id}`)}
+              </button>
+            ))}
+          </div>
+          <form
+            className="flex items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (text.trim()) void send({ text: text.trim() });
+            }}
+          >
+            <label htmlFor="chat-input" className="sr-only">{t("chat.messageLabel")}</label>
+            <Textarea
+              id="chat-input"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  if (text.trim()) void send({ text: text.trim() });
+                }
+              }}
+              rows={1}
+              maxLength={2000}
+              placeholder={t("chat.placeholder")}
+              className="max-h-32 min-h-12 resize-none rounded-2xl text-base"
+            />
+            <Button type="submit" size="icon-lg" className="size-12 shrink-0 rounded-full" disabled={sending || !text.trim()} aria-label={t("common.send")}>
+              <ArrowUp className="size-5" aria-hidden />
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
