@@ -30,6 +30,8 @@ test("campus and dates survive map, details and a landlord decision", async ({ p
   await independent.goto(page.url());
   await expect(independent.getByRole("button", { name: "Request to rent" })).toBeVisible();
   await independent.close();
+  // Discard the in-process store ID to simulate a cold server between roles.
+  await page.context().clearCookies({ name: "roommi_demo" });
   await page.goto("/profile");
   await page.getByRole("button", { name: /김민수/ }).click();
   await expect(page).toHaveURL(/landlord$/);
@@ -41,8 +43,14 @@ test("campus and dates survive map, details and a landlord decision", async ({ p
   await page.goto("/profile");
   await page.getByRole("button", { name: /Aziz Karimov/ }).click();
   await expect(page).toHaveURL(/\/$/);
+  await page.context().clearCookies({ name: "roommi_demo" });
   await page.goto("/leases");
   await expect(page.locator("article").filter({ hasText: "Furnished officetel" })).toContainText("Accepted");
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/leases");
+  await expect(page.locator("article").filter({ hasText: "Furnished officetel" })).toHaveCount(0);
 });
 
 test("comparison carries the search and demo reset clears the selection", async ({ page }) => {

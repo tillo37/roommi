@@ -180,7 +180,11 @@ function createStore(): Store {
   return store;
 }
 
-export function createMockRepository(yearShift = 0): Repository {
+// Replay IDs are available only on this in-memory implementation.
+export type MockRepository = Repository & {
+  createLeaseRequest(input: Parameters<Repository["createLeaseRequest"]>[0], id: string): Promise<LeaseRequest>;
+};
+export function createMockRepository(yearShift = 0): MockRepository {
   const s = createStore();
   // Keep the demo's academic calendar current. Tests use the fixed seed year.
   if (yearShift) {
@@ -215,7 +219,7 @@ export function createMockRepository(yearShift = 0): Repository {
       throw new ValidationError("unavailable");
   }
 
-  return {
+  const repo = {
     async createProfile(input) {
       const palette = ["#2563eb", "#db2777", "#16a34a", "#ea580c", "#7c3aed", "#0891b2"];
       const profile: Profile = {
@@ -441,9 +445,9 @@ export function createMockRepository(yearShift = 0): Repository {
       const l = s.leases.get(id);
       return l && isParticipant(l, userId) ? clone(l) : null;
     },
-    async createLease(input) {
+    async createLease(input, id = newId("lease")) {
       assertAvailable(input.listingId, input.startDate, input.endDate);
-      const lease: Lease = { ...input, id: newId("lease"), status: "active", createdAt: new Date().toISOString() };
+      const lease: Lease = { ...input, id, status: "active", createdAt: new Date().toISOString() };
       s.leases.set(lease.id, lease);
       for (const p of buildRentSchedule(lease, (pm) => `pay-${lease.id}-${pm}`)) s.payments.set(p.id, p);
       s.deposits.set(lease.id, {
@@ -456,7 +460,7 @@ export function createMockRepository(yearShift = 0): Repository {
       });
       return clone(lease);
     },
-    async createLeaseRequest(input) {
+    async createLeaseRequest(input, id = newId("lr")) {
       const tenant = s.profiles.get(input.tenantId);
       if (tenant?.role !== "tenant") throw new NotAuthorizedError("Only students can request a lease");
       const listing = s.listings.get(input.listingId);
@@ -472,7 +476,7 @@ export function createMockRepository(yearShift = 0): Repository {
       if (issues.length || months === null) throw new ValidationError(issues[0] ?? "unknown_length");
       assertAvailable(listing.id, input.moveIn, leaseEndDate(input.moveIn, months));
       const req: LeaseRequest = {
-        id: newId("lr"),
+        id,
         listingId: listing.id,
         tenantId: input.tenantId,
         landlordId: listing.ownerId,
@@ -516,19 +520,22 @@ export function createMockRepository(yearShift = 0): Repository {
         const listing = s.listings.get(r.listingId);
         if (!listing || listing.ownerId !== actorId) throw new NotFoundError();
         if (checkTerm(listing, r.termType, r.months).length) throw new ValidationError("unavailable");
-        const lease = await this.createLease({
-          listingId: r.listingId,
-          tenantId: r.tenantId,
-          landlordId: r.landlordId,
-          startDate: r.moveIn,
-          endDate: r.endDate,
-          deposit: listing.deposit,
-          monthlyRent: listing.monthlyRent,
-          maintenanceFee: listing.maintenanceFee,
-          rentDueDay: Math.min(28, Number(r.moveIn.slice(8, 10))),
-          termType: r.termType,
-          programEndDate: r.programEndDate,
-        });
+        const lease = await repo.createLease(
+          {
+            listingId: r.listingId,
+            tenantId: r.tenantId,
+            landlordId: r.landlordId,
+            startDate: r.moveIn,
+            endDate: r.endDate,
+            deposit: listing.deposit,
+            monthlyRent: listing.monthlyRent,
+            maintenanceFee: listing.maintenanceFee,
+            rentDueDay: Math.min(28, Number(r.moveIn.slice(8, 10))),
+            termType: r.termType,
+            programEndDate: r.programEndDate,
+          },
+          "lease-" + r.id,
+        );
         r.leaseId = lease.id;
         // The home is taken for that period: close the other pending requests for it.
         for (const other of s.leaseRequests.values()) {
@@ -590,5 +597,6 @@ export function createMockRepository(yearShift = 0): Repository {
       req.status = "cancelled";
       return clone(req);
     },
-  };
+  } satisfies Repository;
+  return repo;
 }

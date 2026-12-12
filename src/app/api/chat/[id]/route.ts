@@ -6,10 +6,7 @@ import { QUICK_REPLY_TEMPLATES } from "@/lib/domain/types";
 import { getCurrentUser } from "@/lib/session";
 import { QUICK_REPLIES } from "@/lib/translation/templates";
 
-/**
- * Polling endpoint for a conversation. With Supabase this becomes a Realtime subscription on
- * `messages` (filter conversation_id=eq.<id>); the client keeps the same `ChatThreadView` shape.
- */
+// Realtime events and the polling fallback share the same authorized read path.
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, { params }: Ctx) {

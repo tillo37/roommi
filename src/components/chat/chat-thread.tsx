@@ -13,6 +13,14 @@ import { cn } from "@/lib/utils";
 
 const POLL_MS = 3000;
 
+// A POST and an incoming Realtime refresh can finish in either order.
+function mergeThread(old: ChatThreadView, next: ChatThreadView): ChatThreadView {
+  if (old.conversationId !== next.conversationId) return old;
+  const messages = new Map(old.messages.map((m) => [m.id, m]));
+  for (const m of next.messages) messages.set(m.id, m);
+  return { ...next, messages: [...messages.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(-100) };
+}
+
 function Bubble({ m }: { m: ChatMessageView }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -71,11 +79,7 @@ export function ChatThread({ initial, backHref, connected }: { connected: boolea
     });
     if (res.ok && res.status !== 204) {
       const next = (await res.json()) as ChatThreadView;
-      setThread((old) => {
-        const ids = new Set(old.messages.map((m) => m.id));
-        const added = next.messages.filter((m) => !ids.has(m.id));
-        return added.length ? { ...next, messages: [...old.messages, ...added].slice(-100) } : old;
-      });
+      setThread((old) => mergeThread(old, next));
     }
   }, [initial.conversationId]);
 
@@ -83,6 +87,27 @@ export function ChatThread({ initial, backHref, connected }: { connected: boolea
     let disposed = false;
     let subscribed = false;
     let close: (() => void) | undefined;
+    let inFlight = false;
+    let queued = false;
+    const sync = async () => {
+      if (disposed || document.visibilityState !== "visible") return;
+      if (inFlight) {
+        queued = true;
+        return;
+      }
+      inFlight = true;
+      try {
+        await refresh();
+      } catch {
+        /* Retry on the next tick or when connectivity returns. */
+      } finally {
+        inFlight = false;
+        if (queued) {
+          queued = false;
+          void sync();
+        }
+      }
+    };
     if (connected)
       void import("@/lib/data/supabase/browser")
         .then(async ({ browserClient }) => {
@@ -99,24 +124,31 @@ export function ChatThread({ initial, backHref, connected }: { connected: boolea
             .on(
               "postgres_changes",
               { event: "INSERT", schema: "public", table: "messages", filter: "conversation_id=eq." + initial.conversationId },
-              () => void refresh().catch(() => {}),
+              () => void sync(),
             )
             .subscribe((status) => {
               subscribed = status === "SUBSCRIBED";
-              if (subscribed) void refresh().catch(() => {});
+              if (subscribed) void sync();
             });
           close = () => void db.removeChannel(channel);
         })
         .catch(() => {
           subscribed = false;
         });
-    let ticks = 0;
+    // A channel can stay subscribed while missing an insert. Reconcile on a
+    // bounded interval even then, and immediately when a tab comes back.
+    let skipTick = false;
     const id = setInterval(() => {
-      if (subscribed && ++ticks % 10 !== 0) return;
-      if (document.visibilityState === "visible") void refresh().catch(() => {});
+      skipTick = subscribed && !skipTick;
+      if (skipTick) return;
+      void sync();
     }, POLL_MS);
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("online", sync);
     return () => {
       disposed = true;
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("online", sync);
       close?.();
       clearInterval(id);
     };
@@ -136,7 +168,8 @@ export function ChatThread({ initial, backHref, connected }: { connected: boolea
         body: JSON.stringify(body),
       });
       if (res.ok) {
-        setThread((await res.json()) as ChatThreadView);
+        const next = (await res.json()) as ChatThreadView;
+        setThread((old) => mergeThread(old, next));
         if ("text" in body) setText((current) => (current.trim() === body.text ? "" : current));
       } else throw Error();
     } catch {

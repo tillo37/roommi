@@ -1,5 +1,9 @@
 "use server";
 
+import { cookies } from "next/headers";
+import { DEMO_LEASES, isConnected } from "@/lib/backend";
+import { saveDemoLease } from "@/lib/data/mock/demo-leases";
+import type { LeaseRequest } from "@/lib/domain/types";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { todayIso } from "@/lib/domain/rent";
@@ -27,7 +31,14 @@ function fail(e: unknown): LeaseRequestResult {
   throw e;
 }
 
-function refresh(listingId: string) {
+async function refresh(request: LeaseRequest) {
+  const { listingId } = request;
+  if (!isConnected) {
+    const jar = await cookies();
+    const value = saveDemoLease(jar.get(DEMO_LEASES)?.value, request);
+    if (value)
+      jar.set(DEMO_LEASES, value, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 3600, secure: process.env.VERCEL === "1" });
+  }
   revalidatePath(`/listings/${listingId}`);
   revalidatePath("/leases");
   revalidatePath("/landlord");
@@ -45,7 +56,7 @@ export async function requestLease(raw: z.input<typeof requestSchema>): Promise<
     const req = await (
       await getRepository()
     ).createLeaseRequest({ ...parsed.data, message: parsed.data.message || undefined, tenantId: user.id });
-    refresh(req.listingId);
+    await refresh(req);
     return { ok: true, id: req.id };
   } catch (e) {
     return fail(e);
@@ -64,7 +75,7 @@ export async function decideLeaseRequest(raw: z.input<typeof decisionSchema>): P
   const user = await getCurrentUser();
   try {
     const r = await (await getRepository()).decideLeaseRequest(parsed.data.id, user.id, parsed.data.action, parsed.data.reason);
-    refresh(r.listingId);
+    await refresh(r);
     return { ok: true, id: r.id, leaseId: r.leaseId };
   } catch (e) {
     return fail(e);

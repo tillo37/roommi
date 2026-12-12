@@ -14,13 +14,13 @@ Updated 13 December 2026. The [README](README.md) covers setup. The [case study]
 
 ## Verification
 
-The 13 December local run passed the frozen install, typecheck, lint, production build, 100 Vitest cases and 10 Playwright cases in Chrome. A separate check restarted the Next.js process after approval. Both the student and the landlord could reopen the same lease. The listing dialog also returned keyboard focus to its trigger after Escape in both themes.
+The 13 December local run passed the frozen install, typecheck, lint, production build, 102 Vitest cases and 10 Playwright cases in Chrome. A separate check restarted the Next.js process after approval. Both the student and the landlord could reopen the same lease. The listing dialog also returned keyboard focus to its trigger after Escape in both themes.
 
 Run a frozen install, typecheck and lint, then use the [full local suite](README.md#checks) with Docker and Chromium. The connected tests create isolated accounts and sample data in the local Roommi stack. A plain Vitest run skips the database case.
 
 ## Before a public release
 
-- [ ] Choose a hosting target, set the site URL and publish the demo link. Use a persistent single server for repeatable in-memory demos. Verify reset and role changes in a fresh browser on that host.
+- [x] Publish the [Vercel demo](https://roommi-one.vercel.app) and link it from the README. Carry sample lease requests and decisions across server instances.
 - [ ] For connected hosting, review existing data, back it up, rehearse migrations on staging and repeat the two-account walkthrough across an app restart. Verify email delivery, confirmation and any enabled OAuth redirects.
 - [ ] Before enabling paid AI, verify the configured model with fictional prompts, review provider data handling, set spend limits and monitor actual usage. Keep the offline path available.
 - [ ] Complete [native language review](docs/i18n-review.md) and review housing guidance with a qualified local professional before relying on it.

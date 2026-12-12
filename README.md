@@ -2,7 +2,7 @@
 
 **Find a home near campus in Korea, in your language.** Roommi helps international students compare commute estimates, monthly costs and academic lease terms before contacting a landlord. The pilot covers Inha University and Songdo in Incheon, with additional sample homes in Seoul.
 
-[Watch the mobile walkthrough](docs/media/walkthrough.mp4) · [Implementation notes](docs/case-study.md) · [Release checklist](PROGRESS.md)
+[Try Roommi live](https://roommi-one.vercel.app) · [Watch the mobile walkthrough](docs/media/walkthrough.mp4) · [Implementation notes](docs/case-study.md) · [Release checklist](PROGRESS.md)
 
 <p>
   <img src="docs/media/home.jpg" alt="Campus and semester search on a mobile phone" width="30%">
@@ -19,9 +19,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [Roommi locally](http://localhost:3000). Select **Incheon National University**, next March and **One semester**. Compare the first two homes, open the furnished officetel next to INU and request a lease. Under **Profile → Demo account**, choose **김민수**. Open **요청** and accept the request from Aziz. Switch back to **Aziz Karimov** and open **Profile → My leases** to see the schedule.
+Open [the public demo](https://roommi-one.vercel.app) or [Roommi locally](http://localhost:3000). Select **Incheon National University**, next March and **One semester**. Compare the first two homes, open the furnished officetel next to INU and request a lease. Under **Profile → Demo account**, choose **김민수**. Open **요청** and accept the request from Aziz. Switch back to **Aziz Karimov** and open **Profile → My leases** to see the schedule.
 
-Use fictional data only. Reset the sample account from Profile. Each visitor has a separate in-memory dataset on the current server process. It expires after an hour of inactivity and can reset on eviction, a restart or a change of server instance. Comparison selections live in browser storage and clear on reset.
+Use fictional data only. Reset the sample account from Profile. A one-hour browser cookie keeps up to eight sample lease requests and their decisions available across server changes. It excludes names and free-text messages. Other sample activity is held in memory per visitor and can disappear if the server changes or restarts. Reset clears the demo cookies and the comparison selection.
 
 ## What works
 
@@ -29,7 +29,7 @@ Use fictional data only. Reset the sample account from Profile. Each visitor has
 | --- | --- | --- |
 | Accounts | Switch seeded roles | Supabase Auth, email/password and opt-in Google sign-in for students |
 | Homes and favorites | Sample listings and stock photography | Postgres, row-level access policies and Supabase Storage uploads |
-| Requests | In-memory viewing and term decisions | Persistent requests, atomic acceptance and conflict protection |
+| Requests | Sample viewings and lease decisions | Persistent requests, atomic acceptance and conflict protection |
 | Chat | Polling and curated replies | Realtime updates with polling fallback |
 | University verification | Sample badges | Confirmed account email matched to the chosen university's domains |
 | Rent and deposits | Simulated payments and move-out workflow | Read-only schedule. No payment processing or escrow |

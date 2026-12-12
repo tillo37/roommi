@@ -3,14 +3,14 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { DEMO_SESSION, isConnected } from "@/lib/backend";
+import { DEMO_SESSION, DEMO_LEASES, isConnected } from "@/lib/backend";
 import { serverClient } from "@/lib/data/supabase/client";
 import { LOCALE_COOKIE, USER_COOKIE, getCurrentUser } from "@/lib/session";
 
 export async function resetDemo() {
   if (isConnected) redirect("/");
   const jar = await cookies();
-  for (const key of [USER_COOKIE, LOCALE_COOKIE, DEMO_SESSION]) jar.delete(key);
+  for (const key of [USER_COOKIE, LOCALE_COOKIE, DEMO_SESSION, DEMO_LEASES]) jar.delete(key);
   revalidatePath("/", "layout");
   redirect("/");
 }

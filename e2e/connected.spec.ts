@@ -34,6 +34,16 @@ test("local connected flow uses separate accounts, Storage, messages and lease d
   await student.goto(href!);
   await expect(student.locator("article h1")).toHaveText(title);
   await expect(student.locator("article img").first()).toHaveAttribute("src", /storage\/v1/);
+  // Keep the subscription open while dropping a single notification.
+  // The receiving tab must still catch up without a manual refresh.
+  let dropInserts = false;
+  await student.routeWebSocket(/\/realtime\/v1\/websocket/, (socket) => {
+    const server = socket.connectToServer();
+    server.onMessage((frame) => {
+      if (dropInserts && frame.toString().includes("postgres_changes")) return;
+      socket.send(frame);
+    });
+  });
   await student.locator("article form button").click();
   await student.waitForURL("**/chats/*");
   await student.fill("#chat-input", "Can I book a viewing?");
@@ -44,7 +54,15 @@ test("local connected flow uses separate accounts, Storage, messages and lease d
   await expect(owner.getByText("Can I book a viewing?")).toBeVisible();
   await owner.fill("#chat-input", "Yes, this Saturday");
   await owner.press("#chat-input", "Enter");
+  await expect(owner.getByText("Yes, this Saturday")).toBeVisible();
   await expect(student.getByText("Yes, this Saturday")).toBeVisible({ timeout: 9500 });
+  dropInserts = true;
+  const followUp = "See you at the entrance.";
+  await owner.fill("#chat-input", followUp);
+  await owner.press("#chat-input", "Enter");
+  await expect(owner.getByText(followUp)).toBeVisible();
+  await expect(student.getByText(followUp)).toBeVisible({ timeout: 9500 });
+  await expect(student.getByText("Yes, this Saturday")).toHaveCount(1);
   await student.goto(href!);
   await student.getByRole("button", { name: "Request to rent" }).click();
   await student.fill("#lr-move-in", "2035-03-31");
