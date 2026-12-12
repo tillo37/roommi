@@ -1,13 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  addMonthsIso,
-  checkTerm,
-  LeaseRequestError,
-  leaseEndDate,
-  nextLeaseRequestStatus,
-  termMonths,
-  termOptions,
-} from "./lease-request";
+import { addMonthsIso, checkTerm, LeaseRequestError, leaseEndDate, nextLeaseRequestStatus, termMonths, termOptions } from "./lease-request";
 
 const flexible = { minLeaseMonths: 6, maxLeaseMonths: null, acceptsSemesterLease: true };
 const yearOnly = { minLeaseMonths: 12, maxLeaseMonths: 24, acceptsSemesterLease: false };
@@ -17,6 +9,12 @@ describe("lease terms", () => {
     expect(addMonthsIso("2027-01-31", 1)).toBe("2027-02-28");
     expect(leaseEndDate("2027-03-01", 6)).toBe("2027-08-31");
     expect(leaseEndDate("2027-02-25", 12)).toBe("2028-02-24");
+  });
+
+  it.each(["2027-03-29", "2027-03-30", "2027-03-31", "2027-08-31", "2028-02-29"])("round-trips a semester starting %s", (moveIn) => {
+    const programEnd = leaseEndDate(moveIn, 6);
+    expect(termMonths("until_graduation", { moveIn, programEnd })).toBe(6);
+    expect(termMonths("until_graduation", { moveIn, programEnd: addMonthsIso(moveIn, 6) })).toBe(7);
   });
 
   it("derives months per term type", () => {

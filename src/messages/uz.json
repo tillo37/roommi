@@ -305,7 +305,7 @@
     "placeholder": "Masalan: Martdan Inha universitetida 2 yillik magistraturani boshlayman, oyiga 50만, garov ko'pi bilan 500만, mebelli",
     "examples": {
       "e1": "Inha universitetida o'qiyman, garov 500만 va oyiga 45만, quyoshli, 반지하 emas, martda ko'chaman",
-      "e2": "Martdan INU'da bir semestrlik almashinuv, mebelli, oyiga 50만 dan kam",
+      "e2": "INU yaqinida bir semestrga mebelli xona",
       "e3": "전세 va 월세 ning farqi nima?"
     },
     "thinking": "E'lonlarni ko'rib chiqyapman…",
@@ -396,8 +396,8 @@
     "inManwon": "만원 da",
     "removeChip": "{label} ni olib tashlash",
     "fallbackReasons": {
-      "no_key": "API kaliti o'rnatilmagan",
-      "invalid_key": "API kaliti rad etildi",
+      "no_key": "AI yordamchisi o‘chirilgan",
+      "invalid_key": "AI yordamchisi o‘chirilgan",
       "rate_limited": "so'rovlar ko'p, birozdan keyin urinib ko'ring",
       "refusal": "so'rov rad etildi",
       "truncated": "javob juda uzun",
@@ -422,7 +422,7 @@
       "move_out_notice": "Ko'chib chiqish xabari",
       "viewing_confirm": "Ko'rishni tasdiqlash"
     },
-    "demoTranslation": "Demo tarjima — haqiqiy tarjima uchun ANTHROPIC_API_KEY o'rnating",
+    "demoTranslation": "Tarjima mavjud emas. Asl matn ko‘rsatilmoqda.",
     "you": "Siz",
     "aboutListing": "Mavzu: {title}",
     "readingIn": "Siz {language} tilida o'qiysiz",
@@ -898,7 +898,8 @@
       "too_long": "Ko'pi bilan 48 oy.",
       "below_min": "Uy egasining minimal muddatidan qisqa.",
       "above_max": "Uy egasining maksimal muddatidan uzoq.",
-      "semester_not_accepted": "Bu uy egasi bir semestrlik shartnoma qabul qilmaydi."
+      "semester_not_accepted": "Bu uy egasi bir semestrlik shartnoma qabul qilmaydi.",
+      "unavailable": "Bu sanalar band."
     },
     "status": {
       "pending": "Uy egasini kutmoqda",
@@ -933,7 +934,7 @@
     "listYourRoom": "Xona joylash",
     "footerTagline": "Xalqaro talabalar uchun kampus yaqinidagi uylar — to'g'ridan-to'g'ri ijara, o'z tilingizda chat.",
     "universities": "Pilot universitetlar",
-    "demoNote": "Hakaton demo loyihasi — namunaviy ma'lumotlar, haqiqiy to'lov yo'q.",
+    "demoNote": "Demo. Faqat uydirma ma’lumot kiriting. Pul olinmaydi.",
     "columns": {
       "students": "Talabalar",
       "landlords": "Uy egalari",
@@ -983,7 +984,7 @@
       },
       "move": {
         "title": "Xavfsiz ko'chib kiring",
-        "text": "Tasdiqlangan uy egalari, o'quv kalendariga mos shartnoma va hujjatlar ro'yxati."
+        "text": "Xalqaro talabalar uchun xonalar — bir semestrdan bitiruvgacha. To'g'ridan-to'g'ri ijara, o'z tilingizda chat."
       }
     },
     "rows": {
@@ -999,7 +1000,7 @@
       "comingSoon": "Tez orada",
       "verified": {
         "title": "Tasdiqlangan uy egalari",
-        "text": "Uy egalari shartnomani qabul qilishdan oldin shaxsi va telefonini tasdiqlaydi."
+        "text": "Faqat tasdiqlangan uy egalari"
       },
       "paperwork": {
         "title": "Ikki tilli shartnoma + ARC yordami",
@@ -1007,7 +1008,7 @@
       },
       "deposit": {
         "title": "Garov himoyasi",
-        "text": "Litsenziyali hamkorlar bilan garov himoyasini tayyorlayapmiz."
+        "text": "Demo to'lovlar — haqiqiy pul o'tkazilmaydi"
       }
     },
     "reviews": {
@@ -1049,5 +1050,14 @@
   "map": {
     "chooseHome": "{count} ta uyni ko'rish…",
     "closePreview": "Ko'rinishni yopish"
+  },
+  "account": {
+    "login": "Kirish",
+    "logout": "Chiqish",
+    "password": "Parol",
+    "confirm": "Emailni tasdiqlab kiring.",
+    "demo": "Demo. Faqat uydirma ma’lumot kiriting. Pul olinmaydi.",
+    "verify": "Tasdiqlangan universitet emaili orqali kiring ({domains}).",
+    "missing": "Uy topilmadi"
   }
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Columns3, X } from "lucide-react";
-import Link from "next/link";
+import { SearchLink as Link } from "@/components/listings/search-link";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { useCompare } from "@/lib/compare-store";

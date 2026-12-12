@@ -1,4 +1,8 @@
-import { BookOpen, CalendarCheck, ChevronRight, FileText, GraduationCap, Heart, LayoutDashboard, ShieldCheck, Truck, UserPlus } from "lucide-react";
+import { isConnected } from "@/lib/backend";
+import { DemoReset } from "@/components/layout/demo-reset";
+import { DEMO_TENANT_ID, seedProfiles } from "@/lib/data/mock/seed";
+import { signOut } from "@/app/account-actions";
+import { BookOpen, CalendarCheck, ChevronRight, FileText, GraduationCap, Heart, LayoutDashboard, Truck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -33,16 +37,19 @@ function Card({ title, hint, children }: { title: string; hint?: string; childre
 }
 
 const pill = (on: boolean) =>
-  cn("h-11 w-full rounded-xl border px-3 text-sm font-medium transition-colors", on ? "border-primary bg-accent text-accent-foreground" : "hover:bg-muted");
+  cn(
+    "h-11 w-full rounded-xl border px-3 text-sm font-medium transition-colors",
+    on ? "border-primary bg-accent text-accent-foreground" : "hover:bg-muted",
+  );
 
 export default async function ProfilePage() {
-  const repo = getRepository();
+  const repo = await getRepository();
   const user = await getCurrentUser();
   const locale = await getLocale();
   const t = await getTranslations();
   const format = await getFormatter();
   const [profiles, viewings, listings] = await Promise.all([
-    repo.listProfiles(),
+    isConnected ? [] : repo.listProfiles(),
     repo.listViewingRequests(user.id),
     repo.listListings({ statuses: ["published", "draft", "archived"] }),
   ]);
@@ -56,13 +63,16 @@ export default async function ProfilePage() {
     { href: "/leases", label: t("profile.myLeases"), icon: FileText },
     { href: "/moving", label: t("profile.moving"), icon: Truck },
     ...(user.role === "landlord" ? [{ href: "/landlord", label: t("profile.landlordDashboard"), icon: LayoutDashboard }] : []),
-    ...(user.role === "admin" ? [{ href: "/admin", label: t("profile.adminDashboard"), icon: ShieldCheck }] : []),
   ];
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <header className="flex items-center gap-4">
-        <span aria-hidden className="grid size-16 place-items-center rounded-full text-2xl font-bold text-white" style={{ backgroundColor: user.avatarColor }}>
+        <span
+          aria-hidden
+          className="grid size-16 place-items-center rounded-full text-2xl font-bold text-white"
+          style={{ backgroundColor: user.avatarColor }}
+        >
           {user.displayName.slice(0, 1)}
         </span>
         <div>
@@ -95,12 +105,18 @@ export default async function ProfilePage() {
                     {t(`student.degrees.${student.degreeLevel}`)} · {dateFmt(student.programStart)} – {dateFmt(student.programEnd)}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {t("student.budgetSummary", { deposit: formatManwon(student.budgetDeposit), monthly: formatManwon(student.budgetMonthly) })}
+                    {t("student.budgetSummary", {
+                      deposit: formatManwon(student.budgetDeposit),
+                      monthly: formatManwon(student.budgetMonthly),
+                    })}
                   </p>
                 </div>
                 <VerifiedStudentBadge status={student.verification.status} />
               </div>
-              <Link href="/profile/student" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+              <Link
+                href="/profile/student"
+                className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+              >
                 {t("student.editAndVerify")}
                 <ChevronRight className="size-4" aria-hidden />
               </Link>
@@ -130,7 +146,14 @@ export default async function ProfilePage() {
                     </Link>
                     <span className="text-muted-foreground">
                       {v.acceptedSlot
-                        ? t("viewing.acceptedFor", { date: format.dateTime(new Date(v.acceptedSlot), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) })
+                        ? t("viewing.acceptedFor", {
+                            date: format.dateTime(new Date(v.acceptedSlot), {
+                              month: "short",
+                              day: "numeric",
+                              hour: "numeric",
+                              minute: "2-digit",
+                            }),
+                          })
                         : t(`viewing.status.${v.status}`)}
                     </span>
                   </div>
@@ -169,32 +192,54 @@ export default async function ProfilePage() {
         <ThemeSelect />
       </Card>
 
-      <Card title={t("profile.demoUser")} hint={t("profile.demoUserHint")}>
-        <Link href="/onboarding" className="flex h-11 items-center gap-2 rounded-xl border border-dashed px-3 text-sm font-medium hover:bg-muted">
-          <UserPlus className="size-4" aria-hidden />
-          {t("profile.newAccount")}
-        </Link>
-        {(["tenant", "landlord", "admin"] as const).map((role) => (
-          <div key={role} className="space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase">{t(`profile.${role}`)}</p>
-            <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
-              {profiles
-                .filter((p) => p.role === role)
-                .map((p) => (
-                  <form key={p.id} action={switchDemoUser.bind(null, p.id)}>
-                    <button type="submit" aria-pressed={p.id === user.id} className={cn(pill(p.id === user.id), "flex items-center gap-2 text-left")}>
-                      <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: p.avatarColor }}>
-                        {p.displayName.slice(0, 1)}
-                      </span>
-                      <span className="truncate">{p.displayName}</span>
-                      <span className="ml-auto text-xs text-muted-foreground">{t(`languages.${p.preferredLanguage}`)}</span>
-                    </button>
-                  </form>
-                ))}
+      {isConnected ? (
+        <form action={signOut}>
+          <button className={pill(false)}>{t("account.logout")}</button>
+        </form>
+      ) : (
+        <Card title={t("profile.demoUser")} hint={t("account.demo")}>
+          <DemoReset className={pill(false)} />
+          <Link
+            href="/onboarding"
+            className="flex h-11 items-center gap-2 rounded-xl border border-dashed px-3 text-sm font-medium hover:bg-muted"
+          >
+            <UserPlus className="size-4" aria-hidden />
+            {t("profile.newAccount")}
+          </Link>
+          {(["tenant", "landlord"] as const).map((role) => (
+            <div key={role} className="space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground uppercase">{t(`profile.${role}`)}</p>
+              <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
+                {profiles
+                  .filter(
+                    (p) =>
+                      p.role === role &&
+                      (p.id === DEMO_TENANT_ID || p.role === "landlord" || !seedProfiles.some((seed) => seed.id === p.id)),
+                  )
+                  .map((p) => (
+                    <form key={p.id} action={switchDemoUser.bind(null, p.id)}>
+                      <button
+                        type="submit"
+                        aria-pressed={p.id === user.id}
+                        className={cn(pill(p.id === user.id), "flex items-center gap-2 text-left")}
+                      >
+                        <span
+                          aria-hidden
+                          className="grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                          style={{ backgroundColor: p.avatarColor }}
+                        >
+                          {p.displayName.slice(0, 1)}
+                        </span>
+                        <span className="truncate">{p.displayName}</span>
+                        <span className="ml-auto text-xs text-muted-foreground">{t(`languages.${p.preferredLanguage}`)}</span>
+                      </button>
+                    </form>
+                  ))}
+              </div>
             </div>
-          </div>
-        ))}
-      </Card>
+          ))}
+        </Card>
+      )}
 
       <Card title={t("profile.glossary")} hint={t("profile.glossaryHint")}>
         <ul className="divide-y">

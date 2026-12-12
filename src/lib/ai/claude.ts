@@ -1,4 +1,5 @@
 import "server-only";
+import { isConnected } from "@/lib/backend";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
@@ -12,16 +13,24 @@ import type { z } from "zod";
  */
 export const CLAUDE_MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-5-5";
 
+let budget = { hour: -1, used: 0 };
+function allowDemoAI() {
+  const hour = Math.floor(Date.now() / 3600000);
+  if (hour !== budget.hour) budget = { hour, used: 0 };
+  return ++budget.used <= 40;
+}
 let client: Anthropic | null = null;
 
 /** True when the SDK has credentials to use (API key or auth token, set in .env.local). */
 export function isClaudeConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+  return (
+    (isConnected || process.env.ENABLE_DEMO_AI === "true") && Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN)
+  );
 }
 
 function getClient(): Anthropic | null {
   if (!isClaudeConfigured()) return null;
-  client ??= new Anthropic({ timeout: 45_000, maxRetries: 1 });
+  client ??= new Anthropic({ timeout: 12000, maxRetries: 0 });
   return client;
 }
 
@@ -54,6 +63,11 @@ export async function claudeJson<S extends z.ZodType>(opts: {
 }): Promise<z.infer<S>> {
   const anthropic = getClient();
   if (!anthropic) throw new ClaudeUnavailableError("no_key");
+  if (isConnected) {
+    const { serverClient } = await import("@/lib/data/supabase/client");
+    const { data } = await (await serverClient()).rpc("reserve_ai_call");
+    if (!data) fail("rate_limited");
+  } else if (!allowDemoAI()) fail("rate_limited");
   try {
     const response = await anthropic.beta.messages.parse({
       model: CLAUDE_MODEL,
@@ -72,7 +86,8 @@ export async function claudeJson<S extends z.ZodType>(opts: {
     return opts.schema.parse(response.parsed_output);
   } catch (error) {
     if (error instanceof ClaudeUnavailableError) throw error;
-    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) fail("invalid_key", String(error.status));
+    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError)
+      fail("invalid_key", String(error.status));
     if (error instanceof Anthropic.RateLimitError) fail("rate_limited");
     if (error instanceof Anthropic.APIConnectionError) fail("network", error.message);
     if (error instanceof Anthropic.APIError) fail("api_error", `${error.status} ${error.message}`);

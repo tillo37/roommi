@@ -1,26 +1,25 @@
 import "server-only";
+import { cache } from "react";
+import { cookies } from "next/headers";
 import type { Repository } from "./repository";
 import { createMockRepository } from "./mock/mock-repository";
+import { DEMO_SESSION, isConnected } from "../backend";
+import { serverClient } from "./supabase/client";
+import { createSupabaseRepository } from "./supabase/repository";
 
-/**
- * Returns the active data backend. To switch to Supabase, implement `Repository` in
- * `./supabase/supabase-repository.ts` and return it here when `DATA_BACKEND=supabase`.
- */
-const globalForRepo = globalThis as unknown as { __jipRepo?: Repository; __jipRepoVersion?: number };
-/** Bump when the Repository interface changes so a running dev server rebuilds the store. */
-const REPO_VERSION = 4;
-
-export function getRepository(): Repository {
-  const backend = process.env.DATA_BACKEND ?? "mock";
-  if (backend !== "mock") {
-    throw new Error(`DATA_BACKEND="${backend}" is not implemented yet — see README "Switching to Supabase".`);
-  }
-  // Keep one in-memory store across hot reloads and route handlers in the same process.
-  if (!globalForRepo.__jipRepo || globalForRepo.__jipRepoVersion !== REPO_VERSION) {
-    globalForRepo.__jipRepo = createMockRepository();
-    globalForRepo.__jipRepoVersion = REPO_VERSION;
-  }
-  return globalForRepo.__jipRepo;
-}
-
+const globalStore = globalThis as typeof globalThis & { roommiStores?: Map<string, { at: number; repo: Repository }> };
+const stores = (globalStore.roommiStores ??= new Map());
+export const getRepository = cache(async (): Promise<Repository> => {
+  if (isConnected) return createSupabaseRepository(await serverClient());
+  if (process.env.DATA_BACKEND && process.env.DATA_BACKEND !== "mock") throw Error("Invalid DATA_BACKEND");
+  const id = (await cookies()).get(DEMO_SESSION)?.value;
+  if (!id) return createMockRepository();
+  const now = Date.now();
+  for (const [key, v] of stores) if (now - v.at > 3600000) stores.delete(key);
+  const repo = stores.get(id)?.repo ?? createMockRepository(Math.max(0, Number(new Date().toISOString().slice(0, 4)) - 2026));
+  stores.delete(id);
+  if (stores.size >= 200) stores.delete(stores.keys().next().value!);
+  stores.set(id, { at: now, repo });
+  return repo;
+});
 export type { Repository, ListingFilter, ListingSort, NewListingInput } from "./repository";

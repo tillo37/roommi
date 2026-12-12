@@ -6,7 +6,13 @@ describe("lease requests (mock repository)", () => {
   it("creates a request with the term's months, end date and the student's program end", async () => {
     const repo = createMockRepository();
     const r = await repo.createLeaseRequest({ listingId: "l-songdo-05", tenantId: "t-elena", termType: "year", moveIn: "2027-03-01" });
-    expect(r).toMatchObject({ months: 12, endDate: "2028-02-29", programEndDate: "2027-02-28", status: "pending", landlordId: expect.any(String) });
+    expect(r).toMatchObject({
+      months: 12,
+      endDate: "2028-02-29",
+      programEndDate: "2027-02-28",
+      status: "pending",
+      landlordId: expect.any(String),
+    });
   });
 
   it("rejects a term the listing doesn't allow", async () => {
@@ -47,4 +53,15 @@ describe("lease requests (mock repository)", () => {
     expect((await repo.decideLeaseRequest("lr-tuan", "t-tuan", "withdraw")).status).toBe("withdrawn");
     await expect(repo.decideLeaseRequest("lr-siti", "t-siti", "withdraw")).rejects.toThrow("invalid_transition");
   });
+});
+
+it("rejects early or overlapping dates, including concurrent acceptance, while preserving future requests", async () => {
+  const repo = createMockRepository();
+  const input = { listingId: "l-inha-01", tenantId: "t-aziz", termType: "year" as const };
+  await expect(repo.createLeaseRequest({ ...input, moveIn: "2027-01-01" })).rejects.toThrow("unavailable");
+  const later = await repo.createLeaseRequest({ ...input, moveIn: "2028-03-01" });
+  const result = await Promise.allSettled(["lr-bat", "lr-yuki"].map((id) => repo.decideLeaseRequest(id, "ll-kim", "accept")));
+  expect(result.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+  expect((await repo.getLeaseRequest(later.id, input.tenantId))?.status).toBe("pending");
+  await expect(repo.createLeaseRequest({ ...input, tenantId: "t-wei", moveIn: "2027-03-01" })).rejects.toThrow("unavailable");
 });

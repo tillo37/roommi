@@ -11,8 +11,13 @@ import { Providers } from "@/components/layout/providers";
 const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-display", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "http://localhost:3000"),
+  ),
   title: { default: "Roommi — homes for international students in Korea", template: "%s · Roommi" },
-  description: "Find a home in Korea as a foreigner. Rent directly from landlords — translated chat, remote viewing checklists and deposit protection.",
+  description:
+    "Find a home in Korea as a foreigner. Rent directly from landlords — campus commute estimates, viewing checklists and semester lease requests.",
   applicationName: "Roommi",
 };
 

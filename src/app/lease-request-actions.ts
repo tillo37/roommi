@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { todayIso } from "@/lib/domain/rent";
 import { getRepository } from "@/lib/data";
 import { NotAuthorizedError, NotFoundError, ValidationError } from "@/lib/data/repository";
 import { DECLINE_REASONS, MAX_TERM_MONTHS, MIN_TERM_MONTHS, TERM_TYPES } from "@/lib/domain/lease-request";
@@ -37,11 +38,13 @@ function refresh(listingId: string) {
 export async function requestLease(raw: z.input<typeof requestSchema>): Promise<LeaseRequestResult> {
   const parsed = requestSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message === "unknown_length" ? "unknown_length" : "invalid" };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   if (parsed.data.moveIn < today) return { ok: false, error: "move_in_past" };
   const user = await getCurrentUser();
   try {
-    const req = await getRepository().createLeaseRequest({ ...parsed.data, message: parsed.data.message || undefined, tenantId: user.id });
+    const req = await (
+      await getRepository()
+    ).createLeaseRequest({ ...parsed.data, message: parsed.data.message || undefined, tenantId: user.id });
     refresh(req.listingId);
     return { ok: true, id: req.id };
   } catch (e) {
@@ -60,7 +63,7 @@ export async function decideLeaseRequest(raw: z.input<typeof decisionSchema>): P
   if (!parsed.success) return { ok: false, error: "invalid" };
   const user = await getCurrentUser();
   try {
-    const r = await getRepository().decideLeaseRequest(parsed.data.id, user.id, parsed.data.action, parsed.data.reason);
+    const r = await (await getRepository()).decideLeaseRequest(parsed.data.id, user.id, parsed.data.action, parsed.data.reason);
     refresh(r.listingId);
     return { ok: true, id: r.id, leaseId: r.leaseId };
   } catch (e) {

@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "invalid_request", issues: z.flattenError(parsed.error) }, { status: 400 });
   }
-  // TODO(rate-limit): add per-user rate limiting before exposing the Claude-backed route publicly.
-  const result = await runAssistant(getRepository(), { ...parsed.data, today: todayIso() });
+  // All model calls reserve capacity in the shared Claude wrapper.
+  const result = await runAssistant(await getRepository(), { ...parsed.data, today: todayIso() });
   return NextResponse.json(result);
 }

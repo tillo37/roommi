@@ -23,6 +23,13 @@ function manwon(v: string | string[] | undefined): number | undefined {
   return Number.isFinite(n) && n > 0 ? n * 10_000 : undefined;
 }
 
+// Round-trip day values to reject browser-normalized dates such as 30 February.
+function calendarDate(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+  const date = new Date(value);
+  return Number.isFinite(date.valueOf()) && date.toISOString().slice(0, 10) === value ? value : undefined;
+}
+
 export interface ExploreQuery {
   filter: ListingFilter;
   sort: ListingSort;
@@ -51,7 +58,7 @@ export function parseExploreParams(sp: SearchParams): ExploreQuery {
     districts: districts.length ? districts : undefined,
     roomTypes: roomTypes.length ? roomTypes : undefined,
     flags: flags.length ? flags : undefined,
-    moveInBy: moveIn && /^\d{4}-\d{2}-\d{2}$/.test(moveIn) ? moveIn : undefined,
+    moveInBy: calendarDate(moveIn),
     excludeSemiBasement: one(sp.noBanjiha) === "1" || undefined,
     includeJeonse: one(sp.jeonse) === "0" ? false : undefined,
     furnished: one(sp.furnished) === "1" || undefined,
@@ -64,12 +71,50 @@ export function parseExploreParams(sp: SearchParams): ExploreQuery {
   const commute = Number(one(sp.commute));
   const maxCommuteMinutes = (COMMUTE_STEPS as readonly number[]).includes(commute) ? commute : undefined;
   const campusRaw = one(sp.campus);
-  const campusId = campusRaw && /^[a-z0-9-]{2,64}$/.test(campusRaw) ? campusRaw : undefined;
+  const campusId = campusRaw === "" ? "any" : campusRaw && /^[a-z0-9-]{2,64}$/.test(campusRaw) ? campusRaw : undefined;
   const fitsProgram = one(sp.fit) === "1" || stay === "graduation";
   const activeCount = [
-    filter.maxDeposit, filter.maxMonthlyRent, filter.districts, filter.roomTypes, filter.flags, filter.moveInBy,
-    filter.excludeSemiBasement, filter.includeJeonse === false ? true : undefined, filter.furnished,
-    filter.landlordVerified, filter.stayMonths, maxCommuteMinutes, fitsProgram || undefined,
+    filter.maxDeposit,
+    filter.maxMonthlyRent,
+    filter.districts,
+    filter.roomTypes,
+    filter.flags,
+    filter.moveInBy,
+    filter.excludeSemiBasement,
+    filter.includeJeonse === false ? true : undefined,
+    filter.furnished,
+    filter.landlordVerified,
+    filter.stayMonths,
+    maxCommuteMinutes,
+    fitsProgram || undefined,
   ].filter((x) => x !== undefined).length;
   return { filter, sort, sortIsDefault: !sortRaw || !SORTS.includes(sortRaw), campusId, maxCommuteMinutes, fitsProgram, activeCount };
+}
+
+export function searchLink(path: string, sp: SearchParams, from?: string) {
+  const [base, query] = path.split("?");
+  const params = new URLSearchParams(query);
+  for (const key of [
+    "campus",
+    "stay",
+    "moveIn",
+    "q",
+    "maxDeposit",
+    "maxRent",
+    "types",
+    "flags",
+    "d",
+    "noBanjiha",
+    "jeonse",
+    "furnished",
+    "verified",
+    "commute",
+    "fit",
+    "sort",
+  ]) {
+    const value = one(sp[key]);
+    if (value !== undefined && value.length <= 300) params.set(key, value);
+  }
+  if (from === "/map" || from === "/saved") params.set("from", from);
+  return base + (params.size ? "?" + params.toString() : "");
 }

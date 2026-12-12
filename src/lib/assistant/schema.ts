@@ -63,7 +63,7 @@ export const EMPTY_PREFERENCES: Preferences = {
   question: null,
 };
 
-const uniq = <T,>(xs: T[]): T[] => [...new Set(xs)];
+const uniq = <T>(xs: T[]): T[] => [...new Set(xs)];
 
 /** Clamp and clean values coming from the model or user edits. */
 export function normalizePreferences(p: Preferences): Preferences {
@@ -75,7 +75,7 @@ export function normalizePreferences(p: Preferences): Preferences {
     maxMonthlyRent: money(p.maxMonthlyRent, 20_000_000),
     maxCommuteMinutes: small(p.maxCommuteMinutes, 240),
     leaseMonths: small(p.leaseMonths, 60),
-    moveInDate: p.moveInDate && /^\d{4}-\d{2}-\d{2}$/.test(p.moveInDate) ? p.moveInDate : null,
+    moveInDate: p.moveInDate && z.iso.date().safeParse(p.moveInDate).success ? p.moveInDate : null,
     roomTypes: uniq(p.roomTypes),
     mustHaves: uniq(p.mustHaves),
     dealBreakers: uniq(p.dealBreakers),
@@ -102,7 +102,8 @@ export function mergePreferences(prev: Preferences, next: Preferences): Preferen
 }
 
 export function hasSearchCriteria(p: Preferences): boolean {
-  return Boolean(
-    p.maxDeposit ?? p.maxMonthlyRent ?? p.anchor ?? p.maxCommuteMinutes ?? p.moveInDate ?? p.leaseMonths,
-  ) || p.roomTypes.length + p.mustHaves.length + p.dealBreakers.length + p.flags.length > 0;
+  return (
+    Boolean(p.maxDeposit ?? p.maxMonthlyRent ?? p.anchor ?? p.maxCommuteMinutes ?? p.moveInDate ?? p.leaseMonths) ||
+    p.roomTypes.length + p.mustHaves.length + p.dealBreakers.length + p.flags.length > 0
+  );
 }

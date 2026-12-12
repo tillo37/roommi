@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 
 export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report: MoveOutReport | null; side: "tenant" | "landlord" }) {
   const t = useTranslations("lease");
+  const common = useTranslations("common");
   const format = useFormatter();
   const [pending, startTransition] = useTransition();
   const [items, setItems] = useState<MoveOutItem[]>(report?.items ?? MOVE_OUT_ITEM_KEYS.map((key) => ({ key, ok: true })));
@@ -22,11 +23,13 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
   function save(confirm: boolean) {
     startTransition(async () => {
       const res = await saveMoveOut(leaseId, {
+        revision: report?.updatedAt ?? null,
         items: items.map((i) => ({ key: i.key, ok: i.ok, ...(i.note ? { note: i.note } : {}) })),
         photoUrls: photos,
         proposedDeduction: Number(deduction || 0) * 10_000,
         confirm,
       });
+      if (!res.ok) toast.error(common("error") + " " + common("retry"));
       if (res.ok) toast.success(confirm ? t(side === "tenant" ? "tenantConfirmed" : "landlordConfirmed") : t("saveChecklist"));
     });
   }
@@ -52,7 +55,11 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
                     onClick={() => setItems(items.map((x, j) => (j === i ? { ...x, ok } : x)))}
                     className={cn(
                       "h-9 rounded-full border px-3 text-xs font-semibold",
-                      item.ok === ok ? (ok ? "border-success bg-success/10 text-success" : "border-destructive bg-destructive/10 text-destructive") : "text-muted-foreground",
+                      item.ok === ok
+                        ? ok
+                          ? "border-success bg-success/10 text-success"
+                          : "border-destructive bg-destructive/10 text-destructive"
+                        : "text-muted-foreground",
                     )}
                   >
                     {ok ? t("itemOk") : t("itemIssue")}
@@ -82,7 +89,9 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
           ))}
           <button
             type="button"
-            onClick={() => setPhotos([...photos, `/api/placeholder/moveout-${leaseId}-${photos.length}-${Date.now().toString(36)}?kind=room`])}
+            onClick={() =>
+              setPhotos([...photos, `/api/placeholder/moveout-${leaseId}-${photos.length}-${Date.now().toString(36)}?kind=room`])
+            }
             className="grid size-20 place-items-center rounded-xl border border-dashed text-muted-foreground hover:bg-muted"
             aria-label={t("addPhoto")}
           >
@@ -93,16 +102,29 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
 
       <div className="space-y-1">
         <Label htmlFor="deduction">{t("proposedDeduction")} (만원)</Label>
-        <Input id="deduction" inputMode="numeric" value={deduction} onChange={(e) => setDeduction(e.target.value.replace(/\D/g, ""))} className="h-11" />
+        <Input
+          id="deduction"
+          inputMode="numeric"
+          value={deduction}
+          onChange={(e) => setDeduction(e.target.value.replace(/\D/g, ""))}
+          className="h-11"
+        />
       </div>
 
       <ul className="grid grid-cols-2 gap-2 text-sm">
         {confirmations.map((c) => (
-          <li key={c.label} className={cn("flex items-center gap-2 rounded-xl p-3", c.at ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}>
+          <li
+            key={c.label}
+            className={cn("flex items-center gap-2 rounded-xl p-3", c.at ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}
+          >
             {c.at ? <CheckCircle2 className="size-4" aria-hidden /> : <Circle className="size-4" aria-hidden />}
             <span>
               {c.label}
-              <span className="block text-xs">{c.at ? format.dateTime(new Date(c.at), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : t("notConfirmed")}</span>
+              <span className="block text-xs">
+                {c.at
+                  ? format.dateTime(new Date(c.at), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+                  : t("notConfirmed")}
+              </span>
             </span>
           </li>
         ))}

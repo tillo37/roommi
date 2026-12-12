@@ -20,12 +20,12 @@ describe("rankListings", () => {
     dealBreakers: ["semi_basement"],
   });
 
-  it("only returns homes within budget (+10% tolerance) and without deal-breakers", () => {
+  it("only returns homes within budget and without deal-breakers", () => {
     const ranked = rankListings(seedListings, inhaStudent, 50);
     expect(ranked.length).toBeGreaterThan(0);
     for (const r of ranked) {
-      expect(r.listing.deposit).toBeLessThanOrEqual(5_500_000);
-      expect(r.listing.monthlyRent).toBeLessThanOrEqual(495_000);
+      expect(r.listing.deposit).toBeLessThanOrEqual(5_000_000);
+      expect(r.listing.monthlyRent).toBeLessThanOrEqual(450_000);
       expect(r.listing.isSemiBasement).toBe(false);
     }
     expect(ranked.map((r) => r.listing.id)).not.toContain("l-inha-03");
@@ -81,4 +81,11 @@ describe("mergePreferences", () => {
     expect(merged.maxMonthlyRent).toBe(500_000);
     expect(merged.mustHaves).toEqual(["sunlight", "quiet"]);
   });
+});
+
+it("applies the same availability and term rules as campus search", () => {
+  const home = { ...byId("l-inha-01"), availableFrom: "2027-03-02", maxLeaseMonths: null, minLeaseMonths: 4, acceptsSemesterLease: true };
+  expect(scoreListing(home, prefs({ moveInDate: "2027-03-01" }), null)).toBeNull();
+  expect(scoreListing(home, prefs({ leaseMonths: 49 }), null)).toBeNull();
+  expect(scoreListing(home, prefs({ leaseMonths: 6, moveInDate: "2027-03-02" }), null)).not.toBeNull();
 });

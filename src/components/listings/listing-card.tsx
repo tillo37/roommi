@@ -1,6 +1,6 @@
 import { BadgeCheck, Building2, CalendarCheck, Footprints, MapPin, Ruler, TrainFront } from "lucide-react";
 import { photoSrcSet, sizedPhoto } from "@/lib/photo-url";
-import Link from "next/link";
+import { SearchLink as Link } from "@/components/listings/search-link";
 import { useTranslations } from "next-intl";
 import { m2ToPyeong } from "@/lib/domain/money";
 import type { Listing } from "@/lib/domain/types";
@@ -17,12 +17,14 @@ export interface CardCommute {
 
 export function ListingCard({
   listing,
+  suffix = "",
   saved,
   priority,
   commute,
   fits,
 }: {
   listing: Listing;
+  suffix?: string;
   saved: boolean;
   priority?: boolean;
   /** Commute to the student's campus (campus-first search). */
@@ -35,7 +37,7 @@ export function ListingCard({
   return (
     <article className="group relative flex h-full flex-col rounded-3xl bg-card p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-black/5 transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_22px_44px_-18px_rgb(0_0_0/0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:ring-white/10">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-        <Link href={`/listings/${listing.id}`} tabIndex={-1} aria-hidden>
+        <Link href={`/listings/${listing.id}${suffix}`} tabIndex={-1} aria-hidden>
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element -- remote stock photos / storage URLs, sized via srcset
             <img
@@ -68,8 +70,15 @@ export function ListingCard({
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
             {commute && (
               <span className="inline-flex items-center gap-1 text-primary">
-                {commute.mode === "walk" ? <Footprints className="size-3.5" aria-hidden /> : <TrainFront className="size-3.5" aria-hidden />}
-                {t(commute.mode === "walk" ? "listing.commuteWalk" : "listing.commuteTransit", { minutes: commute.minutes, campus: commute.campus })}
+                {commute.mode === "walk" ? (
+                  <Footprints className="size-3.5" aria-hidden />
+                ) : (
+                  <TrainFront className="size-3.5" aria-hidden />
+                )}
+                {t(commute.mode === "walk" ? "listing.commuteWalk" : "listing.commuteTransit", {
+                  minutes: commute.minutes,
+                  campus: commute.campus,
+                })}
               </span>
             )}
             {fits && (
@@ -81,7 +90,10 @@ export function ListingCard({
           </p>
         )}
         <h3 className="line-clamp-1 text-[15px] leading-snug font-semibold">
-          <Link href={`/listings/${listing.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline">
+          <Link
+            href={`/listings/${listing.id}${suffix}`}
+            className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline"
+          >
             {listing.title}
           </Link>
         </h3>
@@ -101,9 +113,15 @@ export function ListingCard({
         </p>
         <div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed pt-2.5">
           <ul className="flex min-w-0 flex-wrap gap-1.5 text-[11px] font-semibold">
-            {listing.acceptsSemesterLease && <li className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">{t("listing.semesterOk")}</li>}
+            {listing.acceptsSemesterLease && (
+              <li className="rounded-full bg-accent px-2 py-0.5 text-accent-foreground">{t("listing.semesterOk")}</li>
+            )}
             {listing.furnished && <li className="rounded-full bg-muted px-2 py-0.5">{t("listing.furnished")}</li>}
-            {!listing.acceptsSemesterLease && !listing.furnished && <li><FlagBadges flags={listing.flags} max={1} /></li>}
+            {!listing.acceptsSemesterLease && !listing.furnished && (
+              <li>
+                <FlagBadges flags={listing.flags} max={1} />
+              </li>
+            )}
           </ul>
           <CompareToggle listingId={listing.id} className="relative z-10 shrink-0" />
         </div>

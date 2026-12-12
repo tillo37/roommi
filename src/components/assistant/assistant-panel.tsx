@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Preferences } from "@/lib/assistant/schema";
 import type { AssistantResult } from "@/lib/assistant/service";
-import { formatManwon } from "@/lib/domain/money";
+import { searchLink } from "@/lib/explore-params";
+import { formatWon, monthlyTotal } from "@/lib/domain/money";
 import { TERMS } from "@/lib/domain/terms";
 import { termExplain, termName } from "@/lib/domain/terms-i18n";
 import { PreferenceChips } from "./preference-chips";
@@ -33,7 +34,7 @@ function historyFrom(turns: Turn[]): HistoryTurn[] {
     .map((h) => ({ ...h, text: h.text.slice(0, 2000) }));
 }
 
-function ResultCard({ r }: { r: AssistantResult["results"][number] }) {
+function ResultCard({ r, prefs }: { prefs: Preferences; r: AssistantResult["results"][number] }) {
   const t = useTranslations();
   const reason = useReasonText();
   const l = r.listing;
@@ -41,7 +42,14 @@ function ResultCard({ r }: { r: AssistantResult["results"][number] }) {
   const watch = r.aiWatchOuts?.length ? r.aiWatchOuts : r.watchOuts.slice(0, 2).map(reason.watch);
   return (
     <article className="overflow-hidden rounded-2xl border bg-card">
-      <Link href={`/listings/${l.id}`} className="flex gap-3 p-3 outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50">
+      <Link
+        href={searchLink("/listings/" + l.id, {
+          campus: prefs.anchor?.anchorId ?? undefined,
+          moveIn: prefs.moveInDate ?? undefined,
+          stay: prefs.leaseMonths === 6 ? "semester" : prefs.leaseMonths === 12 ? "year" : undefined,
+        })}
+        className="flex gap-3 p-3 outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
         <img src={sizedPhoto(l.photos[0]?.url ?? "", 200)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
         <div className="min-w-0 flex-1">
@@ -56,11 +64,11 @@ function ResultCard({ r }: { r: AssistantResult["results"][number] }) {
           <p className="line-clamp-1 font-semibold">{l.title}</p>
           <p className="text-sm">
             {l.monthlyRent === 0 ? (
-              <>전세 ₩{formatManwon(l.deposit)}</>
+              <>전세 {formatWon(l.deposit)}</>
             ) : (
               <>
-                <strong>₩{formatManwon(l.monthlyRent)}</strong>
-                {t("common.perMonth")} · {t("common.deposit")} ₩{formatManwon(l.deposit)} · 관리비 ₩{formatManwon(l.maintenanceFee)}
+                <strong>{formatWon(monthlyTotal(l))}</strong>
+                {t("common.perMonth")} · {t("common.deposit")} {formatWon(l.deposit)}
               </>
             )}
           </p>
@@ -139,7 +147,7 @@ function AssistantTurn({ result }: { result: AssistantResult }) {
           <section aria-label={t("results")} className="space-y-2">
             <h2 className="text-sm font-semibold">{t("results")}</h2>
             {result.results.map((r) => (
-              <ResultCard key={r.listing.id} r={r} />
+              <ResultCard prefs={result.preferences} key={r.listing.id} r={r} />
             ))}
           </section>
         ) : (
@@ -179,6 +187,7 @@ export function AssistantPanel() {
       setPrefs(result.preferences);
       setDirty(false);
     } catch {
+      if (userText) setInput(userText);
       setError(true);
     } finally {
       setLoading(false);
@@ -244,7 +253,9 @@ export function AssistantPanel() {
 
       {prefs && (
         <section aria-labelledby="prefs-title" className="space-y-2 rounded-2xl border bg-card p-4">
-          <h2 id="prefs-title" className="text-sm font-semibold">{t("prefsTitle")}</h2>
+          <h2 id="prefs-title" className="text-sm font-semibold">
+            {t("prefsTitle")}
+          </h2>
           <p className="text-xs text-muted-foreground">{t("prefsHint")}</p>
           <PreferenceChips
             preferences={prefs}
@@ -275,7 +286,9 @@ export function AssistantPanel() {
       >
         <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-background to-transparent" />
         <div className="rounded-3xl border border-foreground/15 bg-card p-2 shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.25)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/15 dark:border-white/15 dark:bg-muted dark:shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)]">
-          <label htmlFor="assistant-input" className="sr-only">{t("inputLabel")}</label>
+          <label htmlFor="assistant-input" className="sr-only">
+            {t("inputLabel")}
+          </label>
           <Textarea
             id="assistant-input"
             value={input}
@@ -298,7 +311,13 @@ export function AssistantPanel() {
             </span>
             <span className="flex items-center gap-3">
               <span className="hidden text-xs text-muted-foreground sm:inline">{t("enterHint")}</span>
-              <Button type="submit" size="icon-lg" className="size-10 shrink-0 rounded-full" disabled={loading || !input.trim()} aria-label={t("send")}>
+              <Button
+                type="submit"
+                size="icon-lg"
+                className="size-10 shrink-0 rounded-full"
+                disabled={loading || !input.trim()}
+                aria-label={t("send")}
+              >
                 <ArrowUp className="size-5" aria-hidden />
               </Button>
             </span>

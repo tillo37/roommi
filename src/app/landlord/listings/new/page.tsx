@@ -1,3 +1,4 @@
+import { isConnected } from "@/lib/backend";
 import { getTranslations } from "next-intl/server";
 import { NewListingForm } from "@/components/landlord/new-listing-form";
 
@@ -7,5 +8,5 @@ export async function generateMetadata() {
 }
 
 export default function NewListingPage() {
-  return <NewListingForm />;
+  return <NewListingForm connected={isConnected} />;
 }

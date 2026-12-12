@@ -1,7 +1,7 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies } from "next/headers";
 import { UI_LOCALES, type UiLocale } from "@/lib/domain/types";
-import { LOCALE_COOKIE, getCurrentUser } from "@/lib/session";
+import { LOCALE_COOKIE, getCurrentUser, sessionUserId } from "@/lib/session";
 
 function isUiLocale(v: string | undefined): v is UiLocale {
   return Boolean(v && (UI_LOCALES as readonly string[]).includes(v));
@@ -17,7 +17,7 @@ export default getRequestConfig(async () => {
   let locale: UiLocale = "en";
   if (isUiLocale(fromCookie)) {
     locale = fromCookie;
-  } else {
+  } else if (await sessionUserId()) {
     const user = await getCurrentUser();
     if (user.role === "landlord") locale = "ko";
     else if (isUiLocale(user.preferredLanguage)) locale = user.preferredLanguage;

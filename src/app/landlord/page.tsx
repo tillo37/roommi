@@ -17,7 +17,7 @@ export async function generateMetadata() {
 }
 
 export default async function LandlordDashboard() {
-  const repo = getRepository();
+  const repo = await getRepository();
   const user = await getCurrentUser();
   const t = await getTranslations();
   const today = todayIso();
@@ -72,23 +72,31 @@ export default async function LandlordDashboard() {
         ))}
       </dl>
 
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 [&>*]:min-w-0 lg:grid-cols-2">
         <section aria-labelledby="req" className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 id="req" className="font-heading text-lg font-bold">{t("landlord.viewingRequests")}</h2>
-            <Link href="/landlord/requests" className="text-sm text-primary hover:underline">{t("nav.requests")} →</Link>
+            <h2 id="req" className="font-heading text-lg font-bold">
+              {t("landlord.viewingRequests")}
+            </h2>
+            <Link href="/landlord/requests" className="text-sm text-primary hover:underline">
+              {t("nav.requests")} →
+            </Link>
           </div>
           {pending.length === 0 ? (
             <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("landlord.noRequests")}</p>
           ) : (
-            pending.slice(0, 3).map((r) => (
-              <ViewingRequestCard key={r.id} request={r} tenantName={name(r.tenantId)} listingTitle={title(r.listingId)} canRespond />
-            ))
+            pending
+              .slice(0, 3)
+              .map((r) => (
+                <ViewingRequestCard key={r.id} request={r} tenantName={name(r.tenantId)} listingTitle={title(r.listingId)} canRespond />
+              ))
           )}
         </section>
 
         <section aria-labelledby="ten" className="space-y-3">
-          <h2 id="ten" className="font-heading text-lg font-bold">{t("landlord.tenants")}</h2>
+          <h2 id="ten" className="font-heading text-lg font-bold">
+            {t("landlord.tenants")}
+          </h2>
           <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
             {leaseRows.map(({ lease, thisMonth, unpaid, deposit }) => {
               const status = thisMonth ? paymentStatus(thisMonth, today) : null;
@@ -100,7 +108,16 @@ export default async function LandlordDashboard() {
                       <p className="truncate text-sm text-muted-foreground">{title(lease.listingId)}</p>
                       <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
                         {status && (
-                          <span className={cn("rounded-full px-2 py-0.5 font-medium", status === "paid" ? "bg-success/10 text-success" : status === "overdue" ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning")}>
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 font-medium",
+                              status === "paid"
+                                ? "bg-success/10 text-success"
+                                : status === "overdue"
+                                  ? "bg-destructive/10 text-destructive"
+                                  : "bg-warning/10 text-warning",
+                            )}
+                          >
                             {t("landlord.rentThisMonth")}: {t(`lease.status.${status}`)}
                           </span>
                         )}
@@ -109,7 +126,9 @@ export default async function LandlordDashboard() {
                             {t("lease.deposit")}: {t(`lease.depositStatus.${deposit.status}`)}
                           </span>
                         )}
-                        {unpaid.length > 1 && <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-destructive">+{unpaid.length}</span>}
+                        {unpaid.length > 1 && (
+                          <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-medium text-destructive">+{unpaid.length}</span>
+                        )}
                       </p>
                     </div>
                     <span className="text-sm font-semibold">₩{formatManwon(lease.monthlyRent + lease.maintenanceFee)}</span>
@@ -123,7 +142,9 @@ export default async function LandlordDashboard() {
       </div>
 
       <section aria-labelledby="lst" className="space-y-3">
-        <h2 id="lst" className="font-heading text-lg font-bold">{t("landlord.myListings")}</h2>
+        <h2 id="lst" className="font-heading text-lg font-bold">
+          {t("landlord.myListings")}
+        </h2>
         {listings.length === 0 ? (
           <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("landlord.noListings")}</p>
         ) : (
@@ -133,9 +154,12 @@ export default async function LandlordDashboard() {
                 {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
                 <img src={sizedPhoto(l.photos[0]?.url ?? "", 160)} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
                 <div className="min-w-0 flex-1">
-                  <Link href={`/listings/${l.id}`} className="line-clamp-1 font-semibold hover:underline">{l.title}</Link>
+                  <Link href={`/listings/${l.id}`} className="line-clamp-1 font-semibold hover:underline">
+                    {l.title}
+                  </Link>
                   <p className="text-sm text-muted-foreground">
-                    {t(`roomType.${l.roomType}`)} · {l.monthlyRent ? `₩${formatManwon(l.deposit)} / ₩${formatManwon(l.monthlyRent)}` : `전세 ₩${formatManwon(l.deposit)}`}
+                    {t(`roomType.${l.roomType}`)} ·{" "}
+                    {l.monthlyRent ? `₩${formatManwon(l.deposit)} / ₩${formatManwon(l.monthlyRent)}` : `전세 ₩${formatManwon(l.deposit)}`}
                   </p>
                   <span className={cn("text-xs font-semibold", l.status === "published" ? "text-success" : "text-muted-foreground")}>
                     {t(`landlord.status.${l.status}`)}

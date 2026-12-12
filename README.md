@@ -1,122 +1,78 @@
-# Roommi — homes for international students in Korea
+# Roommi
 
-Originally built as a direct-rental platform for foreigners in Korea: listings explained in plain language, an AI assistant that turns "I study at Inha, budget 500/50, need ARC-friendly" into ranked homes, chat that translates every message into each reader's language, and demo deposit escrow + rent payments.
+**Find a home near campus in Korea, in your language.** Roommi helps international students compare commute estimates, monthly costs and academic lease terms before contacting a landlord. The pilot covers Inha University and Songdo in Incheon, with additional sample homes in Seoul.
 
-> **Status:** hackathon build. Runs entirely on in-memory mock data out of the box. Payments are **demo only** — no money moves, and the platform does not legally hold funds.
+[Watch the mobile walkthrough](docs/media/walkthrough.mp4) · [Implementation notes](docs/case-study.md) · [Release checklist](PROGRESS.md)
 
-Roommi helps **international university students in Korea** find a home near campus for anything from one
-semester to graduation. Pilot: Inha University and the Songdo Global Campus (Incheon).
+<p>
+  <img src="docs/media/home.jpg" alt="Campus and semester search on a mobile phone" width="30%">
+  <img src="docs/media/results.jpg" alt="Search result with monthly total and commute to INU" width="30%">
+  <img src="docs/media/listing.jpg" alt="The same home with viewing and lease actions" width="30%">
+</p>
 
-- **Campus-first search:** pick your university, move-in month and stay length (1 semester / 1 year / until
-  graduation); every room shows walking or transit time to campus and whether the lease fits your program.
-- **Your language:** UI in English, 한국어, Tiếng Việt, 中文, O'zbek, Монгол and Русский; listing titles and chat
-  are translated for each reader.
-- **Leases on the academic calendar:** request a room for a semester, a year or until graduation; landlords
-  accept or decline in Korean.
-- **Trust:** verified-landlord badges and Korean rental terms (보증금, 월세, 관리비) explained in plain language.
+## Try the demo
 
-> **Status — Supabase Builder Day Seoul (hackathon build).** The app currently runs on in-memory demo data. The
-> Supabase schema is written and applied separately (see below), but the app is **not yet reading from
-> Supabase**. Payments and deposit protection are demo / "coming soon"; the platform does not hold funds.
+Use Node 22.23.0 and pnpm 11.8.0. No account, database or API key is needed for demo mode.
 
-## Supabase features
-
-| Feature | State |
-| --- | --- |
-| Postgres schema (`supabase/migrations/…01_schema.sql`): profiles, listings, photos, favorites, viewings, chats, messages + translations, leases, payments, escrow, moving | Written; applied via SQL editor / `supabase db push` |
-| Row Level Security on every table (`…02_rls.sql`) | Written |
-| Storage buckets + policies for listing photos (`…03_storage.sql`) | Written |
-| Auth (anonymous quick sign-in), Realtime chat, data access from the app | **Not wired yet**: the app uses `DATA_BACKEND=mock` |
-
-Next step: implement `src/lib/data/supabase/supabase-repository.ts` behind the existing `Repository`
-interface, seed the demo data and switch `DATA_BACKEND=supabase`.
-
-## Features
-
-| Area | What you can do |
-| --- | --- |
-| **Explore** | Mobile-first list + map (Leaflet/OSM), filters (budget in 만원, area, room type, move-in date, foreigner-friendly flags, no 반지하), sort, favorites, compare 2–3 homes, tooltips for 보증금 / 월세 / 관리비 / 전세 / 반지하 … |
-| **Listing** | Swipe gallery, price breakdown, remote **viewing checklist** (sunlight, water pressure, mold, noise, transit, heating, internet, security), request a viewing (in person / video, up to 3 slots) |
-| **AI assistant** | Free-text → structured preferences shown as editable chips → ranked results with "why it fits" / "watch out". Explains Korean rental terms (not legal advice). Works without an API key via a rules engine. |
-| **Translated chat** | 1:1 per listing. Each message stored once with its original language; readers see their language with a "show original" toggle. Translations cached one row per message × language. Quick replies are pre-translated. |
-| **Lease & demo payments** | Rent schedule, Pay now, receipts, reminders; deposit escrow state machine (pending → held → released / refund requested → refunded or disputed) with a timeline; move-out checklist with photos confirmed by both sides. |
-| **Landlord** | Korean-first dashboard: stats, accept a viewing slot, tenants' rent/deposit status, create listing (incl. checklist), publish/unpublish. |
-| **Profile** | Switch demo account, UI language (en/ko), chat language (en, ko, uz, ru, zh, vi, ja), theme, glossary. |
-
-## Run it
-
-Requirements: Node 20+ and pnpm.
-
-```bash
-pnpm install
-cp .env.example .env.local   # optional — everything works without keys
-pnpm dev                     # http://localhost:3000
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Other scripts: `pnpm test` (Vitest), `pnpm lint`, `pnpm typecheck` (`tsc --noEmit`), `pnpm build`.
+Open [Roommi locally](http://localhost:3000). Select **Incheon National University**, next March and **One semester**. Compare the first two homes, open the furnished officetel next to INU and request a lease. Under **Profile → Demo account**, choose **김민수**. Open **요청** and accept the request from Aziz. Switch back to **Aziz Karimov** and open **Profile → My leases** to see the schedule.
 
-**Demo accounts:** you start as *Aziz Karimov* (tenant, reads chat in English — try switching his chat language to Uzbek). Switch on **Profile → Demo account**; pick *김민수* to see the landlord dashboard (Korean UI). Demo auth is a cookie (`jip_user`) — there is no real sign-in yet.
+Use fictional data only. Reset the sample account from Profile. Each visitor has a separate in-memory dataset on the current server process. It expires after an hour of inactivity and can reset on eviction, a restart or a change of server instance. Comparison selections live in browser storage and clear on reset.
 
-## Environment variables
+## What works
 
-| Variable | Needed? | Purpose |
+| Capability | Demo | Connected mode |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | optional | Enables Claude for preference extraction, ranking notes, term explanations and chat translation. Server-side only. Without it the assistant uses rules and chat shows a labelled "translation unavailable" passthrough. |
-| `ANTHROPIC_MODEL` | optional | Model override (default `claude-opus-5-5`). |
-| `DATA_BACKEND` | optional | `mock` (default). |
-| `NEXT_PUBLIC_MAP_PROVIDER` | optional | `leaflet` (default). |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | later | For the Supabase backend. |
+| Accounts | Switch seeded roles | Supabase Auth, email/password and opt-in Google sign-in for students |
+| Homes and favorites | Sample listings and stock photography | Postgres, row-level access policies and Supabase Storage uploads |
+| Requests | In-memory viewing and term decisions | Persistent requests, atomic acceptance and conflict protection |
+| Chat | Polling and curated replies | Realtime updates with polling fallback |
+| University verification | Sample badges | Confirmed account email matched to the chosen university's domains |
+| Rent and deposits | Simulated payments and move-out workflow | Read-only schedule. No payment processing or escrow |
+| Moving | Estimate and sample request | Saved quote requests. No forwarding to movers |
+
+The seven UI languages are English, Korean, Vietnamese, Chinese, Uzbek, Mongolian and Russian. [Translation review](docs/i18n-review.md) tracks remaining native review. Chat supports Japanese too. The assistant can extract preferences and rank homes offline. Free-text translation and generative explanations require a configured model. Commutes use distance estimates. Newly created homes use approximate neighborhood coordinates.
 
 ## Architecture
 
-```
-src/
-  app/(tenant)/…        Explore, map, listing detail, compare, saved, assistant, chats, leases, profile
-  app/landlord/…        Dashboard, requests, create listing, chats, leases (Korean default)
-  app/api/assistant     POST — assistant turn (zod-validated)
-  app/api/chat/[id]     GET/POST — thread in the reader's language (polled every 3 s)
-  app/actions.ts        Server actions (favorites, viewings, listings, payments, deposit, move-out)
-  lib/domain/           Pure logic: types, money, geo/commute, deposit state machine, rent schedule, glossary
-  lib/assistant/        Preference schema, rule extraction, ranking, service (Claude layer + fallback)
-  lib/translation/      Translator interface (Claude / demo), translate-once cache, quick-reply templates
-  lib/payments/         PaymentProvider interface + MockPaymentProvider (Toss/Stripe later)
-  lib/data/             Repository interface, mock implementation + seed (25 listings), Supabase types
-  components/map/       MapProvider interface; Leaflet implementation
-supabase/migrations/    Schema, RLS policies, storage buckets (not applied)
+```mermaid
+flowchart LR
+    UI[Next.js App Router] --> S[Server actions and routes]
+    S --> D[TypeScript domain rules]
+    S --> R[Repository]
+    R --> M[Per-session demo store]
+    R --> P[Supabase Auth and Postgres]
+    P --> L[Transactional lease decisions]
+    UI --> B[Storage and Realtime]
+    S --> A[Optional Claude adapter]
 ```
 
-Key seams — each is an interface with one implementation today:
-`Repository` (mock → Supabase), `Translator` (Claude/demo → DeepL/Papago), `PaymentProvider` (mock → Toss/Stripe), `CommuteEstimator` (straight-line → Kakao/Naver transit), `MapProvider` (Leaflet → Kakao/Naver maps).
+## Run with local Supabase
 
-## Switching to Supabase
+1. Start Docker and run `pnpm dlx supabase@3.6.0 start` from the repo root. Apply new migrations to an existing local stack with `pnpm dlx supabase@3.6.0 migration up --local`. The project uses ports 56320–56324 to coexist with other local stacks.
+2. Copy the settings from [.env.example](.env.example) into your local environment. Set `DATA_BACKEND=supabase`, `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56321` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to your local publishable or anon key. Use values from the same stack. Rebuild after changing public variables.
+3. Start the app. Register a landlord and publish a home with a photo. In a second browser, register a student and complete the student profile. Migrations populate universities. The browser test creates its own listings and accounts.
+4. To stop the local stack, run `pnpm dlx supabase@3.6.0 stop`. To regenerate types, run `pnpm dlx supabase@3.6.0 gen types typescript --local > src/lib/data/supabase/database.types.ts` and format the generated file.
 
-1. Create a project (or `pnpm dlx supabase start` locally) and apply the migrations: `pnpm dlx supabase db push`.
-   - `…0001_schema.sql` tables, enums, triggers (profile on sign-up, `updated_at`, `last_message_at`)
-   - `…0002_rls.sql` RLS on every table. Clients can read but **not** write payments/deposits/deposit events/translations — those go through server code with the service role after validation.
-   - `…0003_storage.sql` buckets `listing-media` (public read, owner-folder writes) and `move-out-evidence` (private to lease parties, append-only).
-2. Regenerate types: `pnpm dlx supabase gen types typescript --local > src/lib/data/supabase/database.types.ts`.
-3. Implement `SupabaseRepository` in `src/lib/data/supabase/` against the `Repository` interface (`src/lib/data/repository.ts`), and return it from `getRepository()` when `DATA_BACKEND=supabase`.
-4. Replace the demo cookie session (`src/lib/session.ts`) with Supabase Auth (`@supabase/ssr`).
-5. Swap chat polling for a Realtime subscription on `messages` (the migration already adds it to `supabase_realtime`).
+For hosted use, review all migrations against the target schema and existing lease data first. Set the site URL, configure email confirmation and add the allowed callback URL in Auth. Google requires provider credentials, `SITE_URL`, the site’s `/auth/callback` redirect and `ENABLE_GOOGLE=true`. Enable email confirmation before relying on university badges. The local test configuration automatically confirms test addresses. Public listing media is intended for public room photos only.
 
-## Real vs mocked
+Keep `ANTHROPIC_API_KEY` and the optional `SUPABASE_SERVICE_ROLE_KEY` server-side. The latter enables translation cache writes only. Model calls share a 60-call daily allowance per signed-in user in connected mode. Public demo AI is off unless explicitly enabled, with an in-process hourly limit. Set external spend limits and review what content goes to the provider before public use.
 
-| Real | Mocked / stubbed |
-| --- | --- |
-| UI, i18n (en/ko), dark mode, accessibility work | Data store (in-memory, resets on restart) |
-| Assistant rules engine + ranking; Claude layer (with key) | Auth (cookie demo switcher) |
-| Translation cache logic; Claude translation (with key) | Payments (`MockPaymentProvider`), escrow |
-| Deposit & rent state machines (tested) | Photo upload (placeholder SVGs) |
-| SQL schema, RLS and storage policies (written, not applied) | Commute (straight-line estimate, not transit) |
+## Checks
 
-## Legal
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
 
-Real deposit escrow in Korea requires checking licensing rules (e.g. 전자금융거래법 / registered escrow or PG partners). **TODO(legal)** markers in the code flag where this matters. The assistant explains concepts and is not legal advice.
+For the full local suite, use `pnpm test:local` with Docker and Chromium installed. It starts the isolated local stack, applies migrations, runs integration tests, builds the app and exercises both modes on ports 3187 and 3188. It creates disposable accounts and records in that local project. Run it in a development checkout. Rebuild with your deployment environment before publishing.
 
-## Next steps
-
-1. `SupabaseRepository` + Supabase Auth, replacing mock data and the demo session.
-2. Real photo/video upload to Storage (signed uploads) for listings and move-out evidence.
-3. Payment partner (Toss Payments) behind `PaymentProvider`, after the escrow licensing review.
-4. Realtime chat and push/email reminders for rent and viewing confirmations.
-5. Transit-based commute times (Kakao/Naver/ODsay) behind `CommuteEstimator`; Kakao map provider.
+Originally developed for Supabase Builder Day Seoul. [Original plan](PLAN.md) · [Domain glossary](GLOSSARY.md)

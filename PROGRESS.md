@@ -1,31 +1,29 @@
-# Progress / handoff (last updated 2026-12-10)
+# Roommi release checklist
 
-All 7 build-order steps from PLAN.md are done and committed on `main`. See README.md for run instructions,
-real vs mocked, and next steps.
+Updated 13 December 2026. The [README](README.md) covers setup. The [case study](docs/case-study.md) explains the main decisions. The [review](docs/portfolio-review.md) and [plan](PLAN.md) describe earlier versions.
 
-## Checks (last run)
-- `pnpm typecheck` — clean
-- `pnpm lint` — clean
-- `pnpm test` — 33 tests / 7 files (extraction, ranking, deposit machine, rent, translation cache, i18n key parity, DB enum parity)
-- `pnpm build` — OK; every route returned 200 on `next start`
+## Implemented locally
 
-## Done
-- [x] 1. Scaffold, design system, nav, i18n (en/ko), mock repository + 25-listing seed
-- [x] 2. Explore / detail / map / favorites / compare / viewing requests
-- [x] 3. AI assistant (rules + Claude layer, editable chips, ranked results)
-- [x] 4. Translated chat (translate-once cache, quick replies, 3 s polling)
-- [x] 5. Landlord dashboard, requests, create listing, publish toggle (Korean default)
-- [x] 6. Demo payments: lease view, rent schedule, deposit escrow, move-out; profile page
-- [x] 7. Supabase migrations (schema, RLS, storage) + `database.types.ts`; README, `.env.example`
+- [x] Keep the selected campus, dates, stay and filters across the list, map, comparison and details. Show monthly cost, deposit, estimated commute and the cost of the chosen term.
+- [x] Isolate demo visitors, support reset, label sample data, and keep document verification and real payments outside the demo.
+- [x] Add a connected path with Supabase Auth, private student data, listing photos, favorites, chat and lease requests. Limit data access to relevant accounts.
+- [x] Decide competing requests in a Postgres transaction. Protect active leases against overlap and schedule one installment per rental period.
+- [x] Apply common search constraints to the assistant and search results. Provide offline matching and cap optional model calls.
+- [x] Add browser tests for the two roles, seven UI languages, four phone widths, comparison and reset. Run the database and browser suites in CI.
+- [x] Record a [mobile walkthrough](docs/media/walkthrough.mp4) and document the project with screenshots and architecture diagrams.
 
-## Not verified
-- Claude paths (assistant + translation) never run live — no `ANTHROPIC_API_KEY` in this environment.
-- SQL migrations never executed against Postgres (written only, as the brief asked).
-- No browser/visual QA pass; checks were type/lint/tests/HTTP 200s.
+## Verification
 
-## Next (top 5 — also in README)
-1. SupabaseRepository + Supabase Auth
-2. Storage uploads for listing media and move-out evidence
-3. Toss Payments behind PaymentProvider (after escrow licensing review)
-4. Realtime chat + reminders
-5. Transit commute + Kakao map provider
+The 13 December local run passed the frozen install, typecheck, lint, production build, 100 Vitest cases and 10 Playwright cases in Chrome. A separate check restarted the Next.js process after approval. Both the student and the landlord could reopen the same lease. The listing dialog also returned keyboard focus to its trigger after Escape in both themes.
+
+Run a frozen install, typecheck and lint, then use the [full local suite](README.md#checks) with Docker and Chromium. The connected tests create isolated accounts and sample data in the local Roommi stack. A plain Vitest run skips the database case.
+
+## Before a public release
+
+- [ ] Choose a hosting target, set the site URL and publish the demo link. Use a persistent single server for repeatable in-memory demos. Verify reset and role changes in a fresh browser on that host.
+- [ ] For connected hosting, review existing data, back it up, rehearse migrations on staging and repeat the two-account walkthrough across an app restart. Verify email delivery, confirmation and any enabled OAuth redirects.
+- [ ] Before enabling paid AI, verify the configured model with fictional prompts, review provider data handling, set spend limits and monitor actual usage. Keep the offline path available.
+- [ ] Complete [native language review](docs/i18n-review.md) and review housing guidance with a qualified local professional before relying on it.
+- [ ] Conduct the [five-student usability study](docs/usability-study.md). Record actual outcomes and follow up on points of confusion.
+
+Real payments, escrow, transit routing and moving-company dispatch are outside this portfolio build.

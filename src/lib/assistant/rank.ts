@@ -1,4 +1,6 @@
-import { findAnchor, getAnchor, haversineKm, straightLineMinutes, type LatLng } from "@/lib/domain/geo";
+import type { ListingFilter } from "@/lib/data/repository";
+import { matchesFilter } from "@/lib/search/listing-filter";
+import { findAnchor, getAnchor, mockTransitEstimate, type LatLng } from "@/lib/domain/geo";
 import type { ForeignerFlag, Listing } from "@/lib/domain/types";
 import type { Preferences } from "./schema";
 
@@ -41,13 +43,19 @@ export interface RankedListing {
 
 /** Hard flags exclude listings; the rest only boost. */
 const HARD_FLAGS: ForeignerFlag[] = ["noGuarantorNeeded"];
-const BUDGET_TOLERANCE = 1.1;
-const MOVE_IN_GRACE_DAYS = 14;
-
-function addDays(iso: string, days: number): string {
-  const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
+export function toFilter(p: Preferences): ListingFilter {
+  // Loose pre-filter in the data layer; precise scoring happens in rankListings.
+  return {
+    foreignStudentsOnly: true,
+    furnished: p.mustHaves.includes("furnished") || undefined,
+    stayMonths: p.leaseMonths ?? undefined,
+    moveInBy: p.moveInDate ?? undefined,
+    maxDeposit: p.maxDeposit ?? undefined,
+    maxMonthlyRent: p.maxMonthlyRent ?? undefined,
+    roomTypes: p.roomTypes.length ? p.roomTypes : undefined,
+    excludeSemiBasement: p.dealBreakers.includes("semi_basement") || undefined,
+    includeJeonse: p.dealBreakers.includes("jeonse") ? false : undefined,
+  };
 }
 
 export function resolveAnchor(p: Preferences): (LatLng & { name: string }) | null {
@@ -65,41 +73,25 @@ export function scoreListing(l: Listing, p: Preferences, anchor: (LatLng & { nam
   const isJeonse = l.monthlyRent === 0;
   const c = l.checklist;
 
-  // ── Hard filters ───────────────────────────────────────────────
-  if (p.maxDeposit !== null && l.deposit > p.maxDeposit * BUDGET_TOLERANCE) return null;
-  if (p.maxMonthlyRent !== null && l.monthlyRent > p.maxMonthlyRent * BUDGET_TOLERANCE) return null;
-  if (p.maxMonthlyRent !== null && isJeonse && p.maxDeposit !== null && p.maxDeposit < l.deposit) return null;
-  if (p.roomTypes.length && !p.roomTypes.includes(l.roomType)) return null;
-  if (p.dealBreakers.includes("semi_basement") && l.isSemiBasement) return null;
-  if (p.dealBreakers.includes("jeonse") && isJeonse) return null;
+  if (!matchesFilter(l, toFilter(p))) return null;
   if (p.dealBreakers.includes("shared_facilities") && (l.roomType === "share_house" || l.roomType === "hasuk")) return null;
   if (p.dealBreakers.includes("mold") && c?.moldHumidity === "visible") return null;
   if (p.flags.some((f) => HARD_FLAGS.includes(f) && !l.flags.includes(f))) return null;
   if (p.mustHaves.includes("pets") && !l.petsAllowed) return null;
-  if (p.moveInDate && l.availableFrom > addDays(p.moveInDate, MOVE_IN_GRACE_DAYS)) return null;
 
   let commute: RankedListing["commute"] = null;
   if (anchor) {
-    const km = haversineKm(anchor, l);
-    const minutes = straightLineMinutes(km);
+    const { km, minutes } = mockTransitEstimate(l, anchor);
     commute = { minutes, km: Math.round(km * 10) / 10, place: anchor.name };
     const limit = p.maxCommuteMinutes ?? 45;
-    if (minutes > limit * 1.25) return null;
-    if (minutes <= limit) {
-      fits.push({ code: "near_anchor", minutes, place: anchor.name });
-      score += Math.round(20 * (1 - minutes / (limit * 1.25)));
-    } else {
-      watch.push({ code: "far_commute", minutes });
-    }
+    if (minutes > limit) return null;
+
+    fits.push({ code: "near_anchor", minutes, place: anchor.name });
+    score += Math.round(20 * (1 - minutes / (limit * 1.25)));
   }
 
   // ── Budget ─────────────────────────────────────────────────────
-  const overDeposit = p.maxDeposit !== null && l.deposit > p.maxDeposit;
-  const overRent = p.maxMonthlyRent !== null && l.monthlyRent > p.maxMonthlyRent;
-  if (overDeposit || overRent) {
-    watch.push({ code: "slightly_over_budget" });
-    score -= 8;
-  } else if (p.maxDeposit !== null || p.maxMonthlyRent !== null) {
+  if (p.maxDeposit !== null || p.maxMonthlyRent !== null) {
     fits.push({ code: "within_budget" });
     const headroom = p.maxMonthlyRent ? (p.maxMonthlyRent - l.monthlyRent) / p.maxMonthlyRent : 0;
     score += 6 + Math.round(Math.max(0, headroom) * 15);
@@ -123,7 +115,7 @@ export function scoreListing(l: Listing, p: Preferences, anchor: (LatLng & { nam
         if (hit && c) fits.push({ code: "near_station", minutes: c.walkMinutesToStation });
         break;
       case "furnished":
-        hit = ["bed", "desk", "wardrobe"].every((o) => l.options.includes(o as Listing["options"][number]));
+        hit = l.furnished;
         if (hit) fits.push({ code: "furnished" });
         break;
       case "washer":
@@ -162,17 +154,8 @@ export function scoreListing(l: Listing, p: Preferences, anchor: (LatLng & { nam
   }
 
   if (p.moveInDate) {
-    if (l.availableFrom <= p.moveInDate) {
-      fits.push({ code: "available_in_time" });
-      score += 4;
-    } else {
-      watch.push({ code: "available_late", date: l.availableFrom });
-      score -= 3;
-    }
-  }
-  if (p.leaseMonths !== null && l.minLeaseMonths > p.leaseMonths) {
-    watch.push({ code: "long_min_lease", months: l.minLeaseMonths });
-    score -= 6;
+    fits.push({ code: "available_in_time" });
+    score += 4;
   }
 
   // ── Generic watch-outs (always surfaced, they help foreigners) ──

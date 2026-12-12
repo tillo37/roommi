@@ -9,20 +9,20 @@ import { SampleReviews, TrustSection } from "@/components/home/trust-and-reviews
 import { CompareBar } from "@/components/listings/compare-bar";
 import { ExploreFilters } from "@/components/listings/explore-filters";
 import { ListingCard } from "@/components/listings/listing-card";
-import type { SearchParams } from "@/lib/explore-params";
+import { searchLink, type SearchParams } from "@/lib/explore-params";
 import { loadExplore } from "@/lib/search/explore";
 import { loadHomeRows } from "@/lib/search/home-rows";
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const sp = await searchParams;
-  const { results, favoriteIds: favorites, campusName, ctx, filterProps } = await loadExplore(sp);
+
   const t = await getTranslations();
   // Landing mode: no search yet → hero, how it works, curated rows, trust, reviews.
   if (Object.keys(sp).length === 0) {
-    const rows = await loadHomeRows();
+    const { rows, campuses, campusId, favorites } = await loadHomeRows();
     return (
       <div className="space-y-10 md:space-y-14">
-        <HomeHero campuses={filterProps.campuses} campusId={filterProps.ownCampusId} />
+        <HomeHero campuses={campuses} campusId={campusId} />
         <HowItWorks />
         {rows.map((row) => (
           <ListingRow
@@ -43,6 +43,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       </div>
     );
   }
+  const { results, favoriteIds: favorites, campusName, ctx, filterProps } = await loadExplore(sp);
   return (
     <div className="space-y-4">
       <header className="space-y-1 pt-1">
@@ -52,6 +53,13 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <p className="text-sm text-muted-foreground">{t("common.tagline")}</p>
       </header>
 
+      <div className="flex flex-wrap gap-3 text-sm font-semibold text-primary">
+        <Link href={searchLink("/map", sp)}>{t("nav.map")}</Link>
+        <Link href={searchLink("/saved", sp)}>{t("explore.saved")}</Link>
+        {campusName && !sp.commute && (
+          <Link href={searchLink("/", { ...sp, commute: "30" })}>{t("explore.commuteMax", { minutes: 30 })}</Link>
+        )}
+      </div>
       <ExploreFilters {...filterProps} />
 
       <Link
@@ -68,6 +76,9 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <div className="rounded-2xl border border-dashed p-10 text-center">
           <p className="font-semibold">{t("explore.noResults")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("explore.noResultsHint")}</p>
+          <Link href="/" className="text-primary underline">
+            {t("common.reset")}
+          </Link>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

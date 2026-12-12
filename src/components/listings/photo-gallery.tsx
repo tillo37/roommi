@@ -94,7 +94,7 @@ export function PhotoGallery({ photos, videoUrl, title }: { photos: ListingPhoto
         <button
           type="button"
           onClick={() => embla?.scrollTo(photos.length)}
-          className="absolute right-3 bottom-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-xs font-semibold text-white backdrop-blur"
+          className="absolute left-3 top-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 text-xs font-semibold text-white backdrop-blur"
         >
           <PlayCircle className="size-4" aria-hidden />
           {t("video")}
@@ -118,7 +118,7 @@ export function PhotoGallery({ photos, videoUrl, title }: { photos: ListingPhoto
       >
         <ChevronRight className="size-5" aria-hidden />
       </button>
-      <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1.5" aria-hidden>
+      <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center gap-1.5" aria-hidden>
         {Array.from({ length: total }, (_, i) => (
           <span key={i} className={cn("h-1.5 rounded-full bg-white/70 transition-all", i === index ? "w-5 bg-white" : "w-1.5")} />
         ))}

@@ -14,10 +14,10 @@ export type LeaseFitIssue =
   | "available_late"
   /** The landlord's minimum lease runs past the program end. Hard (unless the student hands it over via takeover). */
   | "min_lease_too_long"
-  /** The landlord's maximum lease ends before the program does: the student must renew or move. Soft. */
+  /** The landlord's maximum lease ends before the program does: the student must renew or move. A renewal is required. */
   | "max_lease_too_short";
 
-export const HARD_FIT_ISSUES: readonly LeaseFitIssue[] = ["available_late", "min_lease_too_long"];
+export const HARD_FIT_ISSUES: readonly LeaseFitIssue[] = ["available_late", "min_lease_too_long", "max_lease_too_short"];
 
 export interface StudyWindow {
   /** Desired move-in (arrival date or program start). */
@@ -40,10 +40,7 @@ export function addDays(iso: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function leaseFit(
-  listing: Pick<Listing, "availableFrom" | "minLeaseMonths" | "maxLeaseMonths">,
-  window: StudyWindow,
-): LeaseFit {
+export function leaseFit(listing: Pick<Listing, "availableFrom" | "minLeaseMonths" | "maxLeaseMonths">, window: StudyWindow): LeaseFit {
   const leaseStart = listing.availableFrom > window.moveIn ? listing.availableFrom : window.moveIn;
   const monthsNeeded = monthsBetween(leaseStart, window.programEnd);
   const issues: LeaseFitIssue[] = [];

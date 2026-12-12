@@ -3,9 +3,20 @@ import { buildRentSchedule, nextUnpaid, paymentStatus, rentReminders } from "./r
 import type { Lease } from "./types";
 
 const lease: Lease = {
-  id: "lease-1", listingId: "l", tenantId: "t", landlordId: "ll",
-  startDate: "2026-09-01", endDate: "2027-08-31", deposit: 10_000_000,
-  monthlyRent: 550_000, maintenanceFee: 130_000, rentDueDay: 15, status: "active", termType: "year", programEndDate: null, createdAt: "2026-09-01",
+  id: "lease-1",
+  listingId: "l",
+  tenantId: "t",
+  landlordId: "ll",
+  startDate: "2026-09-01",
+  endDate: "2027-08-31",
+  deposit: 10_000_000,
+  monthlyRent: 550_000,
+  maintenanceFee: 130_000,
+  rentDueDay: 15,
+  status: "active",
+  termType: "year",
+  programEndDate: null,
+  createdAt: "2026-09-01",
 };
 
 describe("rent schedule", () => {
@@ -40,4 +51,12 @@ describe("rent schedule", () => {
     expect(short.map((p) => p.periodMonth)).toEqual(["2026-09", "2026-10"]);
     expect(short[0].dueDate).toBe("2026-09-20");
   });
+});
+
+it.each([29, 30, 31])("bills exactly six months from March %i", async (day) => {
+  const { leaseEndDate } = await import("./lease-request");
+  const startDate = "2027-03-" + day;
+  const payments = buildRentSchedule({ ...lease, startDate, endDate: leaseEndDate(startDate, 6), rentDueDay: 28 }, (x) => x);
+  expect(payments).toHaveLength(6);
+  expect(payments[0].dueDate).toBe(startDate);
 });

@@ -1,5 +1,7 @@
 import "server-only";
 import type { Repository } from "@/lib/data/repository";
+import { todayIso } from "./domain/rent";
+import { leaseEndDate } from "./domain/lease-request";
 import { studyWindow, type StudyWindow } from "@/lib/domain/lease-fit";
 import type { Profile, StudentProfile, University } from "@/lib/domain/types";
 
@@ -11,14 +13,10 @@ export interface StudentContext {
   universities: University[];
 }
 
-export function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 export async function getStudentContext(
   repo: Repository,
   user: Profile,
-  opts: { campusId?: string; moveIn?: string } = {},
+  opts: { campusId?: string; moveIn?: string; stayMonths?: number } = {},
 ): Promise<StudentContext> {
   const [student, universities] = await Promise.all([
     user.role === "tenant" ? repo.getStudentProfile(user.id) : Promise.resolve(null),
@@ -26,6 +24,8 @@ export async function getStudentContext(
   ]);
   const campusId = opts.campusId ?? student?.universityId;
   const campus = universities.find((u) => u.id === campusId) ?? null;
-  const window = student ? studyWindow(student, todayIso(), opts.moveIn) : null;
+  const profileWindow = student ? studyWindow(student, todayIso(), opts.moveIn) : null;
+  const moveIn = profileWindow?.moveIn ?? opts.moveIn ?? todayIso();
+  const window = opts.stayMonths ? { moveIn, programEnd: leaseEndDate(moveIn, opts.stayMonths) } : profileWindow;
   return { student, campus, window, universities };
 }

@@ -262,7 +262,6 @@ export const seedListings: Listing[] = rows.map((r, i) => {
       position: n,
       credit: { name: s.photo.photographer, sourceUrl: unsplashPage(s.photo.id) },
     })),
-    ...(i % 4 === 0 ? { videoUrl: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" } : {}),
     options: r.opts,
     petsAllowed: r.pets ?? false,
     smokingAllowed: false,

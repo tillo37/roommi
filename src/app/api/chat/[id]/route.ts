@@ -14,8 +14,14 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, { params }: Ctx) {
   const { id } = await params;
-  const thread = await loadThread(getRepository(), id, await getCurrentUser());
+  const thread = await loadThread(
+    await getRepository(),
+    id,
+    await getCurrentUser(),
+    new URL(_req.url).searchParams.get("after") ?? undefined,
+  );
   if (!thread) return NextResponse.json({ error: "not_found" }, { status: 404 });
+  if (!thread.messages.length && new URL(_req.url).searchParams.has("after")) return new Response(null, { status: 204 });
   return NextResponse.json(thread);
 }
 
@@ -28,7 +34,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const { id } = await params;
   const parsed = postSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
-  const repo = getRepository();
+  const repo = await getRepository();
   const user = await getCurrentUser();
   if (!(await repo.getConversation(id, user.id))) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
@@ -36,7 +42,13 @@ export async function POST(req: Request, { params }: Ctx) {
   const lang = user.preferredLanguage;
   await repo.addMessage(
     "templateId" in parsed.data
-      ? { conversationId: id, senderId: user.id, originalLanguage: lang, originalText: QUICK_REPLIES[parsed.data.templateId][lang], templateId: parsed.data.templateId }
+      ? {
+          conversationId: id,
+          senderId: user.id,
+          originalLanguage: lang,
+          originalText: QUICK_REPLIES[parsed.data.templateId][lang],
+          templateId: parsed.data.templateId,
+        }
       : { conversationId: id, senderId: user.id, originalLanguage: lang, originalText: parsed.data.text },
   );
   const thread = await loadThread(repo, id, user);

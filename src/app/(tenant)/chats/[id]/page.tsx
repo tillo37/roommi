@@ -1,3 +1,4 @@
+import { isConnected } from "@/lib/backend";
 import { notFound } from "next/navigation";
 import { ChatThread } from "@/components/chat/chat-thread";
 import { loadThread } from "@/lib/chat/service";
@@ -6,7 +7,7 @@ import { getCurrentUser } from "@/lib/session";
 
 export default async function ChatPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const thread = await loadThread(getRepository(), id, await getCurrentUser());
+  const thread = await loadThread(await getRepository(), id, await getCurrentUser());
   if (!thread) notFound();
-  return <ChatThread initial={thread} backHref="/chats" />;
+  return <ChatThread connected={isConnected} initial={thread} backHref="/chats" />;
 }

@@ -13,9 +13,12 @@ export async function generateMetadata() {
 
 export default async function SavedPage() {
   const user = await getCurrentUser();
-  const repo = getRepository();
+  const repo = await getRepository();
   const ids = await repo.listFavoriteIds(user.id);
-  const { listings } = await localizeListings(await repo.getListingsByIds(ids), (await getLocale()) as UiLocale);
+  const { listings } = await localizeListings(
+    (await repo.getListingsByIds(ids)).filter((l) => l.status === "published"),
+    (await getLocale()) as UiLocale,
+  );
   const t = await getTranslations("explore");
   return (
     <div className="space-y-4">

@@ -1,13 +1,12 @@
 "use client";
 
 import { AlertTriangle, CalendarRange, GraduationCap } from "lucide-react";
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { decideLeaseRequest } from "@/app/lease-request-actions";
 import { VerifiedStudentBadge } from "@/components/student/verified-badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { DECLINE_REASONS, type DeclineReason } from "@/lib/domain/lease-request";
 import type { LeaseRequest, VerificationStatus } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
@@ -74,7 +73,9 @@ export function LeaseRequestCard({
             </p>
           )}
         </div>
-        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold", TONE[request.status])}>{t(`status.${request.status}`)}</span>
+        <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold", TONE[request.status])}>
+          {t(`status.${request.status}`)}
+        </span>
       </div>
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -112,9 +113,13 @@ export function LeaseRequestCard({
       )}
 
       {request.status === "accepted" && request.leaseId && (
-        <Button variant="outline" render={<Link href={viewer === "landlord" ? `/landlord/leases/${request.leaseId}` : `/leases/${request.leaseId}`} />} className="h-11 w-full rounded-xl">
+        // Load a fresh, authenticated copy of the contract after an approval.
+        <a
+          href={viewer === "landlord" ? `/landlord/leases/${request.leaseId}` : `/leases/${request.leaseId}`}
+          className={cn(buttonVariants({ variant: "outline" }), "h-11 w-full rounded-xl")}
+        >
           {t("openLease")}
-        </Button>
+        </a>
       )}
 
       {request.status === "pending" && viewer === "landlord" && (
@@ -123,7 +128,9 @@ export function LeaseRequestCard({
             {t("accept")}
           </Button>
           <div className="flex gap-2">
-            <label className="sr-only" htmlFor={`reason-${request.id}`}>{t("declineReason")}</label>
+            <label className="sr-only" htmlFor={`reason-${request.id}`}>
+              {t("declineReason")}
+            </label>
             <select
               id={`reason-${request.id}`}
               value={reason}
@@ -131,7 +138,9 @@ export function LeaseRequestCard({
               className="h-11 min-w-0 flex-1 rounded-xl border bg-background px-3 text-sm"
             >
               {DECLINE_REASONS.map((r) => (
-                <option key={r} value={r}>{t(`declineReasons.${r}`)}</option>
+                <option key={r} value={r}>
+                  {t(`declineReasons.${r}`)}
+                </option>
               ))}
             </select>
             <Button variant="outline" disabled={pending} onClick={() => act("decline")} className="h-11 rounded-xl">

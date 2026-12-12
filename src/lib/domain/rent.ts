@@ -1,3 +1,4 @@
+import { addMonthsIso } from "./lease-request";
 import type { Lease, PaymentStatus, RentPayment } from "./types";
 
 /** Build one rent payment per month of the lease, due on `rentDueDay`. */
@@ -10,7 +11,9 @@ export function buildRentSchedule(lease: Lease, makeId: (periodMonth: string) =>
   while (y < end.y || (y === end.y && m <= end.m)) {
     // A final partial month that starts after the end date is not billed.
     const due = isoDate(y, m, Math.min(lease.rentDueDay, 28));
-    if (due > lease.endDate) break;
+    const index = (y - start.y) * 12 + m - start.m;
+    // Clamping the due day must never create an extra installment.
+    if (addMonthsIso(lease.startDate, index) > lease.endDate || (index > 0 && due > lease.endDate)) break;
     const periodMonth = `${y}-${pad(m)}`;
     payments.push({
       id: makeId(periodMonth),
@@ -90,5 +93,5 @@ function isoDate(y: number, m: number, d: number): string {
 }
 
 export function todayIso(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 }

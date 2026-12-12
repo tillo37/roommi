@@ -1,10 +1,10 @@
 import { useTranslations } from "next-intl";
 import { Term } from "@/components/common/term";
-import { formatManwon, formatWonCompact } from "@/lib/domain/money";
+import { formatManwon, formatWon, monthlyTotal } from "@/lib/domain/money";
 import type { Listing } from "@/lib/domain/types";
 import { cn } from "@/lib/utils";
 
-/** Headline price for a card in the reader's language ("Rent ₩45만 /mo"); the Korean term is in the popover. */
+/** Show the recurring cost or the full deposit for a jeonse listing. */
 export function PriceHeadline({ listing, className }: { listing: Listing; className?: string }) {
   const t = useTranslations("common");
   const isJeonse = listing.monthlyRent === 0;
@@ -12,13 +12,15 @@ export function PriceHeadline({ listing, className }: { listing: Listing; classN
     <p className={cn("flex flex-wrap items-baseline gap-x-1.5 font-heading", className)}>
       {isJeonse ? (
         <>
-          <Term k="jeonse" className="text-sm font-medium text-muted-foreground">{t("jeonse")}</Term>
-          <span className="text-xl font-bold tracking-tight">₩{formatManwon(listing.deposit)}</span>
+          <Term k="jeonse" className="text-sm font-medium text-muted-foreground">
+            {t("jeonse")}
+          </Term>
+          <span className="text-xl font-bold tracking-tight">{formatWon(listing.deposit)}</span>
         </>
       ) : (
         <>
-          <Term k="monthlyRent" className="text-sm font-medium text-muted-foreground">{t("rent")}</Term>
-          <span className="text-xl font-bold tracking-tight">₩{formatManwon(listing.monthlyRent)}</span>
+          <span className="text-sm font-medium text-muted-foreground">{t("monthlyTotal")}</span>
+          <span className="text-xl font-bold tracking-tight">{formatWon(monthlyTotal(listing))}</span>
           <span className="text-sm text-muted-foreground">{t("perMonth")}</span>
         </>
       )}
@@ -34,17 +36,13 @@ export function PriceSub({ listing }: { listing: Listing }) {
     <p className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
       {!isJeonse && (
         <span>
-          <Term k="deposit">{t("deposit")}</Term>{" "}
-          <span className="font-medium text-foreground">
-            {listing.deposit === 0 ? t("noDeposit") : `₩${formatManwon(listing.deposit)}`}
-          </span>
+          <Term k="monthlyRent">{t("rent")}</Term> {formatWon(listing.monthlyRent)} · <Term k="deposit">{t("deposit")}</Term>{" "}
+          <span className="font-medium text-foreground">{listing.deposit === 0 ? t("noDeposit") : formatWon(listing.deposit)}</span>
         </span>
       )}
       <span>
         <Term k="maintenanceFee">{t("maintenance")}</Term>{" "}
-        <span className="font-medium text-foreground">
-          {listing.maintenanceFee === 0 ? "0" : `₩${formatManwon(listing.maintenanceFee)}`}
-        </span>
+        <span className="font-medium text-foreground">{listing.maintenanceFee === 0 ? "0" : formatWon(listing.maintenanceFee)}</span>
       </span>
     </p>
   );
@@ -53,7 +51,7 @@ export function PriceSub({ listing }: { listing: Listing }) {
 export function MoneyWithHint({ krw }: { krw: number }) {
   return (
     <span>
-      ₩{formatManwon(krw)} <span className="text-xs text-muted-foreground">({formatWonCompact(krw)})</span>
+      {formatWon(krw)} <span className="text-xs text-muted-foreground">({formatManwon(krw)})</span>
     </span>
   );
 }

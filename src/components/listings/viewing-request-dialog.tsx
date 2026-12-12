@@ -38,7 +38,7 @@ export function ViewingRequestDialog({
   const [pending, startTransition] = useTransition();
 
   function submit() {
-    const iso = slots.filter(Boolean).map((s) => new Date(s).toISOString());
+    const iso = slots.filter(Boolean).map((s) => new Date(s + "+09:00").toISOString());
     if (!iso.some((s) => new Date(s).getTime() > Date.now())) {
       toast.error(t("needSlot"));
       return;
@@ -88,10 +88,13 @@ export function ViewingRequestDialog({
           </div>
         </fieldset>
         <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">Asia/Seoul · KST (UTC+9)</p>
           {slots.map((s, i) => (
             <div key={i} className="flex items-end gap-2">
               <div className="flex-1 space-y-1">
-                <Label htmlFor={`slot-${i}`} className="text-xs text-muted-foreground">{t("slot", { n: i + 1 })}</Label>
+                <Label htmlFor={`slot-${i}`} className="text-xs text-muted-foreground">
+                  {t("slot", { n: i + 1 })}
+                </Label>
                 <Input
                   id={`slot-${i}`}
                   type="datetime-local"
@@ -101,7 +104,12 @@ export function ViewingRequestDialog({
                 />
               </div>
               {slots.length > 1 && (
-                <Button variant="ghost" size="icon-lg" aria-label={t("removeSlot")} onClick={() => setSlots(slots.filter((_, j) => j !== i))}>
+                <Button
+                  variant="ghost"
+                  size="icon-lg"
+                  aria-label={t("removeSlot")}
+                  onClick={() => setSlots(slots.filter((_, j) => j !== i))}
+                >
                   <Trash2 aria-hidden />
                 </Button>
               )}
@@ -116,7 +124,13 @@ export function ViewingRequestDialog({
         </div>
         <div className="space-y-1">
           <Label htmlFor="viewing-note">{t("note")}</Label>
-          <Textarea id="viewing-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("notePlaceholder")} maxLength={500} />
+          <Textarea
+            id="viewing-note"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder={t("notePlaceholder")}
+            maxLength={500}
+          />
         </div>
         <DialogFooter>
           <Button className="h-12 w-full rounded-xl text-base" onClick={submit} disabled={pending}>

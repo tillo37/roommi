@@ -305,7 +305,7 @@
     "placeholder": "例如：我在仁荷大学读书，押金 500万、月租 45万，想要采光好，不要반지하，3月入住",
     "examples": {
       "e1": "我在仁荷大学读书，押金 500万、月租 45万，采光好，不要반지하，3月入住",
-      "e2": "弘大附近便宜的房间，租 3 个月，还没有外国人登录证，房东最好会说英语",
+      "e2": "仁川大学附近一学期的带家具房间",
       "e3": "전세 和 월세 有什么区别？"
     },
     "thinking": "正在查找房源…",
@@ -396,8 +396,8 @@
     "inManwon": "单位：万韩元",
     "removeChip": "删除 {label}",
     "fallbackReasons": {
-      "no_key": "未设置 API 密钥",
-      "invalid_key": "API 密钥无效",
+      "no_key": "AI 助手已关闭",
+      "invalid_key": "AI 助手已关闭",
       "rate_limited": "请求过多，请稍后再试",
       "refusal": "请求被拒绝",
       "truncated": "回复过长",
@@ -422,7 +422,7 @@
       "move_out_notice": "退租通知",
       "viewing_confirm": "确认看房"
     },
-    "demoTranslation": "演示翻译 — 设置 ANTHROPIC_API_KEY 以启用真实翻译",
+    "demoTranslation": "暂时无法翻译，显示原文。",
     "you": "你",
     "aboutListing": "关于：{title}",
     "readingIn": "你以{language}阅读",
@@ -898,7 +898,8 @@
       "too_long": "最长 48 个月。",
       "below_min": "短于房东的最短租期。",
       "above_max": "长于房东的最长租期。",
-      "semester_not_accepted": "该房东不接受一学期租约。"
+      "semester_not_accepted": "该房东不接受一学期租约。",
+      "unavailable": "这些日期不可用。"
     },
     "status": {
       "pending": "等待房东回复",
@@ -933,7 +934,7 @@
     "listYourRoom": "发布房源",
     "footerTagline": "为留学生提供校园附近的住房 — 直接租房，用你的语言聊天。",
     "universities": "试点大学",
-    "demoNote": "黑客松演示项目 — 示例数据，无真实付款。",
+    "demoNote": "仅供演示。请使用虚构信息，无实际付款。",
     "columns": {
       "students": "学生",
       "landlords": "房东",
@@ -983,7 +984,7 @@
       },
       "move": {
         "title": "安心入住",
-        "text": "认证房东、按学期安排的租期和材料清单。"
+        "text": "留学生房源 — 从一个学期到毕业。直接向房东租房，用你的语言聊天。"
       }
     },
     "rows": {
@@ -999,7 +1000,7 @@
       "comingSoon": "即将推出",
       "verified": {
         "title": "认证房东",
-        "text": "房东在接受租约前需验证身份和手机号。"
+        "text": "仅限已认证房东"
       },
       "paperwork": {
         "title": "双语合同 + 外国人登录证帮助",
@@ -1007,7 +1008,7 @@
       },
       "deposit": {
         "title": "押金保护",
-        "text": "我们正在与持牌合作伙伴准备押金保护服务。"
+        "text": "演示支付 — 不会产生真实转账"
       }
     },
     "reviews": {
@@ -1049,5 +1050,14 @@
   "map": {
     "chooseHome": "浏览 {count} 套房源…",
     "closePreview": "关闭预览"
+  },
+  "account": {
+    "login": "登录",
+    "logout": "退出",
+    "password": "密码",
+    "confirm": "请确认邮件后登录。",
+    "demo": "仅供演示。请使用虚构信息，无实际付款。",
+    "verify": "请用已验证的学校邮箱 {domains} 登录。",
+    "missing": "未找到房源"
   }
 }

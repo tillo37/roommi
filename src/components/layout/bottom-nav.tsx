@@ -2,7 +2,8 @@
 
 import { Compass, Map, MessageCircle, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { searchLink } from "@/lib/explore-params";
+import { useSearchParams, usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -15,12 +16,14 @@ const ITEMS = [
 ] as const;
 
 export function isActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/" || pathname.startsWith("/listings") || pathname.startsWith("/compare") || pathname.startsWith("/saved");
+  if (href === "/")
+    return pathname === "/" || pathname.startsWith("/listings") || pathname.startsWith("/compare") || pathname.startsWith("/saved");
   return pathname.startsWith(href);
 }
 
 export function BottomNav() {
   const pathname = usePathname();
+  const sp = useSearchParams();
   const t = useTranslations("nav");
   return (
     <nav
@@ -33,7 +36,7 @@ export function BottomNav() {
           return (
             <li key={href}>
               <Link
-                href={href}
+                href={href === "/" || href === "/map" ? searchLink(href, Object.fromEntries(sp)) : href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors",
@@ -53,6 +56,7 @@ export function BottomNav() {
 
 export function DesktopNav() {
   const pathname = usePathname();
+  const sp = useSearchParams();
   const t = useTranslations("nav");
   return (
     <nav aria-label={t("main")} className="hidden md:block">
@@ -62,7 +66,7 @@ export function DesktopNav() {
           return (
             <li key={href}>
               <Link
-                href={href}
+                href={href === "/" || href === "/map" ? searchLink(href, Object.fromEntries(sp)) : href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors",

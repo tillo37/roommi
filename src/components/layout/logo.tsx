@@ -1,3 +1,4 @@
+import { isConnected } from "@/lib/backend";
 import Link from "next/link";
 
 export function Logo({ href = "/" }: { href?: string }) {
@@ -7,6 +8,7 @@ export function Logo({ href = "/" }: { href?: string }) {
         R
       </span>
       <span>Roommi</span>
+      {!isConnected && <span className="rounded-full bg-accent px-2 py-1 text-[10px] uppercase tracking-wide text-primary">Demo</span>}
     </Link>
   );
 }

@@ -1,3 +1,5 @@
+import { switchDemoUser } from "@/app/actions";
+import { isConnected } from "@/lib/backend";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -17,7 +19,9 @@ export default async function LandlordLayout({ children }: { children: ReactNode
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
           <div className="flex items-center gap-2">
             <Logo href="/landlord" />
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t("nav.landlordArea")}</span>
+            <span className="hidden sm:block rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+              {t("nav.landlordArea")}
+            </span>
           </div>
           <LandlordNav variant="top" />
           <div className="flex items-center gap-1">
@@ -31,9 +35,15 @@ export default async function LandlordLayout({ children }: { children: ReactNode
           children
         ) : (
           <div className="mx-auto max-w-md space-y-4 rounded-3xl border p-8 text-center">
-            <p>{t("profile.demoUserHint")}</p>
+            {!isConnected ? (
+              <form action={switchDemoUser.bind(null, "ll-kim")}>
+                <button className={buttonVariants()}>{t("profile.landlord")} · 김민수</button>
+              </form>
+            ) : (
+              <p>{t("nav.landlordArea")}</p>
+            )}
             <Link href="/profile" className={buttonVariants({ className: "h-11 px-5" })}>
-              {t("profile.demoUser")}
+              {t("nav.profile")}
             </Link>
           </div>
         )}

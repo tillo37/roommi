@@ -1,3 +1,5 @@
+import { getCurrentUser } from "@/lib/session";
+import { isConnected } from "@/lib/backend";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -9,6 +11,7 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
 export async function AppShell({ children }: { children: ReactNode }) {
+  const canList = !isConnected || (await getCurrentUser()).role === "landlord";
   const t = await getTranslations("shell");
   return (
     <div className="flex min-h-dvh flex-col">
@@ -17,13 +20,15 @@ export async function AppShell({ children }: { children: ReactNode }) {
           <Logo />
           <DesktopNav />
           <div className="flex items-center gap-1">
-            <Link
-              href="/landlord/listings/new"
-              className="mr-1 hidden h-9 items-center gap-1.5 rounded-full border border-primary/40 px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex"
-            >
-              <Plus className="size-4" aria-hidden />
-              {t("listYourRoom")}
-            </Link>
+            {canList && (
+              <Link
+                href="/landlord/listings/new"
+                className="mr-1 hidden h-9 items-center gap-1.5 rounded-full border border-primary/40 px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 sm:inline-flex"
+              >
+                <Plus className="size-4" aria-hidden />
+                {t("listYourRoom")}
+              </Link>
+            )}
             <LanguageSwitcher />
             <ThemeToggle />
           </div>

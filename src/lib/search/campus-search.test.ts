@@ -32,7 +32,9 @@ describe("campusSearch commute filter", () => {
   });
 
   it("uses the injected estimator (real routing APIs plug in here)", async () => {
-    const fixed: CommuteEstimator = { estimate: async (from, to) => ({ km: haversineKm(from, to), minutes: 5, mode: "transit", method: "routing_api" }) };
+    const fixed: CommuteEstimator = {
+      estimate: async (from, to) => ({ km: haversineKm(from, to), minutes: 5, mode: "transit", method: "routing_api" }),
+    };
     const results = await campusSearch(published, { campus: inha, maxCommuteMinutes: 10 }, fixed);
     expect(results).toHaveLength(published.length);
   });
@@ -65,4 +67,15 @@ describe("explore params", () => {
     expect(q.maxCommuteMinutes).toBeUndefined();
     expect(q.campusId).toBeUndefined();
   });
+});
+
+it("keeps a selected campus and stay and rejects invalid dates", async () => {
+  const { searchLink } = await import("../explore-params");
+  expect(searchLink("/map", { moveIn: "2027-03", campus: "inu", stay: "semester", other: "ignore" })).toBe(
+    "/map?campus=inu&stay=semester&moveIn=2027-03",
+  );
+  expect(parseExploreParams({ moveIn: "2028-02-29" }).filter.moveInBy).toBe("2028-02-29");
+  expect(parseExploreParams({ moveIn: "2028-13-01" }).filter.moveInBy).toBeUndefined();
+  expect(parseExploreParams({ moveIn: "2027-02-30" }).filter.moveInBy).toBeUndefined();
+  expect(parseExploreParams({ campus: "" }).campusId).toBe("any");
 });

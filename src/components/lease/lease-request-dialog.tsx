@@ -32,6 +32,7 @@ export function LeaseRequestDialog({
   listingId,
   limits,
   defaultMoveIn,
+  defaultTerm,
   programEnd,
   hasStudentProfile,
   pendingRequest,
@@ -40,6 +41,7 @@ export function LeaseRequestDialog({
   listingId: string;
   limits: Limits;
   defaultMoveIn: string;
+  defaultTerm?: TermType;
   programEnd: string | null;
   hasStudentProfile: boolean;
   /** The student already has a pending request for this home. */
@@ -63,7 +65,7 @@ export function LeaseRequestDialog({
     [moveIn, programEnd, customMonths, limits],
   );
   const firstOk = options.find((o) => o.issues.length === 0)?.term ?? "custom";
-  const [term, setTerm] = useState<TermType>(firstOk);
+  const [term, setTerm] = useState<TermType>(defaultTerm ?? firstOk);
   const selected = options.find((o) => o.term === term)!;
 
   const fmt = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00`), { year: "numeric", month: "short", day: "numeric" });
@@ -135,17 +137,29 @@ export function LeaseRequestDialog({
                     !ok && term !== o.term && "opacity-70",
                   )}
                 >
-                  <input id={id} type="radio" name="term" value={o.term} checked={term === o.term} onChange={() => setTerm(o.term)} className="mt-1 accent-primary" />
+                  <input
+                    id={id}
+                    type="radio"
+                    name="term"
+                    value={o.term}
+                    checked={term === o.term}
+                    onChange={() => setTerm(o.term)}
+                    className="mt-1 accent-primary"
+                  />
                   <span className="min-w-0 flex-1 space-y-0.5">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <span className="font-semibold">{t(`terms.${o.term}`)}</span>
                       {o.months !== null && <span className="text-sm text-muted-foreground">{t("months", { months: o.months })}</span>}
                     </span>
                     {o.months !== null && ok && moveIn && (
-                      <span className="block text-xs text-muted-foreground">{t("period", { start: fmt(moveIn), end: fmt(leaseEndDate(moveIn, o.months)) })}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {t("period", { start: fmt(moveIn), end: fmt(leaseEndDate(moveIn, o.months)) })}
+                      </span>
                     )}
                     {o.issues.map((i) => (
-                      <span key={i} className="block text-xs text-destructive">{issueText(i)}</span>
+                      <span key={i} className="block text-xs text-destructive">
+                        {issueText(i)}
+                      </span>
                     ))}
                   </span>
                 </label>
@@ -170,7 +184,13 @@ export function LeaseRequestDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="lr-message">{t("message")}</Label>
-            <Textarea id="lr-message" value={message} onChange={(e) => setMessage(e.target.value)} placeholder={t("messagePlaceholder")} maxLength={1000} />
+            <Textarea
+              id="lr-message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={t("messagePlaceholder")}
+              maxLength={1000}
+            />
           </div>
 
           <p role="note" className="flex gap-2 rounded-xl bg-muted p-3 text-xs leading-relaxed text-muted-foreground">

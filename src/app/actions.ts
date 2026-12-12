@@ -5,9 +5,11 @@ import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { todayIso } from "@/lib/domain/rent";
+import { isConnected } from "@/lib/backend";
 import { getRepository } from "@/lib/data";
 import { newListingSchema } from "@/lib/domain/listing-schema";
-import { DEPOSIT_ACTORS, applyDepositCommand, type DepositCommand, type DepositError } from "@/lib/domain/deposit-machine";
+import { DEPOSIT_ACTORS, applyDepositCommand, canApply, type DepositCommand, type DepositError } from "@/lib/domain/deposit-machine";
 import { LANGUAGES, MOVE_OUT_ITEM_KEYS, UI_LOCALES } from "@/lib/domain/types";
 import { DISTANCES, HOME_SIZES, MOVE_SERVICES, estimateMove } from "@/lib/moving/estimate";
 import { getPaymentProvider } from "@/lib/payments";
@@ -18,8 +20,9 @@ const YEAR = 60 * 60 * 24 * 365;
 // ── Session / settings ────────────────────────────────────────────────
 
 export async function switchDemoUser(userId: string): Promise<void> {
-  const profile = await getRepository().getProfile(userId);
-  if (!profile) return;
+  if (isConnected || !/^(ll-|t-)/.test(userId)) return;
+  const profile = await (await getRepository()).getProfile(userId);
+  if (!profile || profile.role === "admin") return;
   const store = await cookies();
   store.set(USER_COOKIE, profile.id, { path: "/", maxAge: YEAR, sameSite: "lax" });
   // Let the locale follow the role default (landlords → Korean) unless explicitly chosen later.
@@ -44,7 +47,7 @@ export async function setChatLanguage(language: string): Promise<void> {
   if (!store.get(LOCALE_COOKIE)) {
     store.set(LOCALE_COOKIE, await getLocale(), { path: "/", maxAge: YEAR, sameSite: "lax" });
   }
-  await getRepository().updateProfile(user.id, { preferredLanguage: parsed.data });
+  await (await getRepository()).updateProfile(user.id, { preferredLanguage: parsed.data });
   revalidatePath("/", "layout");
 }
 
@@ -52,7 +55,7 @@ export async function setChatLanguage(language: string): Promise<void> {
 
 export async function toggleFavorite(listingId: string): Promise<boolean> {
   const user = await getCurrentUser();
-  const saved = await getRepository().toggleFavorite(user.id, listingId);
+  const saved = await (await getRepository()).toggleFavorite(user.id, listingId);
   revalidatePath("/saved");
   return saved;
 }
@@ -60,7 +63,10 @@ export async function toggleFavorite(listingId: string): Promise<boolean> {
 const viewingSchema = z.object({
   listingId: z.string().min(1),
   mode: z.enum(["in_person", "video"]),
-  slots: z.array(z.iso.datetime({ offset: true }).or(z.iso.datetime())).min(1).max(3),
+  slots: z
+    .array(z.iso.datetime({ offset: true }).or(z.iso.datetime()))
+    .min(1)
+    .max(3),
   note: z.string().max(500).optional(),
 });
 
@@ -71,7 +77,10 @@ export async function requestViewing(input: z.input<typeof viewingSchema>): Prom
   const future = parsed.data.slots.filter((s) => new Date(s).getTime() > now);
   if (!future.length) return { ok: false };
   const user = await getCurrentUser();
-  await getRepository().createViewingRequest({
+  if (user.role !== "tenant") return { ok: false };
+  await (
+    await getRepository()
+  ).createViewingRequest({
     listingId: parsed.data.listingId,
     tenantId: user.id,
     mode: parsed.data.mode,
@@ -85,7 +94,7 @@ export async function requestViewing(input: z.input<typeof viewingSchema>): Prom
 
 export async function respondToViewing(requestId: string, accept: string | null): Promise<void> {
   const user = await getCurrentUser();
-  await getRepository().respondToViewingRequest(user.id, requestId, accept ? { accept } : { decline: true });
+  await (await getRepository()).respondToViewingRequest(user.id, requestId, accept ? { accept } : { decline: true });
   revalidatePath("/landlord");
   revalidatePath("/landlord/requests");
 }
@@ -94,7 +103,7 @@ export async function respondToViewing(requestId: string, accept: string | null)
 
 export async function startConversation(listingId: string): Promise<void> {
   const user = await getCurrentUser();
-  const conv = await getRepository().getOrCreateConversation(listingId, user.id);
+  const conv = await (await getRepository()).getOrCreateConversation(listingId, user.id);
   redirect(`/chats/${conv.id}`);
 }
 
@@ -102,18 +111,32 @@ export async function startConversation(listingId: string): Promise<void> {
 
 export type CreateListingResult = { ok: true; id: string } | { ok: false; fieldErrors: Record<string, string[]> };
 
-export async function createListing(raw: unknown): Promise<CreateListingResult> {
+export async function createListing(raw: unknown, uploads: string[] = []): Promise<CreateListingResult> {
   const parsed = newListingSchema.safeParse(raw);
   if (!parsed.success) {
     return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors as Record<string, string[]> };
   }
   const user = await getCurrentUser();
   const { photoCount, ...input } = parsed.data;
+  if (
+    user.role !== "landlord" ||
+    (isConnected &&
+      (!Array.isArray(uploads) ||
+        uploads.length !== photoCount ||
+        !uploads.every(
+          (path) => typeof path === "string" && path.startsWith(user.id + "/") && /^[0-9a-f-]+\/[0-9a-f-]+\.(jpg|png|webp)$/.test(path),
+        )))
+  )
+    return { ok: false, fieldErrors: { photoCount: ["invalid"] } };
   const kinds = ["room", "kitchen", "bathroom", "building", "neighbourhood"];
   const seed = `${user.id}-${Date.now().toString(36)}`;
-  const listing = await getRepository().createListing(user.id, {
+  const listing = await (
+    await getRepository()
+  ).createListing(user.id, {
     ...input,
-    photoUrls: Array.from({ length: photoCount }, (_, i) => `/api/placeholder/${seed}-${i}?kind=${kinds[i % kinds.length]}`),
+    photoUrls: isConnected
+      ? uploads
+      : Array.from({ length: photoCount }, (_, i) => `/api/placeholder/${seed}-${i}?kind=${kinds[i % kinds.length]}`),
   });
   revalidatePath("/landlord");
   revalidatePath("/");
@@ -122,7 +145,7 @@ export async function createListing(raw: unknown): Promise<CreateListingResult> 
 
 export async function setListingStatus(listingId: string, status: "published" | "draft" | "archived"): Promise<void> {
   const user = await getCurrentUser();
-  await getRepository().setListingStatus(user.id, listingId, status);
+  await (await getRepository()).setListingStatus(user.id, listingId, status);
   revalidatePath("/landlord");
   revalidatePath("/");
 }
@@ -131,9 +154,9 @@ export async function setListingStatus(listingId: string, status: "published" | 
 
 export async function payRent(leaseId: string, paymentId: string): Promise<{ ok: boolean; receiptNo?: string }> {
   const user = await getCurrentUser();
-  const repo = getRepository();
+  const repo = await getRepository();
   const lease = await repo.getLease(leaseId, user.id);
-  if (!lease || lease.tenantId !== user.id) return { ok: false };
+  if (isConnected || !lease || lease.tenantId !== user.id) return { ok: false };
   const payment = (await repo.listPayments(leaseId)).find((p) => p.id === paymentId);
   if (!payment || payment.paidAt) return { ok: false };
   const result = await getPaymentProvider().charge({
@@ -158,7 +181,6 @@ const depositCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("resolve_dispute"), refundAmount: z.number().int().nonnegative(), note: z.string().max(500).optional() }),
 ]);
 
-
 export async function runDepositCommand(
   leaseId: string,
   raw: z.input<typeof depositCommandSchema>,
@@ -166,24 +188,27 @@ export async function runDepositCommand(
   const parsed = depositCommandSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: "invalid_transition" };
   const user = await getCurrentUser();
-  const repo = getRepository();
+  const repo = await getRepository();
   const lease = await repo.getLease(leaseId, user.id);
+  if (isConnected) return { ok: false, error: "forbidden" };
   const deposit = await repo.getDeposit(leaseId);
   if (!lease || !deposit) return { ok: false, error: "forbidden" };
   const side = lease.tenantId === user.id ? "tenant" : "landlord";
   if (!DEPOSIT_ACTORS[parsed.data.type].includes(side)) return { ok: false, error: "forbidden" };
 
+  if (!canApply(deposit.status, parsed.data.type)) return { ok: false, error: "invalid_transition" };
   if (parsed.data.type === "fund") {
     const charge = await getPaymentProvider().charge({
-      amount: deposit.amount, orderId: deposit.id, description: "Deposit", customerId: user.id,
+      amount: deposit.amount,
+      orderId: deposit.id,
+      description: "Deposit",
+      customerId: user.id,
     });
     if (!charge.ok) return { ok: false, error: "invalid_transition" };
   }
 
   const command: DepositCommand =
-    parsed.data.type === "request_refund"
-      ? { type: "request_refund", moveOut: await repo.getMoveOutReport(leaseId) }
-      : parsed.data;
+    parsed.data.type === "request_refund" ? { type: "request_refund", moveOut: await repo.getMoveOutReport(leaseId) } : parsed.data;
   const result = applyDepositCommand(deposit, command, {
     actorId: user.id,
     now: new Date().toISOString(),
@@ -197,6 +222,7 @@ export async function runDepositCommand(
 }
 
 const moveOutSchema = z.object({
+  revision: z.string().nullable(),
   items: z.array(z.object({ key: z.enum(MOVE_OUT_ITEM_KEYS), ok: z.boolean(), note: z.string().max(300).optional() })),
   photoUrls: z.array(z.string().max(500)).max(20),
   proposedDeduction: z.number().int().nonnegative(),
@@ -207,24 +233,41 @@ export async function saveMoveOut(leaseId: string, raw: z.input<typeof moveOutSc
   const parsed = moveOutSchema.safeParse(raw);
   if (!parsed.success) return { ok: false };
   const user = await getCurrentUser();
-  const repo = getRepository();
+  const repo = await getRepository();
   const lease = await repo.getLease(leaseId, user.id);
-  if (!lease) return { ok: false };
+  if (isConnected || !lease) return { ok: false };
   const existing = await repo.getMoveOutReport(leaseId);
+  if ((existing?.updatedAt ?? null) !== parsed.data.revision) return { ok: false };
   const isTenant = lease.tenantId === user.id;
   const now = new Date().toISOString();
   const changed =
     !existing ||
     JSON.stringify(existing.items) !== JSON.stringify(parsed.data.items) ||
     existing.proposedDeduction !== parsed.data.proposedDeduction ||
-    existing.photoUrls.length !== parsed.data.photoUrls.length;
+    JSON.stringify(existing.photoUrls) !== JSON.stringify(parsed.data.photoUrls);
   // Any change to the report invalidates the other side's confirmation.
   const tenantConfirmedAt = isTenant
-    ? parsed.data.confirm ? now : existing?.tenantConfirmedAt ?? null
-    : changed ? null : existing?.tenantConfirmedAt ?? null;
+    ? parsed.data.confirm
+      ? now
+      : changed
+        ? null
+        : (existing?.tenantConfirmedAt ?? null)
+    : changed
+      ? null
+      : changed
+        ? null
+        : (existing?.tenantConfirmedAt ?? null);
   const landlordConfirmedAt = !isTenant
-    ? parsed.data.confirm ? now : existing?.landlordConfirmedAt ?? null
-    : changed ? null : existing?.landlordConfirmedAt ?? null;
+    ? parsed.data.confirm
+      ? now
+      : changed
+        ? null
+        : (existing?.landlordConfirmedAt ?? null)
+    : changed
+      ? null
+      : changed
+        ? null
+        : (existing?.landlordConfirmedAt ?? null);
   await repo.saveMoveOutReport({
     leaseId,
     items: parsed.data.items,
@@ -264,10 +307,10 @@ export type MovingRequestResult = { ok: true } | { ok: false; fieldErrors: Recor
 export async function requestMovingQuotes(input: z.input<typeof movingSchema>): Promise<MovingRequestResult> {
   const parsed = movingSchema.safeParse(input);
   if (!parsed.success) return { ok: false, fieldErrors: z.flattenError(parsed.error).fieldErrors };
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
   if (parsed.data.moveDate < today) return { ok: false, fieldErrors: { moveDate: ["past"] } };
   const user = await getCurrentUser();
-  const repo = getRepository();
+  const repo = await getRepository();
   if (parsed.data.leaseId && !(await repo.getLease(parsed.data.leaseId, user.id))) {
     return { ok: false, fieldErrors: { leaseId: ["not_found"] } };
   }
@@ -280,13 +323,20 @@ export async function requestMovingQuotes(input: z.input<typeof movingSchema>): 
     storageDays: parsed.data.storageDays ?? undefined,
   });
   const { note, ...rest } = parsed.data;
-  await repo.createMovingRequest({ ...rest, ...(note ? { note } : {}), tenantId: user.id, estimateMin: estimate.min, estimateMax: estimate.max });
+  await repo.createMovingRequest({
+    ...rest,
+    ...(!isConnected ? { fromAddress: "Demo A", toAddress: "Demo B" } : {}),
+    ...(note ? { note } : {}),
+    tenantId: user.id,
+    estimateMin: estimate.min,
+    estimateMax: estimate.max,
+  });
   revalidatePath("/moving");
   return { ok: true };
 }
 
 export async function cancelMovingRequest(id: string): Promise<void> {
   const user = await getCurrentUser();
-  await getRepository().cancelMovingRequest(user.id, id);
+  await (await getRepository()).cancelMovingRequest(user.id, id);
   revalidatePath("/moving");
 }

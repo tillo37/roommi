@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { ArrowUp, ChevronLeft, Languages } from "lucide-react";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
@@ -16,7 +17,7 @@ function Bubble({ m }: { m: ChatMessageView }) {
   const t = useTranslations();
   const format = useFormatter();
   const [showOriginal, setShowOriginal] = useState(false);
-  const translated = m.translatedFrom !== null;
+  const translated = m.translatedFrom !== null && m.provider !== "demo";
   return (
     <li className={cn("flex flex-col gap-1", m.mine ? "items-end" : "items-start")}>
       <div
@@ -47,38 +48,86 @@ function Bubble({ m }: { m: ChatMessageView }) {
           </>
         )}
       </div>
-      {translated && m.provider === "demo" && !showOriginal && (
-        <p className="px-1 text-[11px] text-warning">{t("chat.demoTranslation")}</p>
-      )}
+      {m.provider === "demo" && !showOriginal && <p className="px-1 text-[11px] text-warning">{t("chat.demoTranslation")}</p>}
     </li>
   );
 }
 
-export function ChatThread({ initial, backHref }: { initial: ChatThreadView; backHref: string }) {
+export function ChatThread({ initial, backHref, connected }: { connected: boolean; initial: ChatThreadView; backHref: string }) {
   const t = useTranslations();
   const [thread, setThread] = useState(initial);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   const count = thread.messages.length;
+  const latest = useRef(thread.messages.at(-1)?.id);
+  useEffect(() => {
+    latest.current = thread.messages.at(-1)?.id;
+  }, [thread]);
 
   const refresh = useCallback(async () => {
-    const res = await fetch(`/api/chat/${initial.conversationId}`, { cache: "no-store" });
-    if (res.ok) setThread((await res.json()) as ChatThreadView);
+    const res = await fetch("/api/chat/" + initial.conversationId + "?after=" + encodeURIComponent(latest.current ?? ""), {
+      cache: "no-store",
+    });
+    if (res.ok && res.status !== 204) {
+      const next = (await res.json()) as ChatThreadView;
+      setThread((old) => {
+        const ids = new Set(old.messages.map((m) => m.id));
+        const added = next.messages.filter((m) => !ids.has(m.id));
+        return added.length ? { ...next, messages: [...old.messages, ...added].slice(-100) } : old;
+      });
+    }
   }, [initial.conversationId]);
 
   useEffect(() => {
+    let disposed = false;
+    let subscribed = false;
+    let close: (() => void) | undefined;
+    if (connected)
+      void import("@/lib/data/supabase/browser")
+        .then(async ({ browserClient }) => {
+          if (disposed) return;
+          const db = browserClient();
+          const {
+            data: { session },
+          } = await db.auth.getSession();
+          if (!session || disposed) return;
+          await db.realtime.setAuth(session.access_token);
+          if (disposed) return;
+          const channel = db
+            .channel("chat:" + initial.conversationId)
+            .on(
+              "postgres_changes",
+              { event: "INSERT", schema: "public", table: "messages", filter: "conversation_id=eq." + initial.conversationId },
+              () => void refresh().catch(() => {}),
+            )
+            .subscribe((status) => {
+              subscribed = status === "SUBSCRIBED";
+              if (subscribed) void refresh().catch(() => {});
+            });
+          close = () => void db.removeChannel(channel);
+        })
+        .catch(() => {
+          subscribed = false;
+        });
+    let ticks = 0;
     const id = setInterval(() => {
-      if (document.visibilityState === "visible") void refresh();
+      if (subscribed && ++ticks % 10 !== 0) return;
+      if (document.visibilityState === "visible") void refresh().catch(() => {});
     }, POLL_MS);
-    return () => clearInterval(id);
-  }, [refresh]);
+    return () => {
+      disposed = true;
+      close?.();
+      clearInterval(id);
+    };
+  }, [refresh, connected, initial.conversationId]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "end" });
   }, [count]);
 
   async function send(body: { text: string } | { templateId: QuickReplyTemplateId }) {
+    if (sending) return;
     setSending(true);
     try {
       const res = await fetch(`/api/chat/${initial.conversationId}`, {
@@ -88,8 +137,10 @@ export function ChatThread({ initial, backHref }: { initial: ChatThreadView; bac
       });
       if (res.ok) {
         setThread((await res.json()) as ChatThreadView);
-        if ("text" in body) setText("");
-      }
+        if ("text" in body) setText((current) => (current.trim() === body.text ? "" : current));
+      } else throw Error();
+    } catch {
+      toast.error(t("common.error") + " " + t("common.retry"));
     } finally {
       setSending(false);
     }
@@ -102,7 +153,11 @@ export function ChatThread({ initial, backHref }: { initial: ChatThreadView; bac
           <ChevronLeft className="size-5" aria-hidden />
         </Link>
         {thread.other && (
-          <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full font-bold text-white" style={{ backgroundColor: thread.other.avatarColor }}>
+          <span
+            aria-hidden
+            className="grid size-10 shrink-0 place-items-center rounded-full font-bold text-white"
+            style={{ backgroundColor: thread.other.avatarColor }}
+          >
             {thread.other.displayName.slice(0, 1)}
           </span>
         )}
@@ -150,7 +205,9 @@ export function ChatThread({ initial, backHref }: { initial: ChatThreadView; bac
               if (text.trim()) void send({ text: text.trim() });
             }}
           >
-            <label htmlFor="chat-input" className="sr-only">{t("chat.messageLabel")}</label>
+            <label htmlFor="chat-input" className="sr-only">
+              {t("chat.messageLabel")}
+            </label>
             <Textarea
               id="chat-input"
               value={text}
@@ -166,7 +223,13 @@ export function ChatThread({ initial, backHref }: { initial: ChatThreadView; bac
               placeholder={t("chat.placeholder")}
               className="max-h-32 min-h-12 resize-none rounded-2xl text-base"
             />
-            <Button type="submit" size="icon-lg" className="size-12 shrink-0 rounded-full" disabled={sending || !text.trim()} aria-label={t("common.send")}>
+            <Button
+              type="submit"
+              size="icon-lg"
+              className="size-12 shrink-0 rounded-full"
+              disabled={sending || !text.trim()}
+              aria-label={t("common.send")}
+            >
               <ArrowUp className="size-5" aria-hidden />
             </Button>
           </form>

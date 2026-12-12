@@ -20,18 +20,22 @@ describe("i18n messages", () => {
     expect(Object.keys(BUNDLES).sort()).toEqual([...UI_LOCALES].sort());
   });
 
-  it.each(["ko", "zh", "vi", "ru"])("%s has exactly the same keys as English", (locale) => {
+  it.each(UI_LOCALES.filter((locale) => locale !== "en"))("%s has exactly the same keys as English", (locale) => {
     expect(keys(BUNDLES[locale]).sort()).toEqual(keys(en).sort());
   });
 
-  it.each(["ko", "zh", "vi", "ru"])("%s keeps every {placeholder} used in English", (locale) => {
-    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).filter((p, i, a) => a.indexOf(p) === i).sort();
+  it.each(UI_LOCALES.filter((locale) => locale !== "en"))("%s keeps every {placeholder} used in English", (locale) => {
+    const placeholders = (s: string) =>
+      [...s.matchAll(/\{(\w+)\s*[,}]/g)]
+        .map((m) => m[1])
+        .filter((p, i, a) => a.indexOf(p) === i)
+        .sort();
     const get = (obj: unknown, path: string) => path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], obj);
     for (const key of keys(en)) {
       const source = get(en, key);
       const target = get(BUNDLES[locale], key);
       if (typeof source === "string" && typeof target === "string") {
-        expect(placeholders(target), `${locale}:${key}`).toEqual(expect.arrayContaining(placeholders(source)));
+        expect(placeholders(target), `${locale}:${key}`).toEqual(placeholders(source));
       }
     }
   });

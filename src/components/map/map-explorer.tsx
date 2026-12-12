@@ -2,10 +2,10 @@
 
 import { sizedPhoto } from "@/lib/photo-url";
 import { ChevronRight, X } from "lucide-react";
-import Link from "next/link";
+import { SearchLink as Link } from "@/components/listings/search-link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { formatManwon } from "@/lib/domain/money";
+import { formatManwon, formatWon, monthlyTotal } from "@/lib/domain/money";
 import type { Listing } from "@/lib/domain/types";
 import { MapView } from "./map-view";
 
@@ -41,7 +41,7 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
           id: l.id,
           lat: l.lat,
           lng: l.lng,
-          label: l.monthlyRent === 0 ? `전세 ${formatManwon(l.deposit)}` : formatManwon(l.monthlyRent),
+          label: l.monthlyRent === 0 ? `전세 ${formatManwon(l.deposit)}` : formatManwon(monthlyTotal(l)),
           title: `${l.title} — ${t(`roomType.${l.roomType}`)}`,
         }))}
       />
@@ -63,38 +63,38 @@ export function MapExplorer({ listings }: { listings: Listing[] }) {
       </label>
       {selected && (
         <div className="absolute inset-x-3 bottom-7 z-[500] md:right-auto md:w-[420px]">
-        <button
-          type="button"
-          onClick={clear}
-          aria-label={t("map.closePreview")}
-          className="absolute -top-3 -right-3 z-10 grid size-8 place-items-center rounded-full border bg-card text-muted-foreground shadow-md hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-        <Link
-          href={`/listings/${selected.id}`}
-          className="flex gap-3 rounded-2xl border bg-card p-3 shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring"
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
-          <img src={sizedPhoto(selected.photos[0]?.url ?? "", 200)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-primary">
-              {t(`roomType.${selected.roomType}`)} · {selected.areaLabel}
-            </p>
-            <p className="line-clamp-1 font-semibold">{selected.title}</p>
-            <p className="text-sm">
-              {selected.monthlyRent === 0 ? (
-                <>전세 ₩{formatManwon(selected.deposit)}</>
-              ) : (
-                <>
-                  <strong>₩{formatManwon(selected.monthlyRent)}</strong>
-                  {t("common.perMonth")} · {t("common.deposit")} ₩{formatManwon(selected.deposit)}
-                </>
-              )}
-            </p>
-          </div>
-          <ChevronRight className="size-5 self-center text-muted-foreground" aria-hidden />
-        </Link>
+          <button
+            type="button"
+            onClick={clear}
+            aria-label={t("map.closePreview")}
+            className="absolute -top-3 -right-3 z-10 grid size-8 place-items-center rounded-full border bg-card text-muted-foreground shadow-md hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+          <Link
+            href={`/listings/${selected.id}`}
+            className="flex gap-3 rounded-2xl border bg-card p-3 shadow-lg outline-none focus-visible:ring-3 focus-visible:ring-ring"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- generated SVG placeholders */}
+            <img src={sizedPhoto(selected.photos[0]?.url ?? "", 200)} alt="" className="size-20 shrink-0 rounded-xl object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-primary">
+                {t(`roomType.${selected.roomType}`)} · {selected.areaLabel}
+              </p>
+              <p className="line-clamp-1 font-semibold">{selected.title}</p>
+              <p className="text-sm">
+                {selected.monthlyRent === 0 ? (
+                  <>전세 {formatWon(selected.deposit)}</>
+                ) : (
+                  <>
+                    <strong>{formatWon(monthlyTotal(selected))}</strong>
+                    {t("common.perMonth")} · {t("common.deposit")} {formatWon(selected.deposit)}
+                  </>
+                )}
+              </p>
+            </div>
+            <ChevronRight className="size-5 self-center text-muted-foreground" aria-hidden />
+          </Link>
         </div>
       )}
     </div>

@@ -8,7 +8,12 @@ import { demoTranslator } from "@/lib/translation/translator";
 import type { ChatMessageView, ChatThreadView } from "./types";
 
 /** Build the thread as `reader` sees it: every message in the reader's preferred language. */
-export async function loadThread(repo: Repository, conversationId: string, reader: Profile): Promise<ChatThreadView | null> {
+export async function loadThread(
+  repo: Repository,
+  conversationId: string,
+  reader: Profile,
+  after?: string,
+): Promise<ChatThreadView | null> {
   const conv = await repo.getConversation(conversationId, reader.id);
   if (!conv) return null;
   const [messages, listing, other] = await Promise.all([
@@ -16,11 +21,12 @@ export async function loadThread(repo: Repository, conversationId: string, reade
     repo.getListing(conv.listingId),
     repo.getProfile(conv.tenantId === reader.id ? conv.landlordId : conv.tenantId),
   ]);
+  const cursor = after ? messages.findIndex((m) => m.id === after) : -1;
   const target = reader.preferredLanguage;
   const translator = getTranslator();
 
   const views: ChatMessageView[] = await Promise.all(
-    messages.map(async (m) => {
+    messages.slice(cursor + 1).map(async (m) => {
       let tr = null;
       try {
         tr = await getOrTranslate(repo, translator, m, target);

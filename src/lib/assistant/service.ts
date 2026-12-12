@@ -1,13 +1,13 @@
 import "server-only";
 import { z } from "zod";
 import { ClaudeUnavailableError, claudeJson, isClaudeConfigured, type ClaudeFailure } from "@/lib/ai/claude";
-import type { ListingFilter, Repository } from "@/lib/data/repository";
+import type { Repository } from "@/lib/data/repository";
 import { ANCHORS } from "@/lib/domain/geo";
 import { formatManwon } from "@/lib/domain/money";
 import { findTermsInText, type TermKey } from "@/lib/domain/terms";
 import type { Listing } from "@/lib/domain/types";
 import { extractPreferencesByRules } from "./extract-rules";
-import { rankListings, type RankedListing } from "./rank";
+import { toFilter, rankListings, type RankedListing } from "./rank";
 import {
   EMPTY_PREFERENCES,
   hasSearchCriteria,
@@ -29,7 +29,20 @@ export interface AssistantResult {
   fallbackReason: ClaudeFailure | null;
   preferences: Preferences;
   results: Array<{
-    listing: Pick<Listing, "id" | "title" | "roomType" | "areaLabel" | "deposit" | "monthlyRent" | "maintenanceFee" | "photos" | "sizeM2" | "floor" | "isSemiBasement">;
+    listing: Pick<
+      Listing,
+      | "id"
+      | "title"
+      | "roomType"
+      | "areaLabel"
+      | "deposit"
+      | "monthlyRent"
+      | "maintenanceFee"
+      | "photos"
+      | "sizeM2"
+      | "floor"
+      | "isSemiBasement"
+    >;
     score: number;
     commute: RankedListing["commute"];
     fits: RankedListing["fits"];
@@ -68,17 +81,6 @@ const explainSchema = z.object({
   reply: z.string(),
   items: z.array(z.object({ listingId: z.string(), fits: z.array(z.string()), watchOuts: z.array(z.string()) })),
 });
-
-function toFilter(p: Preferences): ListingFilter {
-  // Loose pre-filter in the data layer; precise scoring happens in rankListings.
-  return {
-    maxDeposit: p.maxDeposit !== null ? Math.round(p.maxDeposit * 1.1) : undefined,
-    maxMonthlyRent: p.maxMonthlyRent !== null ? Math.round(p.maxMonthlyRent * 1.1) : undefined,
-    roomTypes: p.roomTypes.length ? p.roomTypes : undefined,
-    excludeSemiBasement: p.dealBreakers.includes("semi_basement") || undefined,
-    includeJeonse: p.dealBreakers.includes("jeonse") ? false : undefined,
-  };
-}
 
 function compactListing(r: RankedListing) {
   const l = r.listing;
@@ -151,9 +153,17 @@ export async function runAssistant(
 
   const results: AssistantResult["results"] = ranked.map((r) => ({
     listing: {
-      id: r.listing.id, title: r.listing.title, roomType: r.listing.roomType, areaLabel: r.listing.areaLabel,
-      deposit: r.listing.deposit, monthlyRent: r.listing.monthlyRent, maintenanceFee: r.listing.maintenanceFee,
-      photos: r.listing.photos.slice(0, 1), sizeM2: r.listing.sizeM2, floor: r.listing.floor, isSemiBasement: r.listing.isSemiBasement,
+      id: r.listing.id,
+      title: r.listing.title,
+      roomType: r.listing.roomType,
+      areaLabel: r.listing.areaLabel,
+      deposit: r.listing.deposit,
+      monthlyRent: r.listing.monthlyRent,
+      maintenanceFee: r.listing.maintenanceFee,
+      photos: r.listing.photos.slice(0, 1),
+      sizeM2: r.listing.sizeM2,
+      floor: r.listing.floor,
+      isSemiBasement: r.listing.isSemiBasement,
     },
     score: r.score,
     commute: r.commute,
@@ -167,7 +177,12 @@ export async function runAssistant(
     try {
       const explained = await claudeJson({
         system: SYSTEM_EXPLAIN,
-        user: JSON.stringify({ recentConversation, message: input.message, preferences, shortlist: ranked.slice(0, 5).map(compactListing) }),
+        user: JSON.stringify({
+          recentConversation,
+          message: input.message,
+          preferences,
+          shortlist: ranked.slice(0, 5).map(compactListing),
+        }),
         schema: explainSchema,
         effort: "low",
       });

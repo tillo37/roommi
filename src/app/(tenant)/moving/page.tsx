@@ -34,7 +34,9 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
   return (
     <section aria-labelledby={id} className="space-y-3">
       <div>
-        <h2 id={id} className="font-heading text-xl font-bold">{title}</h2>
+        <h2 id={id} className="font-heading text-xl font-bold">
+          {title}
+        </h2>
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       </div>
       {children}
@@ -44,7 +46,12 @@ function Section({ id, title, hint, children }: { id: string; title: string; hin
 
 function ExtLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+    >
       {children}
       <ExternalLink className="size-3.5" aria-hidden />
     </a>
@@ -52,7 +59,7 @@ function ExtLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 export default async function MovingPage() {
-  const repo = getRepository();
+  const repo = await getRepository();
   const user = await getCurrentUser();
   const t = await getTranslations("moving");
   const format = await getFormatter();
@@ -87,7 +94,9 @@ export default async function MovingPage() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {MOVE_SERVICES.map((s) => (
             <li key={s} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
-              <span className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">{t(`services.${s}.who`)}</span>
+              <span className="w-fit rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                {t(`services.${s}.who`)}
+              </span>
               <p className="font-semibold leading-snug">{t(`services.${s}.name`)}</p>
               <p className="flex-1 text-sm text-muted-foreground">{t(`services.${s}.desc`)}</p>
               <p className="text-sm font-semibold">
@@ -117,19 +126,26 @@ export default async function MovingPage() {
                   <p className="truncate text-sm text-muted-foreground">
                     {r.fromAddress} → {r.toAddress}
                   </p>
-                  <p className="text-sm">{t("myRequests.estimate", { min: `₩${formatManwon(r.estimateMin)}`, max: `₩${formatManwon(r.estimateMax)}` })}</p>
+                  <p className="text-sm">
+                    {t("myRequests.estimate", { min: `₩${formatManwon(r.estimateMin)}`, max: `₩${formatManwon(r.estimateMax)}` })}
+                  </p>
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", r.status === "submitted" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground")}>
-                  {t(`myRequests.status.${r.status}`)}
-                </span>
-                {r.status === "submitted" && (
-                  <form action={cancelMovingRequest.bind(null, r.id)}>
-                    <button type="submit" className="h-10 rounded-lg px-3 text-sm font-medium text-destructive hover:bg-destructive/10">
-                      {t("myRequests.cancel")}
-                    </button>
-                  </form>
-                )}
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-xs font-semibold",
+                      r.status === "submitted" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground",
+                    )}
+                  >
+                    {t(`myRequests.status.${r.status}`)}
+                  </span>
+                  {r.status === "submitted" && (
+                    <form action={cancelMovingRequest.bind(null, r.id)}>
+                      <button type="submit" className="h-10 rounded-lg px-3 text-sm font-medium text-destructive hover:bg-destructive/10">
+                        {t("myRequests.cancel")}
+                      </button>
+                    </form>
+                  )}
                 </div>
               </li>
             ))}
@@ -158,7 +174,9 @@ export default async function MovingPage() {
                 </span>
                 <span className="rounded-full bg-muted px-2 py-0.5">{t(`providerBooking.${p.booking}`)}</span>
                 {p.services.map((s) => (
-                  <span key={s} className="rounded-full border px-2 py-0.5">{t(`services.${s}.name`)}</span>
+                  <span key={s} className="rounded-full border px-2 py-0.5">
+                    {t(`services.${s}.name`)}
+                  </span>
                 ))}
               </p>
               <ExtLink href={p.url}>{t("visit", { name: p.name })}</ExtLink>
@@ -182,13 +200,19 @@ export default async function MovingPage() {
                 <p className="text-sm text-muted-foreground">{t(`tasks.${key}.desc`)}</p>
                 {"href" in rest && <ExtLink href={rest.href}>{t(`tasks.${key as "address" | "confirmedDate"}.link`)}</ExtLink>}
                 {"internal" in rest && (
-                  <Link href={rest.internal} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                  <Link
+                    href={rest.internal}
+                    className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                  >
                     <CheckCircle2 className="size-3.5" aria-hidden />
                     {t("tasks.deposit.link")}
                   </Link>
                 )}
                 {"tel" in rest && (
-                  <a href={`tel:${rest.tel}`} className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline">
+                  <a
+                    href={`tel:${rest.tel}`}
+                    className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+                  >
                     <Phone className="size-3.5" aria-hidden />
                     {rest.tel}
                   </a>
@@ -207,7 +231,9 @@ export default async function MovingPage() {
         <ul className="space-y-0.5">
           {MOVING_SOURCES.map((s) => (
             <li key={s.url}>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:underline">{s.label}</a>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                {s.label}
+              </a>
             </li>
           ))}
         </ul>

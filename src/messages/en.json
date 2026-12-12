@@ -241,7 +241,7 @@
     "semesterOk": "1 semester OK",
     "depositNegotiable": "Deposit negotiable",
     "forYourStudies": "For your studies",
-    "fitOk": "Fits your program: {months}-month lease from {start}",
+    "fitOk": "Fits your dates · {months} months from {start}",
     "fitIssues": {
       "available_late": "Only free from {date} — after your move-in date.",
       "min_lease_too_long": "Minimum lease is {months} months — longer than your program. You'd need to hand it over (takeover) when you leave.",
@@ -301,11 +301,11 @@
   },
   "assistant": {
     "title": "Housing assistant",
-    "intro": "Tell me what you're looking for in any language — school or workplace, budget, move-in date, must-haves. I'll find and rank homes for you.",
+    "intro": "Tell me your campus, budget, move-in date and stay length. I’ll compare homes and explain the trade-offs.",
     "placeholder": "e.g. I study at Inha University, budget 500만 deposit and 45만 monthly, I want sunlight and no 반지하, moving in March",
     "examples": {
       "e1": "I study at Inha University, budget 500만 deposit and 45만 monthly, sunlight, no 반지하, moving in March",
-      "e2": "Cheap room near Hongdae for 3 months, no ARC yet, landlord should speak English",
+      "e2": "A furnished room near INU for one semester",
       "e3": "What is the difference between 전세 and 월세?"
     },
     "thinking": "Looking through listings…",
@@ -396,8 +396,8 @@
     "inManwon": "in 만원",
     "removeChip": "Remove {label}",
     "fallbackReasons": {
-      "no_key": "no API key set",
-      "invalid_key": "API key rejected",
+      "no_key": "AI assistance is off",
+      "invalid_key": "AI assistance is off",
       "rate_limited": "rate limited, try again shortly",
       "refusal": "request declined",
       "truncated": "response too long",
@@ -422,7 +422,7 @@
       "move_out_notice": "Move-out notice",
       "viewing_confirm": "Confirm viewing"
     },
-    "demoTranslation": "Demo translation — set ANTHROPIC_API_KEY for real translation",
+    "demoTranslation": "Translation unavailable. Showing the original.",
     "you": "You",
     "aboutListing": "About: {title}",
     "readingIn": "You read in {language}",
@@ -898,7 +898,8 @@
       "too_long": "Maximum 48 months.",
       "below_min": "Shorter than the landlord's minimum lease.",
       "above_max": "Longer than the landlord's maximum lease.",
-      "semester_not_accepted": "This landlord doesn't take one-semester leases."
+      "semester_not_accepted": "This landlord doesn't take one-semester leases.",
+      "unavailable": "Unavailable for these dates."
     },
     "status": {
       "pending": "Waiting for landlord",
@@ -933,7 +934,7 @@
     "listYourRoom": "List your room",
     "footerTagline": "Homes for international students near campus — rent directly, chat in your language.",
     "universities": "Pilot universities",
-    "demoNote": "Hackathon demo project — sample data, no real payments.",
+    "demoNote": "Sample data only. Use fictional details. No money moves.",
     "columns": {
       "students": "Students",
       "landlords": "Landlords",
@@ -983,7 +984,7 @@
       },
       "move": {
         "title": "Move in safely",
-        "text": "Verified landlords, lease terms on the academic calendar and a paperwork checklist."
+        "text": "Check the term, monthly costs and viewing details before you request a home."
       }
     },
     "rows": {
@@ -999,7 +1000,7 @@
       "comingSoon": "Coming soon",
       "verified": {
         "title": "Verified landlords",
-        "text": "Landlords confirm their identity and phone before they can accept a lease."
+        "text": "Look for the badge or filter results by verification status."
       },
       "paperwork": {
         "title": "Bilingual contract + ARC help",
@@ -1007,7 +1008,7 @@
       },
       "deposit": {
         "title": "Deposit protection",
-        "text": "We're working on deposit protection with licensed partners."
+        "text": "Demo payments — no real money moves"
       }
     },
     "reviews": {
@@ -1049,5 +1050,14 @@
   "map": {
     "chooseHome": "Browse {count} homes…",
     "closePreview": "Close preview"
+  },
+  "account": {
+    "login": "Sign in",
+    "logout": "Sign out",
+    "password": "Password",
+    "confirm": "Check your email, then sign in.",
+    "demo": "Sample data only. Use fictional details. No money moves.",
+    "verify": "Sign in with a confirmed university email at {domains} to verify your studies.",
+    "missing": "Room not found"
   }
 }

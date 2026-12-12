@@ -1,4 +1,5 @@
 "use client";
+import { parseExploreParams } from "@/lib/explore-params";
 
 import { ArrowUpDown, GraduationCap, Search, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -43,12 +44,32 @@ export interface CampusOption {
   city: string;
 }
 
-function SwitchRow({ id, label, hint, checked, disabled, onChange }: { id: string; label: string; hint?: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void }) {
+function SwitchRow({
+  id,
+  label,
+  hint,
+  checked,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="space-y-0.5">
-        <Label htmlFor={id} className="text-sm">{label}</Label>
-        {hint && <p id={`${id}-hint`} className="text-xs text-muted-foreground">{hint}</p>}
+        <Label htmlFor={id} className="text-sm">
+          {label}
+        </Label>
+        {hint && (
+          <p id={`${id}-hint`} className="text-xs text-muted-foreground">
+            {hint}
+          </p>
+        )}
       </div>
       <Switch id={id} checked={checked} disabled={disabled} onCheckedChange={onChange} aria-describedby={hint ? `${id}-hint` : undefined} />
     </div>
@@ -90,7 +111,8 @@ export function ExploreFilters({
     d: csv("d"),
     types: csv("types"),
     flags: csv("flags"),
-    moveIn: sp.get("moveIn") ?? "",
+    moveIn: parseExploreParams(Object.fromEntries(sp)).filter.moveInBy ?? "",
+    stay: sp.get("stay") ?? "",
     noBanjiha: sp.get("noBanjiha") === "1",
     jeonse: sp.get("jeonse") !== "0",
     commute: sp.get("commute") ?? "",
@@ -119,6 +141,7 @@ export function ExploreFilters({
       d: draft.d.join(",") || null,
       types: draft.types.join(",") || null,
       flags: draft.flags.join(",") || null,
+      stay: draft.stay || null,
       moveIn: draft.moveIn || null,
       noBanjiha: draft.noBanjiha ? "1" : null,
       jeonse: draft.jeonse ? null : "0",
@@ -131,7 +154,21 @@ export function ExploreFilters({
   }
 
   function resetDraft() {
-    setDraft({ maxDeposit: "", maxRent: "", d: [], types: [], flags: [], moveIn: "", noBanjiha: false, jeonse: true, commute: "", fit: false, furnished: false, verified: false });
+    setDraft({
+      stay: "",
+      maxDeposit: "",
+      maxRent: "",
+      d: [],
+      types: [],
+      flags: [],
+      moveIn: "",
+      noBanjiha: false,
+      jeonse: true,
+      commute: "",
+      fit: false,
+      furnished: false,
+      verified: false,
+    });
   }
 
   const sort = sp.get("sort") ?? defaultSort;
@@ -189,7 +226,11 @@ export function ExploreFilters({
                 {!campusId && <p className="text-xs text-muted-foreground">{t("explore.commuteNeedsCampus")}</p>}
                 <div className="flex flex-wrap gap-2">
                   {[0, ...COMMUTE_STEPS].map((v) => (
-                    <Chip key={v} active={(draft.commute || "0") === String(v)} onClick={() => setDraft({ ...draft, commute: v ? String(v) : "" })}>
+                    <Chip
+                      key={v}
+                      active={(draft.commute || "0") === String(v)}
+                      onClick={() => setDraft({ ...draft, commute: v ? String(v) : "" })}
+                    >
                       {v ? t("explore.commuteMax", { minutes: v }) : t("explore.any")}
                     </Chip>
                   ))}
@@ -209,7 +250,11 @@ export function ExploreFilters({
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {DEPOSIT_STEPS.map((v) => (
-                    <Chip key={v} active={(draft.maxDeposit || "0") === String(v)} onClick={() => setDraft({ ...draft, maxDeposit: v ? String(v) : "" })}>
+                    <Chip
+                      key={v}
+                      active={(draft.maxDeposit || "0") === String(v)}
+                      onClick={() => setDraft({ ...draft, maxDeposit: v ? String(v) : "" })}
+                    >
                       {v ? `≤ ${v.toLocaleString()}만` : t("explore.any")}
                     </Chip>
                   ))}
@@ -221,7 +266,11 @@ export function ExploreFilters({
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {RENT_STEPS.map((v) => (
-                    <Chip key={v} active={(draft.maxRent || "0") === String(v)} onClick={() => setDraft({ ...draft, maxRent: v ? String(v) : "" })}>
+                    <Chip
+                      key={v}
+                      active={(draft.maxRent || "0") === String(v)}
+                      onClick={() => setDraft({ ...draft, maxRent: v ? String(v) : "" })}
+                    >
                       {v ? `≤ ${v}만` : t("explore.any")}
                     </Chip>
                   ))}
@@ -258,17 +307,39 @@ export function ExploreFilters({
                 </div>
               </fieldset>
               <div className="space-y-2">
-                <Label htmlFor="moveIn" className="text-sm font-semibold">{t("explore.moveInBy")}</Label>
-                <Input id="moveIn" type="date" value={draft.moveIn} onChange={(e) => setDraft({ ...draft, moveIn: e.target.value })} className="h-11 w-full" />
+                <Label htmlFor="moveIn" className="text-sm font-semibold">
+                  {t("explore.moveInBy")}
+                </Label>
+                <Input
+                  id="moveIn"
+                  type="date"
+                  value={draft.moveIn}
+                  onChange={(e) => setDraft({ ...draft, moveIn: e.target.value })}
+                  className="h-11 w-full"
+                />
               </div>
-              <SwitchRow id="furnished" label={t("explore.furnishedOnly")} checked={draft.furnished} onChange={(v) => setDraft({ ...draft, furnished: v })} />
-              <SwitchRow id="verified" label={t("explore.verifiedLandlordOnly")} checked={draft.verified} onChange={(v) => setDraft({ ...draft, verified: v })} />
+              <SwitchRow
+                id="furnished"
+                label={t("explore.furnishedOnly")}
+                checked={draft.furnished}
+                onChange={(v) => setDraft({ ...draft, furnished: v })}
+              />
+              <SwitchRow
+                id="verified"
+                label={t("explore.verifiedLandlordOnly")}
+                checked={draft.verified}
+                onChange={(v) => setDraft({ ...draft, verified: v })}
+              />
               <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="noBanjiha" className="text-sm">{t("explore.excludeBanjiha")}</Label>
+                <Label htmlFor="noBanjiha" className="text-sm">
+                  {t("explore.excludeBanjiha")}
+                </Label>
                 <Switch id="noBanjiha" checked={draft.noBanjiha} onCheckedChange={(v) => setDraft({ ...draft, noBanjiha: v })} />
               </div>
               <div className="flex items-center justify-between gap-4">
-                <Label htmlFor="jeonse" className="text-sm">{t("explore.includeJeonse")}</Label>
+                <Label htmlFor="jeonse" className="text-sm">
+                  {t("explore.includeJeonse")}
+                </Label>
                 <Switch id="jeonse" checked={draft.jeonse} onCheckedChange={(v) => setDraft({ ...draft, jeonse: v })} />
               </div>
             </div>
@@ -283,23 +354,40 @@ export function ExploreFilters({
           </SheetContent>
         </Sheet>
 
-        <label className={cn("relative inline-flex h-10 max-w-60 shrink-0 items-center rounded-full border pr-3 pl-9 text-sm font-medium", campusId ? "border-primary/40 bg-accent text-accent-foreground" : "bg-background")}>
+        {sp.get("stay") && (
+          <button onClick={() => push({ stay: null })} className="shrink-0 rounded-full bg-accent px-3 py-2 text-sm">
+            {t(sp.get("stay") === "year" ? "home.stayYear" : sp.get("stay") === "semester" ? "home.staySemester" : "home.stayGraduation")} ×
+          </button>
+        )}
+        <label
+          className={cn(
+            "relative inline-flex h-10 max-w-60 shrink-0 items-center rounded-full border pr-3 pl-9 text-sm font-medium",
+            campusId ? "border-primary/40 bg-accent text-accent-foreground" : "bg-background",
+          )}
+        >
           <GraduationCap className="pointer-events-none absolute left-3 size-4" aria-hidden />
           <span className="sr-only">{t("explore.campus")}</span>
           <select
             value={campusId ?? ""}
             onChange={(e) => {
               const v = e.target.value;
-              push({ campus: !v || v === ownCampusId ? null : v, ...(v ? {} : { commute: null, sort: sort === "commute_asc" ? null : sp.get("sort") }) });
+              push({
+                campus: v === ownCampusId ? null : v || "any",
+                ...(v ? {} : { commute: null, sort: sort === "commute_asc" ? null : sp.get("sort") }),
+              });
             }}
             className="h-full w-full truncate appearance-none bg-transparent pr-1 outline-none"
           >
-            {!campusId && <option value="">{t("explore.pickCampus")}</option>}
+            <option value="">{t("home.anyUniversity")}</option>
             {cities.map((city) => (
               <optgroup key={city} label={city}>
-                {campuses.filter((c) => c.city === city).map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
-                ))}
+                {campuses
+                  .filter((c) => c.city === city)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
               </optgroup>
             ))}
           </select>

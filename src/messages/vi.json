@@ -305,7 +305,7 @@
     "placeholder": "VD: Tôi học ở ĐH Inha, cọc 500만, thuê 45만/tháng, muốn có nắng, không 반지하, vào ở tháng 3",
     "examples": {
       "e1": "Tôi học ở ĐH Inha, cọc 500만, thuê 45만/tháng, có nắng, không 반지하, vào ở tháng 3",
-      "e2": "Phòng rẻ gần Hongdae trong 3 tháng, chưa có ARC, chủ nhà nên nói tiếng Anh",
+      "e2": "Phòng có nội thất gần INU trong một học kỳ",
       "e3": "전세 và 월세 khác nhau thế nào?"
     },
     "thinking": "Đang tìm nhà…",
@@ -396,8 +396,8 @@
     "inManwon": "đơn vị 만원 (10.000 won)",
     "removeChip": "Xóa {label}",
     "fallbackReasons": {
-      "no_key": "chưa đặt API key",
-      "invalid_key": "API key bị từ chối",
+      "no_key": "Trợ lý AI đang tắt",
+      "invalid_key": "Trợ lý AI đang tắt",
       "rate_limited": "quá nhiều yêu cầu, thử lại sau",
       "refusal": "yêu cầu bị từ chối",
       "truncated": "phản hồi quá dài",
@@ -422,7 +422,7 @@
       "move_out_notice": "Báo chuyển đi",
       "viewing_confirm": "Xác nhận xem nhà"
     },
-    "demoTranslation": "Bản dịch demo — đặt ANTHROPIC_API_KEY để dịch thật",
+    "demoTranslation": "Không thể dịch. Đang hiển thị bản gốc.",
     "you": "Bạn",
     "aboutListing": "Về: {title}",
     "readingIn": "Bạn đọc bằng {language}",
@@ -898,7 +898,8 @@
       "too_long": "Tối đa 48 tháng.",
       "below_min": "Ngắn hơn thời hạn tối thiểu của chủ nhà.",
       "above_max": "Dài hơn thời hạn tối đa của chủ nhà.",
-      "semester_not_accepted": "Chủ nhà này không nhận hợp đồng một học kỳ."
+      "semester_not_accepted": "Chủ nhà này không nhận hợp đồng một học kỳ.",
+      "unavailable": "Không có phòng trong thời gian này."
     },
     "status": {
       "pending": "Chờ chủ nhà",
@@ -933,7 +934,7 @@
     "listYourRoom": "Đăng phòng",
     "footerTagline": "Nhà cho du học sinh gần trường — thuê trực tiếp, chat bằng ngôn ngữ của bạn.",
     "universities": "Trường thí điểm",
-    "demoNote": "Dự án demo hackathon — dữ liệu mẫu, không có thanh toán thật.",
+    "demoNote": "Bản thử nghiệm. Dùng thông tin giả. Không thanh toán thật.",
     "columns": {
       "students": "Sinh viên",
       "landlords": "Chủ nhà",
@@ -983,7 +984,7 @@
       },
       "move": {
         "title": "Chuyển vào an toàn",
-        "text": "Chủ nhà đã xác minh, hợp đồng theo lịch học và danh sách giấy tờ."
+        "text": "Phòng cho du học sinh — từ 1 học kỳ đến khi tốt nghiệp. Thuê trực tiếp, chat bằng ngôn ngữ của bạn."
       }
     },
     "rows": {
@@ -999,7 +1000,7 @@
       "comingSoon": "Sắp ra mắt",
       "verified": {
         "title": "Chủ nhà đã xác minh",
-        "text": "Chủ nhà xác minh danh tính và số điện thoại trước khi nhận hợp đồng."
+        "text": "Chỉ chủ nhà đã xác minh"
       },
       "paperwork": {
         "title": "Hợp đồng song ngữ + hỗ trợ ARC",
@@ -1007,7 +1008,7 @@
       },
       "deposit": {
         "title": "Bảo vệ tiền cọc",
-        "text": "Chúng tôi đang chuẩn bị bảo vệ tiền cọc cùng đối tác được cấp phép."
+        "text": "Thanh toán demo — không có tiền thật được chuyển"
       }
     },
     "reviews": {
@@ -1049,5 +1050,14 @@
   "map": {
     "chooseHome": "Xem {count} phòng…",
     "closePreview": "Đóng xem trước"
+  },
+  "account": {
+    "login": "Đăng nhập",
+    "logout": "Đăng xuất",
+    "password": "Mật khẩu",
+    "confirm": "Kiểm tra email rồi đăng nhập.",
+    "demo": "Bản thử nghiệm. Dùng thông tin giả. Không thanh toán thật.",
+    "verify": "Đăng nhập bằng email trường đã xác nhận tại {domains}.",
+    "missing": "Không tìm thấy phòng"
   }
 }

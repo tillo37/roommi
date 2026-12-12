@@ -1,14 +1,14 @@
 import { z } from "zod";
 import { DEGREE_LEVELS, LANGUAGES, NATIONALITIES, VISA_TYPES, type StudentProfile } from "./types";
 
-/** Whole months between two ISO dates (2027-03-01 → 2027-08-31 = 6). */
+/** Rental periods needed to cover inclusive dates (2027-03-01 → 2027-08-31 = 6). */
 export function monthsBetween(startIso: string, endIso: string): number {
   const [sy, sm, sd] = startIso.split("-").map(Number);
   const [ey, em, ed] = endIso.split("-").map(Number);
   let months = (ey - sy) * 12 + (em - sm);
-  // A period ending on the day before the start-day (or the month's last day) counts as a full month.
+  // An anniversary begins the next period. Clamp it like addMonthsIso and the SQL lease function.
   const lastDayOfEndMonth = new Date(Date.UTC(ey, em, 0)).getUTCDate();
-  if (ed >= sd - 1 || ed === lastDayOfEndMonth) months += 1;
+  if (ed >= Math.min(sd, lastDayOfEndMonth)) months += 1;
   return Math.max(0, months);
 }
 

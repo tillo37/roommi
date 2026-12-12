@@ -13,7 +13,7 @@ export async function generateMetadata() {
 export default async function StudentProfilePage() {
   const user = await getCurrentUser();
   if (user.role !== "tenant") redirect("/profile");
-  const repo = getRepository();
+  const repo = await getRepository();
   const t = await getTranslations("student");
   const [profile, universities] = await Promise.all([repo.getStudentProfile(user.id), repo.listUniversities()]);
   const university = profile ? universities.find((u) => u.id === profile.universityId) : null;
@@ -27,7 +27,9 @@ export default async function StudentProfilePage() {
       <StudentProfileForm profile={profile} universities={universities} />
       {profile && university && (
         <section aria-labelledby="verify-title" className="space-y-3 rounded-3xl border bg-card p-5">
-          <h2 id="verify-title" className="font-heading text-lg font-bold">{t("verification.title")}</h2>
+          <h2 id="verify-title" className="font-heading text-lg font-bold">
+            {t("verification.title")}
+          </h2>
           <VerificationCard verification={profile.verification} domains={university.emailDomains} />
         </section>
       )}

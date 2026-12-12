@@ -1,4 +1,6 @@
-# Roommi — build plan
+# Roommi — original hackathon plan
+
+> This document records the original proposal, including features that were later deferred. For current scope and verification, see the [README](README.md) and [release checklist](PROGRESS.md).
 
 Roommi (formerly "Jip") helps **foreign university students in Korea** find a home for a semester up to the
 end of their degree. Students rent directly from landlords, search by commute to their campus, and

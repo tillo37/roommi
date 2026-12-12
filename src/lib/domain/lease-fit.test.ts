@@ -37,9 +37,9 @@ describe("leaseFit (program dates ↔ lease length)", () => {
     expect(fit.monthsNeeded).toBe(6);
   });
 
-  it("treats a too-short maximum as a soft issue (renew or move), not a mismatch", () => {
+  it("requires coverage through the requested end", () => {
     const fit = leaseFit(listing("2027-02-01", 6, 12), masters);
-    expect(fit.fits).toBe(true);
+    expect(fit.fits).toBe(false);
     expect(fit.issues).toEqual(["max_lease_too_short"]);
   });
 

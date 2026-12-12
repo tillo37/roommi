@@ -7,7 +7,7 @@ import { formatManwon } from "@/lib/domain/money";
 import { getCurrentUser } from "@/lib/session";
 
 export default async function LeasesPage() {
-  const repo = getRepository();
+  const repo = await getRepository();
   const user = await getCurrentUser();
   const t = await getTranslations("lease");
   const tr = await getTranslations("leaseRequest");
@@ -18,9 +18,16 @@ export default async function LeasesPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       {requests.length > 0 && (
         <section aria-labelledby="my-requests" className="space-y-3 pb-4">
-          <h2 id="my-requests" className="font-heading text-xl font-bold">{tr("myRequests")}</h2>
+          <h2 id="my-requests" className="font-heading text-xl font-bold">
+            {tr("myRequests")}
+          </h2>
           {requests.map((r) => (
-            <LeaseRequestCard key={r.id} request={r} viewer="tenant" listingTitle={listings.find((x) => x.id === r.listingId)?.title ?? ""} />
+            <LeaseRequestCard
+              key={r.id}
+              request={r}
+              viewer="tenant"
+              listingTitle={listings.find((x) => x.id === r.listingId)?.title ?? ""}
+            />
           ))}
         </section>
       )}

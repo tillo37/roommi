@@ -96,7 +96,7 @@ export interface Repository {
   getUniversity(id: string): Promise<University | null>;
   getStudentProfile(userId: string): Promise<StudentProfile | null>;
   /** Admin / concierge use (metrics, roommate matching uses its own opt-in table). */
-  listStudentProfiles(): Promise<StudentProfile[]>;
+  listApplicants(): Promise<Array<Pick<StudentProfile, "userId" | "universityId" | "degreeLevel"> & { verified: boolean }>>;
   saveStudentProfile(profile: Omit<StudentProfile, "verification" | "updatedAt">): Promise<StudentProfile>;
   setVerification(userId: string, verification: StudentVerification): Promise<StudentProfile>;
 
@@ -114,11 +114,7 @@ export interface Repository {
   // Viewing requests
   createViewingRequest(input: NewViewingRequestInput): Promise<ViewingRequest>;
   listViewingRequests(userId: string): Promise<ViewingRequest[]>;
-  respondToViewingRequest(
-    landlordId: string,
-    requestId: string,
-    response: { accept: string } | { decline: true },
-  ): Promise<ViewingRequest>;
+  respondToViewingRequest(landlordId: string, requestId: string, response: { accept: string } | { decline: true }): Promise<ViewingRequest>;
 
   // Chat
   getOrCreateConversation(listingId: string, tenantId: string): Promise<Conversation>;

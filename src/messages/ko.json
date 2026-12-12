@@ -305,7 +305,7 @@
     "placeholder": "예: 인하대 다니고 보증금 500, 월세 45 이하, 햇빛 잘 들고 반지하 아닌 곳, 3월 입주",
     "examples": {
       "e1": "I study at Inha University, budget 500만 deposit and 45만 monthly, sunlight, no 반지하, moving in March",
-      "e2": "Cheap room near Hongdae for 3 months, no ARC yet, landlord should speak English",
+      "e2": "인천대 근처 한 학기 풀옵션 방",
       "e3": "전세와 월세의 차이가 뭐예요?"
     },
     "thinking": "매물을 찾는 중…",
@@ -396,8 +396,8 @@
     "inManwon": "만원 단위",
     "removeChip": "{label} 삭제",
     "fallbackReasons": {
-      "no_key": "API 키 없음",
-      "invalid_key": "API 키 오류",
+      "no_key": "AI 도우미 꺼짐",
+      "invalid_key": "AI 도우미 꺼짐",
       "rate_limited": "요청 한도 초과, 잠시 후 다시 시도",
       "refusal": "요청 거절됨",
       "truncated": "응답이 너무 김",
@@ -422,7 +422,7 @@
       "move_out_notice": "퇴실 통보",
       "viewing_confirm": "방문 확정"
     },
-    "demoTranslation": "데모 번역 — 실제 번역은 ANTHROPIC_API_KEY 설정 필요",
+    "demoTranslation": "번역할 수 없어 원문을 표시합니다.",
     "you": "나",
     "aboutListing": "매물: {title}",
     "readingIn": "{language}로 읽는 중",
@@ -898,7 +898,8 @@
       "too_long": "최대 48개월입니다.",
       "below_min": "집주인의 최소 계약 기간보다 짧습니다.",
       "above_max": "집주인의 최대 계약 기간보다 깁니다.",
-      "semester_not_accepted": "이 집주인은 한 학기 계약을 받지 않습니다."
+      "semester_not_accepted": "이 집주인은 한 학기 계약을 받지 않습니다.",
+      "unavailable": "해당 기간에는 입주할 수 없습니다."
     },
     "status": {
       "pending": "집주인 응답 대기",
@@ -933,7 +934,7 @@
     "listYourRoom": "방 내놓기",
     "footerTagline": "캠퍼스 근처 유학생을 위한 집 — 직거래, 각자의 언어로 채팅.",
     "universities": "시범 대학",
-    "demoNote": "해커톤 데모 프로젝트 — 샘플 데이터이며 실제 결제는 없습니다.",
+    "demoNote": "샘플 데이터입니다. 가상의 정보만 입력하세요. 실제 결제는 없습니다.",
     "columns": {
       "students": "학생",
       "landlords": "집주인",
@@ -983,7 +984,7 @@
       },
       "move": {
         "title": "안전하게 입주",
-        "text": "인증된 집주인, 학사 일정에 맞춘 계약 기간, 서류 체크리스트."
+        "text": "유학생을 위한 방 — 한 학기부터 졸업까지. 집주인과 직거래하고 각자의 언어로 채팅하세요."
       }
     },
     "rows": {
@@ -999,7 +1000,7 @@
       "comingSoon": "준비 중",
       "verified": {
         "title": "인증된 집주인",
-        "text": "집주인은 계약을 수락하기 전에 신원과 전화번호를 인증합니다."
+        "text": "인증된 집주인만"
       },
       "paperwork": {
         "title": "이중언어 계약 + 외국인등록 도움",
@@ -1007,7 +1008,7 @@
       },
       "deposit": {
         "title": "보증금 보호",
-        "text": "공인 파트너와 보증금 보호 서비스를 준비하고 있습니다."
+        "text": "데모 결제 — 실제 돈은 오가지 않습니다"
       }
     },
     "reviews": {
@@ -1049,5 +1050,14 @@
   "map": {
     "chooseHome": "방 {count}개 둘러보기…",
     "closePreview": "미리보기 닫기"
+  },
+  "account": {
+    "login": "로그인",
+    "logout": "로그아웃",
+    "password": "비밀번호",
+    "confirm": "이메일을 확인한 후 로그인하세요.",
+    "demo": "샘플 데이터입니다. 가상의 정보만 입력하세요. 실제 결제는 없습니다.",
+    "verify": "{domains} 학교 이메일로 인증 후 로그인하세요.",
+    "missing": "방을 찾을 수 없습니다"
   }
 }

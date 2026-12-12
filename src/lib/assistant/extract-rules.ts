@@ -1,13 +1,7 @@
 import { findAnchor } from "@/lib/domain/geo";
 import { findTermsInText } from "@/lib/domain/terms";
 import type { ForeignerFlag, RoomType } from "@/lib/domain/types";
-import {
-  EMPTY_PREFERENCES,
-  normalizePreferences,
-  type DealBreaker,
-  type MustHave,
-  type Preferences,
-} from "./schema";
+import { EMPTY_PREFERENCES, normalizePreferences, type DealBreaker, type MustHave, type Preferences } from "./schema";
 
 /**
  * Deterministic preference extraction — the fallback when no ANTHROPIC_API_KEY is set,
@@ -171,7 +165,9 @@ export function extractPreferencesByRules(text: string, today: string): Preferen
   const anchor = findAnchor(text);
   if (anchor) p.anchor = { anchorId: anchor.id, name: anchor.name };
 
-  const commute = text.match(/(?:within|under|less than|max(?:imum)?|up to|≤)\s*(\d{1,3})\s*(?:min|minutes|분)|(\d{1,3})\s*(?:min|minutes|분)\s*(?:commute|이내|안|by|from|to|max)/i);
+  const commute = text.match(
+    /(?:within|under|less than|max(?:imum)?|up to|≤)\s*(\d{1,3})\s*(?:min|minutes|분)|(\d{1,3})\s*(?:min|minutes|분)\s*(?:commute|이내|안|by|from|to|max)/i,
+  );
   if (commute) p.maxCommuteMinutes = Number(commute[1] ?? commute[2]);
 
   p.roomTypes = ROOM_PATTERNS.filter(([, re]) => re.test(text)).map(([t]) => t);
@@ -180,7 +176,8 @@ export function extractPreferencesByRules(text: string, today: string): Preferen
   const deal: DealBreaker[] = [];
   if (negatedMention(text, /반지하|semi[\s-]?basement|basement|banjiha|полуподвал|подвал/)) deal.push("semi_basement");
   if (negatedMention(text, /전세|jeonse/)) deal.push("jeonse");
-  if (negatedMention(text, /shar(?:ed|ing)\s*(?:bathroom|kitchen|facilities)|share[\s-]?house|쉐어|하숙|hasuk/)) deal.push("shared_facilities");
+  if (negatedMention(text, /shar(?:ed|ing)\s*(?:bathroom|kitchen|facilities)|share[\s-]?house|쉐어|하숙|hasuk/))
+    deal.push("shared_facilities");
   if (negatedMention(text, /noise|noisy|시끄|шум/)) deal.push("noisy");
   if (negatedMention(text, /north[\s-]?facing|북향/)) deal.push("north_facing");
   if (negatedMention(text, /mold|mould|곰팡이|плесен/)) deal.push("mold");
@@ -197,11 +194,14 @@ export function extractPreferencesByRules(text: string, today: string): Preferen
 
   const lease = text.match(/(\d{1,2})\s*(?:months?|개월|мес|oy)\b/i);
   if (lease) p.leaseMonths = Number(lease[1]);
+  else if (/semester|한\s*학기|一学期|семестр|semestr|học kỳ|улирал/i.test(text)) p.leaseMonths = 6;
+  else if (/one year|1 year|1년/i.test(text)) p.leaseMonths = 12;
 
   p.flags = FLAG_PATTERNS.filter(([, re]) => re.test(text)).map(([f]) => f);
 
-  const looksLikeQuestion =
-    /\?|^(what|how|why|is|are|can|should|explain|difference)\b|뭐|무엇|차이|어떻게|왜|что такое|как |nima/i.test(text.trim());
+  const looksLikeQuestion = /\?|^(what|how|why|is|are|can|should|explain|difference)\b|뭐|무엇|차이|어떻게|왜|что такое|как |nima/i.test(
+    text.trim(),
+  );
   if (looksLikeQuestion && (findTermsInText(text).length > 0 || /risk|safe|scam|위험|사기|риск/i.test(text))) {
     p.question = text.trim();
   }
