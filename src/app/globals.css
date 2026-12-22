@@ -8,6 +8,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --color-signal: var(--signal);
+  /* The night sky of the hero photo. Equals the dark background, so the hero has no edges there. */
+  --color-night: oklch(0.145 0.022 264);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: linear(0, 0.012, 0.05 2.8%, 0.21 6.6%, 0.68 15.5%, 0.88 20.6%, 1.01 26.5%, 1.055 32.5%, 1.057 38%, 1.012 55%, 0.998 68%, 1);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --font-mono: var(--font-geist-mono);
@@ -51,26 +56,30 @@
 }
 
 :root {
-  --background: oklch(0.977 0.008 80);
-  --foreground: oklch(0.21 0.02 260);
+  /* Second accent: commute lines and AI. Coral stays for actions. */
+  --signal: oklch(0.53 0.11 215);
+  --glass: oklch(1 0 0 / 72%);
+  --glow: transparent;
+  --background: oklch(0.978 0.004 255);
+  --foreground: oklch(0.2 0.03 262);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.02 260);
+  --card-foreground: oklch(0.2 0.03 262);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.02 260);
-  --primary: oklch(0.56 0.16 32);
+  --popover-foreground: oklch(0.2 0.03 262);
+  --primary: oklch(0.57 0.19 32);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.96 0.01 256);
   --secondary-foreground: oklch(0.3 0.06 256);
-  --muted: oklch(0.955 0.009 75);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.96 0.025 40);
+  --muted: oklch(0.95 0.007 255);
+  --muted-foreground: oklch(0.49 0.025 262);
+  --accent: oklch(0.955 0.028 35);
   --accent-foreground: oklch(0.42 0.13 32);
   --destructive: oklch(0.577 0.245 27.325);
   --success: oklch(0.55 0.13 160);
   --warning: oklch(0.62 0.14 70);
-  --border: oklch(0.92 0.006 256);
-  --input: oklch(0.9 0.008 256);
-  --ring: oklch(0.56 0.16 32);
+  --border: oklch(0.905 0.01 258);
+  --input: oklch(0.88 0.012 258);
+  --ring: oklch(0.57 0.19 32);
   --chart-1: oklch(0.52 0.17 256);
   --chart-2: oklch(0.6 0.12 200);
   --chart-3: oklch(0.55 0.13 160);
@@ -88,26 +97,29 @@
 }
 
 .dark {
-  --background: oklch(0.17 0.015 260);
+  --signal: oklch(0.84 0.13 200);
+  --glass: oklch(0.19 0.026 264 / 66%);
+  --glow: oklch(0.73 0.17 36 / 35%);
+  --background: oklch(0.145 0.022 264);
   --foreground: oklch(0.96 0.005 256);
-  --card: oklch(0.215 0.018 260);
+  --card: oklch(0.19 0.026 264);
   --card-foreground: oklch(0.96 0.005 256);
-  --popover: oklch(0.235 0.018 260);
+  --popover: oklch(0.21 0.028 264);
   --popover-foreground: oklch(0.96 0.005 256);
-  --primary: oklch(0.74 0.13 38);
-  --primary-foreground: oklch(0.17 0.03 260);
-  --secondary: oklch(0.27 0.02 260);
+  --primary: oklch(0.73 0.17 36);
+  --primary-foreground: oklch(0.16 0.04 30);
+  --secondary: oklch(0.26 0.03 264);
   --secondary-foreground: oklch(0.92 0.01 256);
-  --muted: oklch(0.26 0.015 260);
-  --muted-foreground: oklch(0.72 0.015 256);
-  --accent: oklch(0.3 0.04 35);
-  --accent-foreground: oklch(0.92 0.05 40);
+  --muted: oklch(0.245 0.026 264);
+  --muted-foreground: oklch(0.735 0.025 258);
+  --accent: oklch(0.29 0.055 32);
+  --accent-foreground: oklch(0.9 0.07 42);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.72 0.13 160);
   --warning: oklch(0.8 0.13 80);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.74 0.13 38);
+  --border: oklch(0.85 0.04 258 / 13%);
+  --input: oklch(0.85 0.04 258 / 18%);
+  --ring: oklch(0.73 0.17 36);
   --chart-1: oklch(0.7 0.14 256);
   --chart-2: oklch(0.72 0.1 200);
   --chart-3: oklch(0.72 0.13 160);
@@ -165,25 +177,163 @@
   scrollbar-width: none;
 }
 
-/* Scroll reveal: CSS scroll-driven animation, no JS. Skipped when unsupported or reduced motion is requested. */
+/* A faint street grid behind the top of every page. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--foreground) 5%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 70%);
+}
+
+@utility glass {
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+
+/* A light that follows the pointer along the edge. Position comes from the pointer listener in Providers. */
+@utility spotlight {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    padding: 1.5px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms var(--ease-smooth);
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--primary), var(--signal) 45%, transparent 75%);
+    mask:
+      linear-gradient(black, black) content-box exclude,
+      linear-gradient(black, black);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: 1;
+    }
+  }
+}
+
+/* Motion. Each animation has a still version for people who ask for reduced motion. */
 @keyframes reveal-up {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(36px) scale(0.985);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes ping-soft {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  40% {
+    transform: scale(1.35);
+  }
+}
+@keyframes sweep {
+  from {
+    transform: translateX(-100%);
   }
   to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(300%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* Staged entrance: set --i to the item's place in the order. */
+  .rise {
+    animation: rise 900ms var(--ease-smooth) both;
+    animation-delay: calc(var(--i, 0) * 90ms);
+  }
+  .route-draw {
+    animation: draw 1800ms var(--ease-smooth) 500ms both;
+  }
+  .route-dot {
+    animation: travel 4.5s ease-in-out 1.8s infinite both;
+  }
+  .ping-soft {
+    animation: ping-soft 2.4s ease-out infinite;
+  }
+  .pop {
+    animation: pop 420ms var(--ease-spring);
+  }
+  .sweep {
+    animation: sweep 1.4s ease-in-out infinite;
+  }
   @supports (animation-timeline: view()) {
     .reveal {
       animation: reveal-up linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 60%;
+      animation-range: entry 0% entry 55%;
+    }
+    .reveal-line {
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
     }
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-dot {
+    display: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The listing photo travels from its card into the detail page. */
+::view-transition-group(listing-photo) {
+  animation-duration: 480ms;
+  animation-timing-function: var(--ease-smooth);
+}
+::view-transition-old(listing-photo),
+::view-transition-new(listing-photo) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: 1.75rem;
 }
 
 /* Compact, unobtrusive map credit (required by the OpenStreetMap tile licence). */

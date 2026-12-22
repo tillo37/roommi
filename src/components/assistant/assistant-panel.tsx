@@ -4,7 +4,7 @@ import { sizedPhoto } from "@/lib/photo-url";
 import { AlertTriangle, ArrowUp, BookOpen, Check, RefreshCw, Sparkles, TrainFront } from "lucide-react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import type { Preferences } from "@/lib/assistant/schema";
@@ -207,7 +207,7 @@ export function AssistantPanel() {
     <div className="mx-auto flex max-w-2xl flex-col gap-4 pb-4">
       <header className="space-y-2">
         <h1 className="flex items-center gap-2 font-heading text-2xl font-bold">
-          <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
+          <span className="grid size-9 place-items-center rounded-xl bg-signal/15 text-signal">
             <Sparkles className="size-5" aria-hidden />
           </span>
           {t("title")}
@@ -217,12 +217,12 @@ export function AssistantPanel() {
 
       {turns.length === 0 && (
         <ul className="space-y-2">
-          {examples.map((ex) => (
-            <li key={ex}>
+          {examples.map((ex, i) => (
+            <li key={ex} className="rise" style={{ "--i": i + 1 } as CSSProperties}>
               <button
                 type="button"
                 onClick={() => send(ex)}
-                className="w-full rounded-2xl border bg-card p-3.5 text-left text-sm transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="spotlight glass relative w-full rounded-2xl border p-4 text-left text-sm transition-[scale] duration-200 ease-smooth active:scale-[0.98] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 “{ex}”
               </button>
@@ -244,7 +244,9 @@ export function AssistantPanel() {
         )}
         {loading && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <RefreshCw className="size-4 animate-spin" aria-hidden />
+            <span aria-hidden className="relative h-0.5 w-16 overflow-hidden rounded-full bg-foreground/15">
+              <span className="sweep absolute inset-y-0 left-0 w-1/3 rounded-full bg-gradient-to-r from-primary to-signal" />
+            </span>
             {t("thinking")}
           </p>
         )}
@@ -285,7 +287,7 @@ export function AssistantPanel() {
         className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 md:bottom-5"
       >
         <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-gradient-to-t from-background to-transparent" />
-        <div className="rounded-3xl border border-foreground/15 bg-card p-2 shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.25)] transition-[border-color,box-shadow] focus-within:border-primary/60 focus-within:ring-4 focus-within:ring-primary/15 dark:border-white/15 dark:bg-muted dark:shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)]">
+        <div className="rounded-3xl border border-foreground/15 bg-card p-2 shadow-[0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-16px_rgb(0_0_0/0.25)] transition-[border-color,box-shadow] duration-300 focus-within:border-signal/60 focus-within:ring-4 focus-within:ring-signal/15 dark:border-white/15 dark:shadow-[0_16px_40px_-12px_rgb(0_0_0/0.7)]">
           <label htmlFor="assistant-input" className="sr-only">
             {t("inputLabel")}
           </label>
@@ -305,7 +307,7 @@ export function AssistantPanel() {
             className="max-h-40 min-h-14 resize-none border-0 bg-transparent px-3 pt-2 text-base shadow-none focus-visible:border-0 focus-visible:ring-0 dark:bg-transparent"
           />
           <div className="flex items-center justify-between gap-2 px-1 pt-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-accent-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-signal/12 px-3 py-1.5 text-xs font-semibold text-signal">
               <Sparkles className="size-3.5" aria-hidden />
               {t("composerChip")}
             </span>

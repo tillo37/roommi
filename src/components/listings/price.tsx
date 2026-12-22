@@ -9,18 +9,18 @@ export function PriceHeadline({ listing, className }: { listing: Listing; classN
   const t = useTranslations("common");
   const isJeonse = listing.monthlyRent === 0;
   return (
-    <p className={cn("flex flex-wrap items-baseline gap-x-1.5 font-heading", className)}>
+    <p className={cn("flex flex-wrap items-baseline gap-x-1.5", className)}>
       {isJeonse ? (
         <>
           <Term k="jeonse" className="text-sm font-medium text-muted-foreground">
             {t("jeonse")}
           </Term>
-          <span className="text-xl font-bold tracking-tight">{formatWon(listing.deposit)}</span>
+          <span className="font-heading text-lg font-semibold tracking-tight">{formatWon(listing.deposit)}</span>
         </>
       ) : (
         <>
           <span className="text-sm font-medium text-muted-foreground">{t("monthlyTotal")}</span>
-          <span className="text-xl font-bold tracking-tight">{formatWon(monthlyTotal(listing))}</span>
+          <span className="font-heading text-lg font-semibold tracking-tight">{formatWon(monthlyTotal(listing))}</span>
           <span className="text-sm text-muted-foreground">{t("perMonth")}</span>
         </>
       )}

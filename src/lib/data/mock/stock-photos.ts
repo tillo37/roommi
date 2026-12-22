@@ -48,7 +48,8 @@ export const CITY_PHOTOS: StockPhoto[] = [
   p("QupbhLRtQiw", "1646316861452-9ac81aa6b504", "Daesun Kim"),
 ];
 
-export const HERO_PHOTO = CITY_PHOTOS[0];
+/** Songdo at night. Its dark sky blends into the page. */
+export const HERO_PHOTO = CITY_PHOTOS[1];
 
 export function unsplashPage(id: string): string {
   return `https://unsplash.com/photos/${id}`;

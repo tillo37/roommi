@@ -1,12 +1,14 @@
-import { BadgeCheck, Building2, CalendarCheck, Footprints, MapPin, Ruler, TrainFront } from "lucide-react";
+import { BadgeCheck, Building2, CalendarCheck, MapPin, Ruler } from "lucide-react";
 import { photoSrcSet, sizedPhoto } from "@/lib/photo-url";
 import { SearchLink as Link } from "@/components/listings/search-link";
 import { useTranslations } from "next-intl";
 import { m2ToPyeong } from "@/lib/domain/money";
 import type { Listing } from "@/lib/domain/types";
+import { CommuteLine } from "./commute-line";
 import { CompareToggle } from "./compare-toggle";
 import { FavoriteButton } from "./favorite-button";
 import { FlagBadges } from "./flag-badges";
+import { PhotoMorphCard } from "./photo-morph";
 import { PriceHeadline, PriceSub } from "./price";
 
 export interface CardCommute {
@@ -35,58 +37,57 @@ export function ListingCard({
   const t = useTranslations();
   const cover = listing.photos[0];
   return (
-    <article className="group relative flex h-full flex-col rounded-3xl bg-card p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-black/5 transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_22px_44px_-18px_rgb(0_0_0/0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:ring-white/10">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
-        <Link href={`/listings/${listing.id}${suffix}`} tabIndex={-1} aria-hidden>
-          {cover && (
-            // eslint-disable-next-line @next/next/no-img-element -- remote stock photos / storage URLs, sized via srcset
-            <img
-              src={sizedPhoto(cover.url, 640)}
-              srcSet={photoSrcSet(cover.url, [400, 640, 960])}
-              sizes="(min-width: 1280px) 24vw, (min-width: 640px) 45vw, 80vw"
-              alt=""
-              loading={priority ? "eager" : "lazy"}
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-            />
-          )}
-        </Link>
-        <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur">
-          {t(`roomType.${listing.roomType}`)}
-        </span>
-        {listing.landlordVerified && (
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-            <BadgeCheck className="size-3.5 text-emerald-300" aria-hidden />
-            {t("listing.verifiedLandlord")}
+    <PhotoMorphCard
+      id={listing.id}
+      src={cover ? sizedPhoto(cover.url, 640) : ""}
+      className="spotlight group relative flex h-full flex-col rounded-[1.75rem] bg-card p-2 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_8px_24px_-12px_rgb(0_0_0/0.12)] ring-1 ring-foreground/8 transition-[box-shadow,translate] duration-500 ease-smooth hover:-translate-y-1.5 hover:shadow-[0_2px_4px_rgb(0_0_0/0.05),0_28px_56px_-20px_rgb(0_0_0/0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      photo={
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-muted">
+          <Link href={`/listings/${listing.id}${suffix}`} tabIndex={-1} aria-hidden>
+            {cover && (
+              // eslint-disable-next-line @next/next/no-img-element -- remote stock photos / storage URLs, sized via srcset
+              <img
+                src={sizedPhoto(cover.url, 640)}
+                srcSet={photoSrcSet(cover.url, [400, 640, 960])}
+                sizes="(min-width: 1280px) 24vw, (min-width: 640px) 45vw, 80vw"
+                alt=""
+                loading={priority ? "eager" : "lazy"}
+                className="size-full object-cover transition-transform duration-[900ms] ease-smooth group-hover:scale-[1.06] motion-reduce:transition-none"
+              />
+            )}
+          </Link>
+          <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur">
+            {t(`roomType.${listing.roomType}`)}
           </span>
-        )}
-        <FavoriteButton listingId={listing.id} initial={saved} className="absolute top-2 right-2 z-10" />
-      </div>
+          {listing.landlordVerified && (
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+              <BadgeCheck className="size-3.5 text-emerald-300" aria-hidden />
+              {t("listing.verifiedLandlord")}
+            </span>
+          )}
+          <FavoriteButton listingId={listing.id} initial={saved} className="absolute top-2 right-2 z-10" />
+        </div>
+      }
+    >
       <div className="flex flex-1 flex-col gap-2 px-2.5 pt-3 pb-2">
         <div className="relative z-10 flex flex-col gap-1">
           <PriceHeadline listing={listing} />
           <PriceSub listing={listing} />
         </div>
-        {(commute || fits) && (
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold">
-            {commute && (
-              <span className="inline-flex items-center gap-1 text-primary">
-                {commute.mode === "walk" ? (
-                  <Footprints className="size-3.5" aria-hidden />
-                ) : (
-                  <TrainFront className="size-3.5" aria-hidden />
-                )}
-                {t(commute.mode === "walk" ? "listing.commuteWalk" : "listing.commuteTransit", {
-                  minutes: commute.minutes,
-                  campus: commute.campus,
-                })}
-              </span>
-            )}
-            {fits && (
-              <span className="inline-flex items-center gap-1 text-success">
-                <CalendarCheck className="size-3.5" aria-hidden />
-                {t("listing.fitsDates")}
-              </span>
-            )}
+        {commute && (
+          <CommuteLine
+            minutes={commute.minutes}
+            mode={commute.mode}
+            label={t(commute.mode === "walk" ? "listing.commuteWalk" : "listing.commuteTransit", {
+              minutes: commute.minutes,
+              campus: commute.campus,
+            })}
+          />
+        )}
+        {fits && (
+          <p className="inline-flex items-center gap-1 text-xs font-semibold text-success">
+            <CalendarCheck className="size-3.5" aria-hidden />
+            {t("listing.fitsDates")}
           </p>
         )}
         <h3 className="line-clamp-1 text-[15px] leading-snug font-semibold">
@@ -126,7 +127,7 @@ export function ListingCard({
           <CompareToggle listingId={listing.id} className="relative z-10 shrink-0" />
         </div>
       </div>
-    </article>
+    </PhotoMorphCard>
   );
 }
 

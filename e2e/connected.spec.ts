@@ -32,7 +32,8 @@ test("local connected flow uses separate accounts, Storage, messages and lease d
   await student.locator("main button[type=submit]").click();
   await student.waitForURL("**/profile");
   await student.goto(href!);
-  await expect(student.locator("article h1")).toHaveText(title);
+  // By role, because a hidden copy of the page can exist for a moment while it streams in.
+  await expect(student.getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(student.locator("article img").first()).toHaveAttribute("src", /storage\/v1/);
   // Keep the subscription open while dropping a single notification.
   // The receiving tab must still catch up without a manual refresh.

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Unbounded } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
@@ -7,8 +7,12 @@ import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { Providers } from "@/components/layout/providers";
 
-/** Display face for headings (Latin + Vietnamese); Korean/Cyrillic glyphs fall back to Pretendard. */
-const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext", "vietnamese"], variable: "--font-display", display: "swap" });
+/** Display face for headings in Latin, Vietnamese and Cyrillic. Korean and Chinese fall back to Pretendard. */
+const display = Unbounded({
+  subsets: ["latin", "latin-ext", "vietnamese", "cyrillic", "cyrillic-ext"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -26,8 +30,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf7f2" },
-    { media: "(prefers-color-scheme: dark)", color: "#141821" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f8fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#070b16" },
   ],
 };
 

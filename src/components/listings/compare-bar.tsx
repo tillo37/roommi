@@ -14,7 +14,7 @@ export function CompareBar() {
   if (!ids.length) return null;
   return (
     <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-6">
-      <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl border bg-card/95 p-2 pl-4 shadow-lg backdrop-blur">
+      <div className="mx-auto flex max-w-md items-center gap-2 rounded-2xl rise glass border p-2 pl-4 shadow-2xl">
         <Columns3 className="size-5 text-primary" aria-hidden />
         <p className="flex-1 text-sm font-medium" aria-live="polite">
           {t("compareSelected", { count: ids.length })}

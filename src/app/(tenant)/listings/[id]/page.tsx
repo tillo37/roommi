@@ -8,13 +8,11 @@ import {
   Cigarette,
   CalendarCheck,
   Clock,
-  Footprints,
   GraduationCap,
   MapPin,
   MessageCircle,
   PawPrint,
   Ruler,
-  TrainFront,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,6 +25,8 @@ import { ChecklistCard } from "@/components/listings/checklist-card";
 import { CompareToggle } from "@/components/listings/compare-toggle";
 import { FavoriteButton } from "@/components/listings/favorite-button";
 import { FlagBadges } from "@/components/listings/flag-badges";
+import { CommuteLine } from "@/components/listings/commute-line";
+import { PhotoMorphTarget } from "@/components/listings/photo-morph";
 import { PhotoGallery } from "@/components/listings/photo-gallery";
 import { MoneyWithHint } from "@/components/listings/price";
 import { LeaseRequestDialog } from "@/components/lease/lease-request-dialog";
@@ -118,7 +118,9 @@ export default async function ListingPage({ params, searchParams }: Props) {
         </div>
       </div>
 
-      <PhotoGallery photos={listing.photos} videoUrl={listing.videoUrl} title={listing.title} />
+      <PhotoMorphTarget id={listing.id}>
+        <PhotoGallery photos={listing.photos} videoUrl={listing.videoUrl} title={listing.title} />
+      </PhotoMorphTarget>
 
       <header className="space-y-2">
         <p className="text-sm font-semibold text-primary">
@@ -134,23 +136,20 @@ export default async function ListingPage({ params, searchParams }: Props) {
       </header>
 
       {(commute || fit) && (
-        <section aria-labelledby="studies" className="space-y-2 rounded-3xl border border-primary/20 bg-accent/40 p-4">
+        <section aria-labelledby="studies" className="space-y-3 rounded-3xl border border-signal/25 bg-signal/5 p-5">
           <h2 id="studies" className="flex items-center gap-2 text-sm font-bold">
-            <GraduationCap className="size-4.5 text-primary" aria-hidden />
+            <GraduationCap className="size-4.5 text-signal" aria-hidden />
             {t("listing.forYourStudies")}
           </h2>
           {commute && ctx.campus && (
-            <p className="flex items-center gap-2 text-sm">
-              {commute.mode === "walk" ? (
-                <Footprints className="size-4 text-primary" aria-hidden />
-              ) : (
-                <TrainFront className="size-4 text-primary" aria-hidden />
-              )}
-              {t(commute.mode === "walk" ? "listing.commuteWalk" : "listing.commuteTransit", {
+            <CommuteLine
+              minutes={commute.minutes}
+              mode={commute.mode}
+              label={t(commute.mode === "walk" ? "listing.commuteWalk" : "listing.commuteTransit", {
                 minutes: commute.minutes,
                 campus: universityName(ctx.campus, locale),
               })}
-            </p>
+            />
           )}
           {fit && (
             <div className="space-y-1 text-sm">
@@ -384,7 +383,7 @@ export default async function ListingPage({ params, searchParams }: Props) {
 
       {/* Sticky action bar (thumb zone) */}
       {!isOwner && user.role === "tenant" && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 p-3 backdrop-blur md:bottom-0">
+        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] glass z-30 border-t p-3 md:bottom-0">
           <div className="mx-auto flex max-w-3xl gap-2 [&>button]:min-w-0 [&>button]:h-auto [&>button]:whitespace-normal [&>button]:text-sm [&>button]:leading-tight [&>button]:[overflow-wrap:anywhere] max-sm:[&>button>svg]:hidden">
             <form action={startChat}>
               <Button

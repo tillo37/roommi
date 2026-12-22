@@ -15,7 +15,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
   const t = await getTranslations("shell");
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-lg supports-[backdrop-filter]:bg-background/70">
+      <header className="glass sticky top-0 z-30 border-b">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 md:px-10">
           <Logo />
           <DesktopNav />

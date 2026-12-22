@@ -120,7 +120,13 @@ export function PhotoGallery({ photos, videoUrl, title }: { photos: ListingPhoto
       </button>
       <div className="pointer-events-none absolute inset-x-0 bottom-1 flex justify-center gap-1.5" aria-hidden>
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={cn("h-1.5 rounded-full bg-white/70 transition-all", i === index ? "w-5 bg-white" : "w-1.5")} />
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 rounded-full bg-white/70 transition-[width,background-color] duration-300 ease-smooth",
+              i === index ? "w-5 bg-white" : "w-1.5",
+            )}
+          />
         ))}
       </div>
     </section>

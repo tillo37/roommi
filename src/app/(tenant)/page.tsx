@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
 import { HomeHero } from "@/components/home/home-hero";
 import { HowItWorks } from "@/components/home/how-it-works";
@@ -21,7 +22,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
   if (Object.keys(sp).length === 0) {
     const { rows, campuses, campusId, favorites } = await loadHomeRows();
     return (
-      <div className="space-y-10 md:space-y-14">
+      <div className="space-y-14 md:space-y-20">
         <HomeHero campuses={campuses} campusId={campusId} />
         <HowItWorks />
         {rows.map((row) => (
@@ -64,9 +65,9 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
 
       <Link
         href="/assistant"
-        className="flex items-center gap-3 rounded-2xl border border-primary/20 bg-accent/60 p-3.5 text-sm font-medium text-accent-foreground transition-colors hover:bg-accent"
+        className="flex items-center gap-3 spotlight glass relative rounded-2xl border p-3.5 text-sm font-medium transition-[scale] duration-200 ease-smooth active:scale-[0.99]"
       >
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-signal/15 text-signal">
           <Sparkles className="size-4.5" aria-hidden />
         </span>
         {t("explore.askAssistant")}
@@ -83,7 +84,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((r, i) => (
-            <li key={r.listing.id}>
+            <li key={r.listing.id} className="rise" style={{ "--i": Math.min(i, 8) } as CSSProperties}>
               <ListingCard
                 listing={r.listing}
                 saved={favorites.has(r.listing.id)}

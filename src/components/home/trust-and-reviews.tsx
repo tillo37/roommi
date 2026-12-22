@@ -12,13 +12,13 @@ const REVIEWS = ["r1", "r2", "r3"] as const;
 export async function TrustSection() {
   const t = await getTranslations("home.trust");
   return (
-    <section aria-labelledby="trust-title" className="reveal space-y-4 rounded-3xl border bg-card p-5 shadow-xs md:p-8">
+    <section aria-labelledby="trust-title" className="reveal space-y-4">
       <h2 id="trust-title" className="font-heading text-xl font-bold md:text-2xl">
         {t("title")}
       </h2>
       <ul className="grid gap-3 sm:grid-cols-3">
         {BENEFITS.map(({ key, Icon, soon }) => (
-          <li key={key} className="rounded-2xl bg-background p-5">
+          <li key={key} className="spotlight glass relative rounded-3xl border p-5">
             <div className="flex items-center justify-between gap-2">
               <span className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden />
@@ -48,7 +48,7 @@ export async function SampleReviews() {
       </div>
       <ul className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2">
         {REVIEWS.map((key) => (
-          <li key={key} className="w-[80%] shrink-0 snap-start rounded-2xl border bg-card p-5 shadow-xs sm:w-[45%] lg:w-[32%]">
+          <li key={key} className="w-[80%] shrink-0 snap-start glass rounded-3xl border p-5 sm:w-[45%] lg:w-[32%]">
             <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
               {t("sample")}
             </span>
