@@ -48,5 +48,5 @@ export async function authenticate(data: FormData) {
   if (result.error) redirect("/login?error=1");
   if (!result.data.session) redirect("/login?confirm=1");
   const user = await getCurrentUser();
-  redirect(user.role === "landlord" ? "/landlord" : intent === "register" ? "/profile/student" : "/");
+  redirect(user.role === "admin" ? "/admin" : user.role === "landlord" ? "/landlord" : intent === "register" ? "/profile/student" : "/");
 }

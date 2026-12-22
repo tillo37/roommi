@@ -63,6 +63,7 @@ export default async function ProfilePage() {
     { href: "/leases", label: t("profile.myLeases"), icon: FileText },
     { href: "/moving", label: t("profile.moving"), icon: Truck },
     ...(user.role === "landlord" ? [{ href: "/landlord", label: t("profile.landlordDashboard"), icon: LayoutDashboard }] : []),
+    ...(user.role === "admin" ? [{ href: "/admin", label: t("profile.adminDashboard"), icon: LayoutDashboard }] : []),
   ];
 
   return (
@@ -206,7 +207,7 @@ export default async function ProfilePage() {
             <UserPlus className="size-4" aria-hidden />
             {t("profile.newAccount")}
           </Link>
-          {(["tenant", "landlord"] as const).map((role) => (
+          {(["tenant", "landlord", "admin"] as const).map((role) => (
             <div key={role} className="space-y-2">
               <p className="text-xs font-semibold text-muted-foreground uppercase">{t(`profile.${role}`)}</p>
               <div className="grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
@@ -214,7 +215,7 @@ export default async function ProfilePage() {
                   .filter(
                     (p) =>
                       p.role === role &&
-                      (p.id === DEMO_TENANT_ID || p.role === "landlord" || !seedProfiles.some((seed) => seed.id === p.id)),
+                      (p.id === DEMO_TENANT_ID || p.role !== "tenant" || !seedProfiles.some((seed) => seed.id === p.id)),
                   )
                   .map((p) => (
                     <form key={p.id} action={switchDemoUser.bind(null, p.id)}>

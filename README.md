@@ -21,6 +21,8 @@ pnpm dev
 
 Open [the public demo](https://roommi-one.vercel.app) or [Roommi locally](http://localhost:3000). Select **Incheon National University**, next March and **One semester**. Compare the first two homes, open the furnished officetel next to INU and request a lease. Under **Profile → Demo account**, choose **김민수**. Open **요청** and accept the request from Aziz. Switch back to **Aziz Karimov** and open **Profile → My leases** to see the schedule.
 
+To see the admin area, open `/admin` and choose **Open as demo admin**, or switch to the admin under **Profile → Demo account**.
+
 Use fictional data only. Reset the sample account from Profile. A one-hour browser cookie keeps up to eight sample lease requests and their decisions available across server changes. It excludes names and free-text messages. Other sample activity is held in memory per visitor and can disappear if the server changes or restarts. Reset clears the demo cookies and the comparison selection.
 
 ## What works
@@ -33,6 +35,7 @@ Use fictional data only. Reset the sample account from Profile. A one-hour brows
 | Chat | Polling and curated replies | Realtime updates with polling fallback |
 | University verification | Sample badges | Confirmed account email matched to the chosen university's domains |
 | Rent and deposits | Simulated payments and move-out workflow | Read-only schedule. No payment processing or escrow |
+| Admin | Overview, listing moderation, landlord verification and a read-only request list | Same pages. Access is checked again in Postgres |
 | Moving | Estimate and sample request | Saved quote requests. No forwarding to movers |
 
 The seven UI languages are English, Korean, Vietnamese, Chinese, Uzbek, Mongolian and Russian. [Translation review](docs/i18n-review.md) tracks remaining native review. Chat supports Japanese too. The assistant can extract preferences and rank homes offline. Free-text translation and generative explanations require a configured model. Commutes use distance estimates. Newly created homes use approximate neighborhood coordinates.
@@ -56,7 +59,14 @@ flowchart LR
 1. Start Docker and run `pnpm dlx supabase@3.6.0 start` from the repo root. Apply new migrations to an existing local stack with `pnpm dlx supabase@3.6.0 migration up --local`. The project uses ports 56320–56324 to coexist with other local stacks.
 2. Copy the settings from [.env.example](.env.example) into your local environment. Set `DATA_BACKEND=supabase`, `NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:56321` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to your local publishable or anon key. Use values from the same stack. Rebuild after changing public variables.
 3. Start the app. Register a landlord and publish a home with a photo. In a second browser, register a student and complete the student profile. Migrations populate universities. The browser test creates its own listings and accounts.
-4. To stop the local stack, run `pnpm dlx supabase@3.6.0 stop`. To regenerate types, run `pnpm dlx supabase@3.6.0 gen types typescript --local > src/lib/data/supabase/database.types.ts` and format the generated file.
+4. To use the admin area, register an account, then appoint it in the SQL editor and open `/admin`. The app has no way to grant this role.
+
+   ```sql
+   update public.profiles set role = 'admin'
+   where id = (select id from auth.users where email = 'you@example.org');
+   ```
+
+5. To stop the local stack, run `pnpm dlx supabase@3.6.0 stop`. To regenerate types, run `pnpm dlx supabase@3.6.0 gen types typescript --local > src/lib/data/supabase/database.types.ts` and format the generated file.
 
 For hosted use, review all migrations against the target schema and existing lease data first. Set the site URL, configure email confirmation and add the allowed callback URL in Auth. Google requires provider credentials, `SITE_URL`, the site’s `/auth/callback` redirect and `ENABLE_GOOGLE=true`. Enable email confirmation before relying on university badges. The local test configuration automatically confirms test addresses. Public listing media is intended for public room photos only.
 

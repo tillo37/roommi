@@ -140,6 +140,8 @@ export interface Listing {
   id: string;
   ownerId: string;
   status: ListingStatus;
+  /** Hidden by an admin. The owner can't publish it again until an admin restores it. */
+  suspended: boolean;
   title: string;
   description: string;
   roomType: RoomType;

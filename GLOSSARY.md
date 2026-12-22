@@ -43,3 +43,9 @@ agreed, return in progress), *refunded*, or *disputed*.
 
 **Move-out report** — the condition checklist with photos that both the Tenant and the Landlord confirm
 before the Deposit is returned. Disagreement opens a **Dispute**, whose evidence forms a timeline.
+
+**Admin** — a member of the Roommi team. Sees accounts, Listings and Lease requests across the platform,
+but not messages, email addresses, budgets or visa details.
+
+**Hidden listing** — a published Listing an Admin has taken down. The Landlord can't publish it again until
+an Admin restores it.

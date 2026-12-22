@@ -1,3 +1,4 @@
+import type { AdminSnapshot } from "@/lib/domain/admin";
 import type { DeclineReason, LeaseRequestAction, TermType } from "@/lib/domain/lease-request";
 import type {
   Conversation,
@@ -48,7 +49,7 @@ export interface ListingFilter {
 /** `commute_asc` is applied by the campus-search layer (needs a campus), the repository treats it as newest. */
 export type ListingSort = "newest" | "rent_asc" | "deposit_asc" | "total_asc" | "size_desc" | "commute_asc";
 
-export type NewListingInput = Omit<Listing, "id" | "ownerId" | "createdAt" | "photos" | "lat" | "lng" | "landlordVerified"> & {
+export type NewListingInput = Omit<Listing, "id" | "ownerId" | "createdAt" | "photos" | "lat" | "lng" | "landlordVerified" | "suspended"> & {
   lat?: number;
   lng?: number;
   photoUrls: string[];
@@ -148,6 +149,12 @@ export interface Repository {
   createMovingRequest(input: Omit<MovingRequest, "id" | "createdAt" | "status">): Promise<MovingRequest>;
   listMovingRequests(tenantId: string): Promise<MovingRequest[]>;
   cancelMovingRequest(tenantId: string, id: string): Promise<MovingRequest>;
+
+  // Admin. Every method rejects a caller who isn't an admin.
+  getAdminSnapshot(adminId: string): Promise<AdminSnapshot>;
+  /** Hides a published listing, or publishes a hidden one again. */
+  setListingSuspended(adminId: string, listingId: string, suspended: boolean): Promise<void>;
+  setLandlordVerified(adminId: string, landlordId: string, verified: boolean): Promise<void>;
 }
 
 export class NotAuthorizedError extends Error {

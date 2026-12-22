@@ -207,6 +207,10 @@ export function createMockRepository(yearShift = 0): MockRepository {
     }
   }
 
+  function assertAdmin(userId: string) {
+    if (s.profiles.get(userId)?.role !== "admin") throw new NotAuthorizedError();
+  }
+
   const isParticipant = (c: { tenantId: string; landlordId: string }, userId: string) => c.tenantId === userId || c.landlordId === userId;
 
   function assertAvailable(listingId: string, start: string, end: string) {
@@ -313,6 +317,7 @@ export function createMockRepository(yearShift = 0): MockRepository {
         ...rest,
         id,
         ownerId,
+        suspended: false,
         district,
         landlordVerified: owner.identityVerified,
         lat: input.lat ?? base.lat + (Math.random() - 0.5) * 0.01,
@@ -331,6 +336,7 @@ export function createMockRepository(yearShift = 0): MockRepository {
       const l = s.listings.get(listingId);
       if (!l) throw new NotFoundError("Listing not found");
       if (l.ownerId !== ownerId) throw new NotAuthorizedError();
+      if (l.suspended && status !== l.status) throw new ValidationError("not_allowed");
       l.status = status;
       return clone(l);
     },
@@ -596,6 +602,69 @@ export function createMockRepository(yearShift = 0): MockRepository {
       if (req.tenantId !== tenantId) throw new NotAuthorizedError();
       req.status = "cancelled";
       return clone(req);
+    },
+
+    async getAdminSnapshot(adminId) {
+      assertAdmin(adminId);
+      const today = todayIso();
+      const newest = (a: { createdAt: string }, b: { createdAt: string }) => b.createdAt.localeCompare(a.createdAt);
+      return {
+        accounts: [...s.profiles.values()].sort(newest).map((p) => {
+          const student = s.studentProfiles.get(p.id);
+          return {
+            id: p.id,
+            role: p.role,
+            displayName: p.displayName,
+            identityVerified: p.identityVerified,
+            createdAt: p.createdAt,
+            universityId: student?.universityId ?? null,
+            degreeLevel: student?.degreeLevel ?? null,
+            nationality: student?.nationality ?? null,
+            studentVerified: student?.verification.status === "verified",
+          };
+        }),
+        listings: [...s.listings.values()].sort(newest).map((l) => ({
+          id: l.id,
+          ownerId: l.ownerId,
+          title: l.title,
+          areaLabel: l.areaLabel,
+          roomType: l.roomType,
+          status: l.status,
+          suspended: l.suspended,
+          deposit: l.deposit,
+          monthlyRent: l.monthlyRent,
+          maintenanceFee: l.maintenanceFee,
+          createdAt: l.createdAt,
+        })),
+        requests: [...s.leaseRequests.values()].sort(newest).map((r) => ({
+          id: r.id,
+          listingId: r.listingId,
+          tenantId: r.tenantId,
+          landlordId: r.landlordId,
+          termType: r.termType,
+          months: r.months,
+          moveIn: r.moveIn,
+          status: r.status,
+          createdAt: r.createdAt,
+          decidedAt: r.decidedAt ?? null,
+        })),
+        activeLeases: [...s.leases.values()].filter((l) => l.status === "active" && l.endDate >= today).length,
+        pendingViewings: [...s.viewingRequests.values()].filter((v) => v.status === "pending").length,
+      };
+    },
+    async setListingSuspended(adminId, listingId, suspended) {
+      assertAdmin(adminId);
+      const l = s.listings.get(listingId);
+      if (!l || l.suspended === suspended || (suspended && l.status !== "published")) throw new ValidationError("invalid_transition");
+      l.suspended = suspended;
+      l.status = suspended ? "archived" : "published";
+    },
+    async setLandlordVerified(adminId, landlordId, verified) {
+      assertAdmin(adminId);
+      const p = s.profiles.get(landlordId);
+      if (p?.role !== "landlord") throw new ValidationError("invalid");
+      p.identityVerified = verified;
+      for (const l of s.listings.values()) if (l.ownerId === landlordId) l.landlordVerified = verified;
     },
   } satisfies Repository;
   return repo;

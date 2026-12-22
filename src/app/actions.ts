@@ -20,14 +20,14 @@ const YEAR = 60 * 60 * 24 * 365;
 // ── Session / settings ────────────────────────────────────────────────
 
 export async function switchDemoUser(userId: string): Promise<void> {
-  if (isConnected || !/^(ll-|t-)/.test(userId)) return;
+  if (isConnected || !/^(ll-|t-|admin-)/.test(userId)) return;
   const profile = await (await getRepository()).getProfile(userId);
-  if (!profile || profile.role === "admin") return;
+  if (!profile) return;
   const store = await cookies();
   store.set(USER_COOKIE, profile.id, { path: "/", maxAge: YEAR, sameSite: "lax" });
   // Let the locale follow the role default (landlords → Korean) unless explicitly chosen later.
   store.delete(LOCALE_COOKIE);
-  redirect(profile.role === "landlord" ? "/landlord" : "/");
+  redirect(profile.role === "admin" ? "/admin" : profile.role === "landlord" ? "/landlord" : "/");
 }
 
 export async function setUiLocale(locale: string): Promise<void> {

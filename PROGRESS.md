@@ -9,6 +9,7 @@ Updated 13 December 2026. The [README](README.md) covers setup. The [case study]
 - [x] Add a connected path with Supabase Auth, private student data, listing photos, favorites, chat and lease requests. Limit data access to relevant accounts.
 - [x] Decide competing requests in a Postgres transaction. Protect active leases against overlap and schedule one installment per rental period.
 - [x] Apply common search constraints to the assistant and search results. Provide offline matching and cap optional model calls.
+- [x] Add an admin area at `/admin` with platform numbers, listing moderation, landlord verification and a read-only list of lease requests. The concierge lead form and lead tracking from the plan are not built.
 - [x] Add browser tests for the two roles, seven UI languages, four phone widths, comparison and reset. Run the database and browser suites in CI.
 - [x] Record a [mobile walkthrough](docs/media/walkthrough.mp4) and document the project with screenshots and architecture diagrams.
 

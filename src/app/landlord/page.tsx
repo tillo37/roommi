@@ -162,10 +162,10 @@ export default async function LandlordDashboard() {
                     {l.monthlyRent ? `₩${formatManwon(l.deposit)} / ₩${formatManwon(l.monthlyRent)}` : `전세 ₩${formatManwon(l.deposit)}`}
                   </p>
                   <span className={cn("text-xs font-semibold", l.status === "published" ? "text-success" : "text-muted-foreground")}>
-                    {t(`landlord.status.${l.status}`)}
+                    {l.suspended ? t("admin.hidden") : t(`landlord.status.${l.status}`)}
                   </span>
                 </div>
-                <ListingStatusToggle listingId={l.id} status={l.status} />
+                {!l.suspended && <ListingStatusToggle listingId={l.id} status={l.status} />}
               </li>
             ))}
           </ul>

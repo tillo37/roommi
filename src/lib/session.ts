@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { isConnected } from "./backend";
 import { serverClient } from "./data/supabase/client";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import "server-only";
 import { cookies } from "next/headers";
 import { getRepository } from "@/lib/data";
@@ -38,3 +38,10 @@ export const getCurrentUser = cache(async (): Promise<Profile> => {
   if (!profile) throw new Error("Account profile unavailable");
   return profile;
 });
+
+/** For every admin page and action. The layout alone isn't enough: it doesn't run again on client navigation. */
+export async function requireAdmin(): Promise<Profile> {
+  const user = await getCurrentUser();
+  if (user.role !== "admin") notFound();
+  return user;
+}

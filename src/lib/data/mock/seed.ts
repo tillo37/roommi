@@ -230,6 +230,7 @@ export const seedListings: Listing[] = rows.map((r, i) => {
     id: r.id,
     ownerId: r.owner,
     status: "published",
+    suspended: false,
     title: r.title,
     description: r.desc,
     roomType: r.type,
@@ -385,13 +386,15 @@ export const seedFavorites: Array<{ userId: string; listingId: string }> = [
 
 // ---- Lease requests (student asks for an academic-calendar term) ------------------------------
 type R = [id: string, listingId: string, tenantId: string, term: LeaseRequest["termType"], months: number, moveIn: string, status: LeaseRequest["status"], message?: string];
+/** Relative to today, so the admin overview always has recent activity. */
+const REQUEST_AGE_DAYS = [6, 2, 1, 9, 16];
 export const seedLeaseRequests: LeaseRequest[] = ([
   ["lr-bat", "l-inha-01", "t-bat", "year", 12, "2027-02-25", "pending", "Hello! I start my bachelor's at Inha in March. Could I rent for the first year?"],
   ["lr-dilnoza", "l-inha-07", "t-dilnoza", "until_graduation", 12, "2027-02-26", "pending", "Korean language program, one year. I don't smoke and I'm quiet."],
   ["lr-tuan", "l-songdo-05", "t-tuan", "semester", 6, "2027-02-27", "pending", "Exchange semester at INU (Mar–Aug)."],
   ["lr-yuki", "l-inha-01", "t-yuki", "custom", 10, "2027-03-01", "pending"],
   ["lr-siti", "l-songdo-02", "t-siti", "semester", 6, "2027-02-25", "declined"],
-] satisfies R[]).map(([id, listingId, tenantId, termType, months, moveIn, status, message]) => {
+] satisfies R[]).map(([id, listingId, tenantId, termType, months, moveIn, status, message], i) => {
   const listing = seedListings.find((l) => l.id === listingId)!;
   const student = seedStudentProfiles.find((s) => s.userId === tenantId);
   return {
@@ -401,7 +404,7 @@ export const seedLeaseRequests: LeaseRequest[] = ([
     ...(message ? { message } : {}),
     status,
     leaseId: null,
-    ...(status === "declined" ? { declineReason: "prefer_longer_lease" as const, decidedAt: created } : {}),
-    createdAt: created,
+    ...(status === "declined" ? { declineReason: "prefer_longer_lease" as const, decidedAt: iso(60 * 24 * (REQUEST_AGE_DAYS[i] - 2)) } : {}),
+    createdAt: iso(60 * 24 * REQUEST_AGE_DAYS[i]),
   };
 });

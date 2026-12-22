@@ -70,6 +70,38 @@ test("comparison carries the search and demo reset clears the selection", async 
   await expect.poll(() => page.evaluate(() => localStorage.getItem("jip_compare"))).toBe("[]");
 });
 
+test("an admin hides a home from students and the landlord can't republish it", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/admin/listings");
+  await expect(page.getByRole("button", { name: /^Hide listing/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Open as demo admin" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  // Switching account resets the language to the account's own.
+  await context.addCookies([{ name: "jip_locale", value: "en", url: baseURL! }]);
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+  for (const path of ["/admin", "/admin/listings", "/admin/people", "/admin/requests"]) {
+    await page.goto(path);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(375);
+  }
+  await page.goto("/admin/listings?q=Furnished+officetel+next");
+  await page.getByRole("button", { name: /^Hide listing/ }).click();
+  await expect(page.getByRole("button", { name: /^Restore listing/ })).toBeVisible();
+  await page.goto("/listings/l-songdo-05");
+  await expect(page.getByRole("heading", { name: /404/ })).toBeVisible();
+  await context.addCookies([{ name: "jip_user", value: "ll-kim", url: baseURL! }]);
+  await page.goto("/landlord");
+  const home = page.locator("li").filter({ hasText: "Furnished officetel next" });
+  await expect(home).toContainText("Hidden by Roommi");
+  await expect(home.getByRole("button")).toHaveCount(0);
+  await context.addCookies([{ name: "jip_user", value: "admin-soyeon", url: baseURL! }]);
+  await page.goto("/admin/listings?filter=hidden");
+  await page.getByRole("button", { name: /^Restore listing/ }).click();
+  await expect(page.getByText("No results.")).toBeVisible();
+  await page.goto("/listings/l-songdo-05");
+  await expect(page.locator("article h1")).toBeVisible();
+});
+
 for (const locale of ["en", "ko", "zh", "vi", "ru", "uz", "mn"]) {
   test("listing actions fit on phones in " + locale, async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "jip_locale", value: locale, url: baseURL! }]);

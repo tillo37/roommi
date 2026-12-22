@@ -3,6 +3,7 @@ import type { Database, Tables, TablesInsert } from "./database.types";
 import type { Repository } from "../repository";
 import { NotAuthorizedError, NotFoundError, ValidationError } from "../repository";
 import { matchesFilter, sortListings } from "@/lib/search/listing-filter";
+import type { AdminSnapshot } from "@/lib/domain/admin";
 import { AREAS, type AreaKey } from "@/lib/domain/areas";
 import { checkTerm, termMonths } from "@/lib/domain/lease-request";
 import type { Listing, StudentProfile, LeaseRequest, MovingRequest } from "@/lib/domain/types";
@@ -293,6 +294,16 @@ export function createSupabaseRepository(db: SupabaseClient<Database>): Reposito
       return camel(
         read(await db.from("moving_requests").update({ status: "cancelled" }).eq("id", id).eq("tenant_id", user).select().single()),
       );
+    },
+    // The database functions check the caller's role, so the admin id isn't sent.
+    async getAdminSnapshot() {
+      return read(await db.rpc("admin_snapshot")) as unknown as AdminSnapshot;
+    },
+    async setListingSuspended(_admin, id, suspended) {
+      read(await db.rpc("admin_suspend_listing", { home: id, hide: suspended }));
+    },
+    async setLandlordVerified(_admin, id, verified) {
+      read(await db.rpc("admin_verify_landlord", { account: id, verified }));
     },
   };
   return repo;
