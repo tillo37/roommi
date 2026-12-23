@@ -16,8 +16,10 @@ import type {
   University,
   ViewingRequest,
 } from "@/lib/domain/types";
+import { addDays } from "@/lib/domain/lease-fit";
 import { checkTerm, leaseEndDate, LeaseRequestError, nextLeaseRequestStatus, termMonths } from "@/lib/domain/lease-request";
 import { ADMIN_NOTES_MAX, canMoveLead, SHORTLIST_MAX, type Lead } from "@/lib/domain/lead";
+import { handoverOptions, type NewTakeover, type Takeover, type TakeoverHome } from "@/lib/domain/takeover";
 import { MOVE_OUT_ITEM_KEYS } from "@/lib/domain/types";
 import { SEED_UNIVERSITIES } from "@/lib/domain/universities";
 import { NotAuthorizedError, NotFoundError, ValidationError, type Repository } from "../repository";
@@ -28,6 +30,8 @@ import {
   seedListings,
   seedMessages,
   seedProfiles,
+  seedRentedHomes,
+  seedTakeovers,
   seedStudentProfiles,
   seedLeads,
   seedLeaseRequests,
@@ -53,7 +57,10 @@ interface Store {
   deposits: Map<string, Deposit>; // by leaseId
   moveOuts: Map<string, MoveOutReport>; // by leaseId
   leads: Map<string, Lead>;
+  takeovers: Map<string, StoredTakeover>;
 }
+
+type StoredTakeover = Takeover & Pick<NewTakeover, "note" | "photoUrls">;
 
 /** Keeps one demo visitor from filling the server's memory. */
 const DEMO_LEAD_LIMIT = 30;
@@ -119,7 +126,39 @@ function seedLeases(store: Store): void {
     createdAt: new Date(`${elenaStart}T00:00:00Z`).toISOString(),
   };
 
-  for (const lease of [aziz, elena]) {
+  const rented = seedTakeovers.map((offer): Lease => {
+    const home = store.listings.get(offer.listingId)!;
+    const startDate = addMonths(thisMonth, offer.started);
+    const lease: Lease = {
+      id: offer.id.replace("to-", "lease-"),
+      listingId: home.id,
+      tenantId: offer.tenantId,
+      landlordId: home.ownerId,
+      startDate,
+      endDate: leaseEndDate(startDate, 12),
+      deposit: home.deposit,
+      monthlyRent: home.monthlyRent,
+      maintenanceFee: home.maintenanceFee,
+      rentDueDay: 1,
+      status: "active",
+      termType: "year",
+      programEndDate: store.studentProfiles.get(offer.tenantId)?.programEnd ?? null,
+      createdAt: new Date(`${startDate}T00:00:00Z`).toISOString(),
+    };
+    store.takeovers.set(offer.id, {
+      id: offer.id,
+      leaseId: lease.id,
+      status: "open",
+      handover: addMonths(thisMonth, offer.handover),
+      endDate: lease.endDate,
+      months: 12 + offer.started - offer.handover,
+      note: offer.note,
+      photoUrls: [],
+    });
+    return lease;
+  });
+
+  for (const lease of [aziz, elena, ...rented]) {
     store.leases.set(lease.id, lease);
     for (const p of buildRentSchedule(lease, (pm) => `pay-${lease.id}-${pm}`)) {
       // Everything before the current month is already paid.
@@ -133,22 +172,24 @@ function seedLeases(store: Store): void {
   }
 
   const fundedAt = (lease: Lease) => new Date(new Date(lease.createdAt).getTime() - 7 * 86_400_000).toISOString();
-  store.deposits.set(aziz.id, {
-    id: "dep-aziz",
-    leaseId: aziz.id,
-    amount: aziz.deposit,
-    status: "held",
-    refundAmount: null,
-    events: [{ id: "de-1", at: fundedAt(aziz), actorId: "t-aziz", from: "pending", to: "held", note: "Deposit paid (demo)" }],
-  });
-  store.deposits.set(elena.id, {
-    id: "dep-elena",
-    leaseId: elena.id,
-    amount: elena.deposit,
-    status: "held",
-    refundAmount: null,
-    events: [{ id: "de-2", at: fundedAt(elena), actorId: "t-elena", from: "pending", to: "held", note: "Deposit paid (demo)" }],
-  });
+  for (const lease of [aziz, elena, ...rented])
+    store.deposits.set(lease.id, {
+      id: lease.id.replace("lease-", "dep-"),
+      leaseId: lease.id,
+      amount: lease.deposit,
+      status: "held",
+      refundAmount: null,
+      events: [
+        {
+          id: lease.id.replace("lease-", "de-"),
+          at: fundedAt(lease),
+          actorId: lease.tenantId,
+          from: "pending",
+          to: "held",
+          note: "Deposit paid (demo)",
+        },
+      ],
+    });
   store.moveOuts.set(elena.id, {
     leaseId: elena.id,
     items: MOVE_OUT_ITEM_KEYS.map((key) => ({
@@ -167,7 +208,7 @@ function seedLeases(store: Store): void {
 function createStore(): Store {
   const store: Store = {
     profiles: new Map(seedProfiles.map((p) => [p.id, clone(p)])),
-    listings: new Map(seedListings.map((l) => [l.id, clone(l)])),
+    listings: new Map([...seedListings, ...seedRentedHomes].map((l) => [l.id, clone(l)])),
     favorites: new Set(seedFavorites.map((f) => `${f.userId}:${f.listingId}`)),
     viewingRequests: new Map(seedViewingRequests.map((v) => [v.id, clone(v)])),
     movingRequests: new Map(),
@@ -182,6 +223,7 @@ function createStore(): Store {
     deposits: new Map(),
     moveOuts: new Map(),
     leads: new Map(seedLeads.map((l) => [l.id, clone(l)])),
+    takeovers: new Map(),
   };
   seedLeases(store);
   return store;
@@ -190,6 +232,7 @@ function createStore(): Store {
 // Replay IDs are available only on this in-memory implementation.
 export type MockRepository = Repository & {
   createLeaseRequest(input: Parameters<Repository["createLeaseRequest"]>[0], id: string): Promise<LeaseRequest>;
+  claimTakeover(tenantId: string, takeoverId: string, message: string | undefined, id: string): Promise<LeaseRequest>;
 };
 export function createMockRepository(yearShift = 0): MockRepository {
   const s = createStore();
@@ -229,6 +272,50 @@ export function createMockRepository(yearShift = 0): MockRepository {
       [...s.leases.values()].some((l) => l.listingId === listingId && l.status !== "ended" && start <= l.endDate && end >= l.startDate)
     )
       throw new ValidationError("unavailable");
+  }
+
+  const paidFrom = (leaseId: string, date: string) =>
+    [...s.payments.values()].some((p) => p.leaseId === leaseId && p.paidAt && p.periodMonth >= date.slice(0, 7));
+
+  /** Ends the old lease the day before the handover and moves the installments that are left to the new one. */
+  function handOver(r: LeaseRequest): Lease {
+    const offer = s.takeovers.get(r.takeoverId!);
+    const old = offer && s.leases.get(offer.leaseId);
+    if (
+      !old ||
+      offer.status !== "open" ||
+      old.status !== "active" ||
+      r.moveIn < todayIso() ||
+      paidFrom(old.id, r.moveIn) ||
+      s.listings.get(r.listingId)?.suspended
+    )
+      throw new ValidationError("unavailable");
+    const lease: Lease = {
+      ...old,
+      id: "lease-" + r.id,
+      tenantId: r.tenantId,
+      startDate: r.moveIn,
+      termType: r.termType,
+      programEndDate: r.programEndDate,
+      createdAt: new Date().toISOString(),
+    };
+    old.endDate = addDays(r.moveIn, -1);
+    s.leases.set(lease.id, lease);
+    for (const p of s.payments.values()) {
+      if (p.leaseId !== old.id || p.periodMonth < r.moveIn.slice(0, 7)) continue;
+      p.leaseId = lease.id;
+      if (p.dueDate < r.moveIn) p.dueDate = r.moveIn;
+    }
+    s.deposits.set(lease.id, {
+      id: newId("dep"),
+      leaseId: lease.id,
+      amount: lease.deposit,
+      status: "pending",
+      refundAmount: null,
+      events: [],
+    });
+    offer.status = "done";
+    return lease;
   }
 
   const repo = {
@@ -502,6 +589,100 @@ export function createMockRepository(yearShift = 0): MockRepository {
         ...(input.message ? { message: input.message } : {}),
         status: "pending",
         leaseId: null,
+        takeoverId: null,
+        createdAt: new Date().toISOString(),
+      };
+      s.leaseRequests.set(req.id, req);
+      return clone(req);
+    },
+    async createTakeover(tenantId, input) {
+      const lease = s.leases.get(input.leaseId);
+      if (!lease || lease.tenantId !== tenantId) throw new NotAuthorizedError();
+      if ([...s.takeovers.values()].some((x) => x.leaseId === lease.id && x.status === "open")) throw new ValidationError("invalid");
+      if (s.listings.get(lease.listingId)?.suspended) throw new ValidationError("unavailable");
+      const payments = [...s.payments.values()].filter((p) => p.leaseId === lease.id);
+      const option = handoverOptions(lease, payments, todayIso()).find((o) => o.date === input.handover);
+      if (!option) throw new ValidationError("invalid");
+      const offer: Takeover = {
+        id: newId("to"),
+        leaseId: lease.id,
+        status: "open",
+        handover: option.date,
+        endDate: lease.endDate,
+        months: option.months,
+      };
+      s.takeovers.set(offer.id, { ...offer, note: input.note, photoUrls: input.photoUrls });
+      return offer;
+    },
+    async cancelTakeover(tenantId, takeoverId) {
+      const offer = s.takeovers.get(takeoverId);
+      if (!offer || offer.status !== "open" || s.leases.get(offer.leaseId)?.tenantId !== tenantId)
+        throw new ValidationError("invalid_transition");
+      offer.status = "cancelled";
+      for (const r of s.leaseRequests.values())
+        if (r.takeoverId === takeoverId && r.status === "pending")
+          Object.assign(r, { status: "declined", declineReason: "takeover_cancelled", decidedAt: new Date().toISOString() });
+    },
+    async getLeaseTakeover(leaseId, userId) {
+      const lease = s.leases.get(leaseId);
+      if (!lease || !isParticipant(lease, userId)) return null;
+      // Newest first, and an open one before a completed one.
+      const offers = [...s.takeovers.values()].filter((x) => x.leaseId === leaseId && x.status !== "cancelled").reverse();
+      const offer = offers.find((x) => x.status === "open") ?? offers[0];
+      if (!offer) return null;
+      const { id, status, handover, endDate, months } = offer;
+      return { id, leaseId, status, handover, endDate, months };
+    },
+    async listTakeovers(userId) {
+      const today = todayIso();
+      return [...s.takeovers.values()]
+        .flatMap(({ leaseId, ...offer }): TakeoverHome[] => {
+          const lease = s.leases.get(leaseId)!;
+          const listing = s.listings.get(lease.listingId)!;
+          const open = offer.status === "open" && offer.handover >= today && !listing.suspended;
+          const asked = [...s.leaseRequests.values()].some((r) => r.takeoverId === offer.id && r.tenantId === userId);
+          if (!open && !asked) return [];
+          const { deposit, monthlyRent, maintenanceFee } = lease;
+          return [
+            clone({
+              ...offer,
+              mine: lease.tenantId === userId,
+              deposit,
+              monthlyRent,
+              maintenanceFee,
+              listing: { ...listing, addressKo: "" },
+            }),
+          ];
+        })
+        .sort((a, b) => a.handover.localeCompare(b.handover));
+    },
+    async claimTakeover(tenantId, takeoverId, message, id = newId("lr")) {
+      const offer = s.takeovers.get(takeoverId);
+      const lease = offer && s.leases.get(offer.leaseId);
+      if (!lease || offer.status !== "open" || offer.handover < todayIso() || s.listings.get(lease.listingId)?.suspended)
+        throw new ValidationError("unavailable");
+      if (s.profiles.get(tenantId)?.role !== "tenant" || lease.tenantId === tenantId) throw new NotAuthorizedError();
+      const student = s.studentProfiles.get(tenantId);
+      if (!student) throw new NotAuthorizedError();
+      for (const r of s.leaseRequests.values()) {
+        if (r.tenantId !== tenantId) continue;
+        if (r.listingId === lease.listingId && r.status === "pending") throw new ValidationError("duplicate_request");
+        if (r.takeoverId === takeoverId && r.status === "declined") throw new ValidationError("declined_before");
+      }
+      const req: LeaseRequest = {
+        id,
+        listingId: lease.listingId,
+        tenantId,
+        landlordId: lease.landlordId,
+        termType: "custom",
+        months: offer.months,
+        moveIn: offer.handover,
+        endDate: offer.endDate,
+        programEndDate: student.programEnd,
+        ...(message ? { message } : {}),
+        status: "pending",
+        leaseId: null,
+        takeoverId,
         createdAt: new Date().toISOString(),
       };
       s.leaseRequests.set(req.id, req);
@@ -533,23 +714,25 @@ export function createMockRepository(yearShift = 0): MockRepository {
       if (next === "accepted") {
         const listing = s.listings.get(r.listingId);
         if (!listing || listing.ownerId !== actorId) throw new NotFoundError();
-        if (checkTerm(listing, r.termType, r.months).length) throw new ValidationError("unavailable");
-        const lease = await repo.createLease(
-          {
-            listingId: r.listingId,
-            tenantId: r.tenantId,
-            landlordId: r.landlordId,
-            startDate: r.moveIn,
-            endDate: r.endDate,
-            deposit: listing.deposit,
-            monthlyRent: listing.monthlyRent,
-            maintenanceFee: listing.maintenanceFee,
-            rentDueDay: Math.min(28, Number(r.moveIn.slice(8, 10))),
-            termType: r.termType,
-            programEndDate: r.programEndDate,
-          },
-          "lease-" + r.id,
-        );
+        if (!r.takeoverId && checkTerm(listing, r.termType, r.months).length) throw new ValidationError("unavailable");
+        const lease = r.takeoverId
+          ? handOver(r)
+          : await repo.createLease(
+              {
+                listingId: r.listingId,
+                tenantId: r.tenantId,
+                landlordId: r.landlordId,
+                startDate: r.moveIn,
+                endDate: r.endDate,
+                deposit: listing.deposit,
+                monthlyRent: listing.monthlyRent,
+                maintenanceFee: listing.maintenanceFee,
+                rentDueDay: Math.min(28, Number(r.moveIn.slice(8, 10))),
+                termType: r.termType,
+                programEndDate: r.programEndDate,
+              },
+              "lease-" + r.id,
+            );
         r.leaseId = lease.id;
         // The home is taken for that period: close the other pending requests for it.
         for (const other of s.leaseRequests.values()) {

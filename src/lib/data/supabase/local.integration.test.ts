@@ -168,7 +168,8 @@ test.runIf(process.env.ROOMMI_LOCAL_KEY && process.env.ROOMMI_LOCAL_SERVICE_KEY)
     const sample: NewListingInput = { ...seedListings.find((l) => l.id === "l-inha-01")!, photoUrls: [owner.id + "/sample.jpg"] };
     for (const k of ["landlordVerified", "createdAt", "photos", "ownerId", "id", "suspended"]) Reflect.deleteProperty(sample, k);
     const homes = [];
-    for (const title of ["First", "Second"]) homes.push(await owner.repo.createListing(owner.id, { ...sample, title, status: "published" }));
+    for (const title of ["First", "Second"])
+      homes.push(await owner.repo.createListing(owner.id, { ...sample, title, status: "published" }));
     const picked = [homes[1].id, homes[0].id];
     await admin.repo.updateLead(admin.id, lead.id, { listingIds: picked });
     await expect(admin.repo.updateLead(admin.id, lead.id, { listingIds: [picked[0], picked[0]] })).rejects.toThrow("invalid");
@@ -201,4 +202,105 @@ test.runIf(process.env.ROOMMI_LOCAL_KEY && process.env.ROOMMI_LOCAL_SERVICE_KEY)
     expect(await mine()).toHaveLength(2);
   },
   30000,
+);
+
+test.runIf(process.env.ROOMMI_LOCAL_KEY && process.env.ROOMMI_LOCAL_SERVICE_KEY)(
+  "local Supabase hands a lease over once the landlord approves",
+  async () => {
+    const [owner, leaver, next, rival, stranger] = await Promise.all(["landlord", "tenant", "tenant", "tenant", "tenant"].map(account));
+    const service = createClient<Database>(endpoint, process.env.ROOMMI_LOCAL_SERVICE_KEY!, { auth: { persistSession: false } });
+    const studies = { ...seedStudentProfiles[0] };
+    for (const k of ["verification", "updatedAt"]) Reflect.deleteProperty(studies, k);
+    for (const user of [leaver, next, rival])
+      await user.repo.saveStudentProfile({
+        ...studies,
+        userId: user.id,
+        programStart: "2034-03-01",
+        programEnd: "2037-02-28",
+      });
+    const sample: NewListingInput = { ...seedListings.find((l) => l.id === "l-inha-01")!, photoUrls: [owner.id + "/sample.jpg"] };
+    for (const k of ["landlordVerified", "createdAt", "photos", "ownerId", "id", "suspended"]) Reflect.deleteProperty(sample, k);
+    const home = await owner.repo.createListing(owner.id, { ...sample, status: "published" });
+    const asked = await leaver.repo.createLeaseRequest({ listingId: home.id, tenantId: leaver.id, termType: "year", moveIn: "2035-03-15" });
+    const leaseId = (await owner.repo.decideLeaseRequest(asked.id, owner.id, "accept")).leaseId!;
+    // Prices and visibility can change after a lease starts. The takeover keeps the lease's own terms.
+    expect((await service.from("listings").update({ monthly_rent: 990_000 }).eq("id", home.id)).error).toBeNull();
+    await owner.repo.setListingStatus(owner.id, home.id, "archived");
+    expect((await leaver.repo.getListing(home.id))?.title).toBe(home.title);
+    expect(await stranger.repo.getListing(home.id)).toBeNull();
+
+    const post = { leaseId, handover: "2035-09-15", note: "  The desk can stay  ", photoUrls: [`${leaver.id}/${crypto.randomUUID()}.jpg`] };
+    await expect(next.repo.createTakeover(next.id, post)).rejects.toThrow("not_allowed");
+    // Mid-month, too little time left, before the lease, someone else's photo folder.
+    for (const bad of [
+      { handover: "2035-09-01" },
+      { handover: "2035-12-15" },
+      { handover: "2035-03-15" },
+      { photoUrls: [`${owner.id}/a.jpg`] },
+    ])
+      await expect(leaver.repo.createTakeover(leaver.id, { ...post, ...bad })).rejects.toThrow("invalid");
+    const cancelled = await leaver.repo.createTakeover(leaver.id, post);
+    await expect(leaver.repo.createTakeover(leaver.id, post)).rejects.toThrow();
+    const dropped = await next.repo.claimTakeover(next.id, cancelled.id);
+    await expect(next.repo.cancelTakeover(next.id, cancelled.id)).rejects.toThrow("invalid_transition");
+    await leaver.repo.cancelTakeover(leaver.id, cancelled.id);
+    expect(await next.repo.getLeaseRequest(dropped.id, next.id)).toMatchObject({ status: "declined", declineReason: "takeover_cancelled" });
+
+    const offer = await leaver.repo.createTakeover(leaver.id, post);
+    expect(offer).toMatchObject({ leaseId, status: "open", handover: "2035-09-15", endDate: "2036-03-14", months: 6 });
+    expect(await owner.repo.getLeaseTakeover(leaseId, owner.id)).toMatchObject({ id: offer.id });
+    expect(await next.repo.getLeaseTakeover(leaseId, next.id)).toBeNull();
+    const seen = (await next.repo.listTakeovers(next.id)).find((x) => x.id === offer.id)!;
+    expect(seen).toMatchObject({
+      mine: false,
+      months: 6,
+      monthlyRent: 400_000,
+      note: "The desk can stay",
+      listing: { id: home.id, addressKo: "" },
+    });
+    expect(seen.photoUrls).toEqual([expect.stringContaining(post.photoUrls[0])]);
+    // The photo folder is the only trace of who lives there.
+    expect(JSON.stringify({ ...seen, photoUrls: [] })).not.toContain(leaver.id);
+    expect((await next.db.from("lease_takeovers").select("*")).data).toEqual([]);
+    const anon = createClient<Database>(endpoint, process.env.ROOMMI_LOCAL_KEY!, { auth: { persistSession: false } });
+    expect((await anon.rpc("takeovers")).error).toBeTruthy();
+    expect((await next.db.rpc("hand_over_lease" as "takeovers", { r: {} } as never)).error).toBeTruthy();
+
+    await expect(leaver.repo.claimTakeover(leaver.id, offer.id)).rejects.toThrow("not_allowed");
+    await expect(stranger.repo.claimTakeover(stranger.id, offer.id)).rejects.toThrow("not_allowed");
+    const [claim, other] = [
+      await next.repo.claimTakeover(next.id, offer.id, "I start in September"),
+      await rival.repo.claimTakeover(rival.id, offer.id),
+    ];
+    await expect(next.repo.claimTakeover(next.id, offer.id)).rejects.toThrow("duplicate_request");
+    expect(claim).toMatchObject({ termType: "custom", months: 6, moveIn: "2035-09-15", endDate: "2036-03-14", takeoverId: offer.id });
+    await expect(leaver.repo.decideLeaseRequest(claim.id, leaver.id, "accept")).rejects.toThrow("not_allowed");
+    await expect(next.repo.decideLeaseRequest(claim.id, next.id, "accept")).rejects.toThrow("not_allowed");
+    await owner.repo.decideLeaseRequest(other.id, owner.id, "decline", "other");
+    await expect(rival.repo.claimTakeover(rival.id, offer.id)).rejects.toThrow("declined_before");
+
+    const decisions = await Promise.allSettled([1, 2].map(() => owner.repo.decideLeaseRequest(claim.id, owner.id, "accept")));
+    expect(decisions.filter((d) => d.status === "fulfilled")).toHaveLength(1);
+    const { leaseId: newLease } = (await next.repo.getLeaseRequest(claim.id, next.id))!;
+    expect(await leaver.repo.getLease(leaseId, leaver.id)).toMatchObject({
+      startDate: "2035-03-15",
+      endDate: "2035-09-14",
+      status: "active",
+    });
+    expect(await next.repo.getLease(newLease!, next.id)).toMatchObject({
+      startDate: "2035-09-15",
+      endDate: "2036-03-14",
+      monthlyRent: 400_000,
+      deposit: 3_000_000,
+      rentDueDay: 15,
+    });
+    const [paidByLeaver, paidByNext] = [await leaver.repo.listPayments(leaseId), await next.repo.listPayments(newLease!)];
+    expect(paidByLeaver.map((p) => p.periodMonth)).toEqual(["2035-03", "2035-04", "2035-05", "2035-06", "2035-07", "2035-08"]);
+    expect(paidByNext.map((p) => p.periodMonth)).toEqual(["2035-09", "2035-10", "2035-11", "2035-12", "2036-01", "2036-02"]);
+    expect(await next.repo.getDeposit(newLease!)).toMatchObject({ amount: 3_000_000, status: "pending" });
+    expect(await leaver.repo.getLeaseTakeover(leaseId, leaver.id)).toMatchObject({ status: "done" });
+    expect((await stranger.repo.listTakeovers(stranger.id)).map((x) => x.id)).not.toContain(offer.id);
+    expect((await next.repo.listTakeovers(next.id)).find((x) => x.id === offer.id)?.status).toBe("done");
+  },
+  40000,
 );

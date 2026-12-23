@@ -11,6 +11,7 @@ import { nextUnpaid, paymentStatus, rentReminders, todayIso } from "@/lib/domain
 import type { PaymentStatus } from "@/lib/domain/types";
 import { getCurrentUser } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { TakeoverPanel } from "@/components/takeover/takeover-panel";
 import { DepositActions } from "./deposit-actions";
 import { MoveOutForm } from "./move-out-form";
 import { PayButton } from "./pay-button";
@@ -29,13 +30,14 @@ export async function LeaseView({ leaseId }: { leaseId: string }) {
   const lease = await repo.getLease(leaseId, user.id);
   if (!lease) notFound();
   const side = lease.tenantId === user.id ? "tenant" : "landlord";
-  const [listing, tenant, landlord, payments, deposit, moveOut] = await Promise.all([
+  const [listing, tenant, landlord, payments, deposit, moveOut, takeover] = await Promise.all([
     repo.getListing(lease.listingId),
     repo.getProfile(lease.tenantId),
     repo.getProfile(lease.landlordId),
     repo.listPayments(lease.id),
     repo.getDeposit(lease.id),
     repo.getMoveOutReport(lease.id),
+    repo.getLeaseTakeover(lease.id, user.id),
   ]);
   const t = await getTranslations();
   const format = await getFormatter();
@@ -57,12 +59,13 @@ export async function LeaseView({ leaseId }: { leaseId: string }) {
           {t("lease.title")} · {side === "tenant" ? landlord?.displayName : tenant?.displayName}
         </p>
         <h1 className="font-heading text-2xl font-bold">
-          {listing ? (
+          {/* Only the owner can open the page of a home that is no longer listed. */}
+          {listing && (listing.status === "published" || side === "landlord") ? (
             <Link href={`/listings/${listing.id}`} className="hover:underline">
               {listing.title}
             </Link>
           ) : (
-            lease.id
+            (listing?.title ?? lease.id)
           )}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -130,7 +133,7 @@ export async function LeaseView({ leaseId }: { leaseId: string }) {
             const payable = side === "tenant" && !p.paidAt && (status !== "scheduled" || p.id === next?.id);
             return (
               <li key={p.id} className="flex flex-wrap items-center gap-3 p-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-36 flex-1">
                   <p className="font-medium">
                     {format.dateTime(new Date(`${p.periodMonth}-01T00:00:00`), { year: "numeric", month: "long" })}
                   </p>
@@ -156,10 +159,12 @@ export async function LeaseView({ leaseId }: { leaseId: string }) {
         </ol>
       </section>
 
+      <TakeoverPanel lease={lease} payments={payments} takeover={takeover} side={side} today={today} />
+
       {/* Deposit */}
       {!isConnected && deposit && (
         <section aria-labelledby="deposit" className="space-y-4 rounded-3xl border bg-card p-5">
-          <div className="flex items-start gap-3">
+          <div className="flex flex-wrap items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary">
               <ShieldCheck className="size-5" aria-hidden />
             </span>

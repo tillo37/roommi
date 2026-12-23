@@ -44,6 +44,7 @@ async function refresh(request: LeaseRequest) {
   revalidatePath("/landlord");
   revalidatePath("/landlord/requests");
   revalidatePath("/landlord/leases");
+  revalidatePath("/takeovers", "layout");
 }
 
 export async function requestLease(raw: z.input<typeof requestSchema>): Promise<LeaseRequestResult> {
@@ -56,6 +57,23 @@ export async function requestLease(raw: z.input<typeof requestSchema>): Promise<
     const req = await (
       await getRepository()
     ).createLeaseRequest({ ...parsed.data, message: parsed.data.message || undefined, tenantId: user.id });
+    await refresh(req);
+    return { ok: true, id: req.id };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+const claimSchema = z.object({ takeoverId: z.string().min(1).max(64), message: z.string().trim().max(1000) });
+
+/** Asks to take over someone's lease. The landlord answers it like any other request. */
+export async function claimTakeover(raw: z.input<typeof claimSchema>): Promise<LeaseRequestResult> {
+  const parsed = claimSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const user = await getCurrentUser();
+  try {
+    const { takeoverId, message } = parsed.data;
+    const req = await (await getRepository()).claimTakeover(user.id, takeoverId, message || undefined);
     await refresh(req);
     return { ok: true, id: req.id };
   } catch (e) {

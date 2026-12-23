@@ -131,11 +131,11 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
         ))}
       </ul>
 
-      <div className="flex gap-2">
-        <Button variant="outline" className="h-11 flex-1 rounded-xl" disabled={pending} onClick={() => save(false)}>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" className="h-auto min-h-11 flex-1 rounded-xl whitespace-normal" disabled={pending} onClick={() => save(false)}>
           {t("saveChecklist")}
         </Button>
-        <Button className="h-11 flex-1 rounded-xl" disabled={pending} onClick={() => save(true)}>
+        <Button className="h-auto min-h-11 flex-1 rounded-xl whitespace-normal" disabled={pending} onClick={() => save(true)}>
           {side === "tenant" ? t("confirmAsTenant") : t("confirmAsLandlord")}
         </Button>
       </div>

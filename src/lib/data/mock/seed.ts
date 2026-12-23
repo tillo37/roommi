@@ -225,7 +225,7 @@ function checklistFor(r: Row): ViewingChecklist {
   };
 }
 
-export const seedListings: Listing[] = rows.map((r, i) => {
+const toListing = (r: Row, i: number): Listing => {
   const base = DISTRICTS[r.d];
   return {
     id: r.id,
@@ -271,7 +271,22 @@ export const seedListings: Listing[] = rows.map((r, i) => {
     checklist: checklistFor(r),
     createdAt: new Date(Date.UTC(2026, 10, 1 + i)).toISOString(),
   };
-});
+};
+
+export const seedListings: Listing[] = rows.map(toListing);
+
+/** Rented homes whose tenants are looking for someone to take over. Archived, so they are not in the normal search. */
+const rentedRows: Row[] = [
+  { id: "l-rented-inha", d: "inha", type: "officetel", title: "Officetel with a desk nook, 6 min to Inha", addr: "인천광역시 미추홀구 인하로 77", area: "Yonghyeon-dong, Michuhol-gu", dLat: -0.0009, dLng: 0, dep: 300, rent: 42, fee: 8, incl: ["water", "internet"], m2: 21.4, floor: 6, floors: 11, avail: "2026-08-01", minLease: 12, maxLease: 24, semester: false, furnished: true, opts: [...FULL, "elevator"], flags: [], owner: "ll-kim", sun: "SE", noise: "low", station: INHA_STN, walk: 7, desc: "Furnished officetel on a quiet street behind the main road." },
+  { id: "l-rented-songdo", d: "songdo", type: "share_house", title: "Share house room with a big kitchen, near INU", addr: "인천광역시 연수구 아카데미로 87", area: "Songdo-dong, Yeonsu-gu", dLat: -0.0098, dLng: -0.0188, dep: 100, rent: 39, fee: 6, incl: ["water", "internet", "electricity", "gas", "cleaning"], m2: 13.6, floor: 3, floors: 6, avail: "2026-07-01", minLease: 6, maxLease: 24, semester: true, furnished: true, opts: FULL, flags: [], owner: "ll-choi", sun: "S", noise: "low", station: "Incheon Nat'l Univ. Stn (Incheon Line 1)", walk: 9, desc: "Four private rooms share a kitchen and a laundry room." },
+];
+export const seedRentedHomes: Listing[] = rentedRows.map((r, i) => ({ ...toListing(r, rows.length + i), status: "archived" }));
+
+/** Leases that go with them. Months count from the current one, so the offers never expire. */
+export const seedTakeovers = [
+  { id: "to-zhang", listingId: "l-rented-inha", tenantId: "t-zhang", started: -4, handover: 2, note: "I got a place in the dorm. The desk and the chair can stay. The room is warm in winter." },
+  { id: "to-jasur", listingId: "l-rented-songdo", tenantId: "t-jasur", started: -5, handover: 1, note: "I'm moving in with a friend. My three housemates are INU students and speak English." },
+];
 
 // ── Conversations & messages with pre-seeded translations ─────────────
 
@@ -405,6 +420,7 @@ export const seedLeaseRequests: LeaseRequest[] = ([
     ...(message ? { message } : {}),
     status,
     leaseId: null,
+    takeoverId: null,
     ...(status === "declined" ? { declineReason: "prefer_longer_lease" as const, decidedAt: iso(60 * 24 * (REQUEST_AGE_DAYS[i] - 2)) } : {}),
     createdAt: iso(60 * 24 * REQUEST_AGE_DAYS[i]),
   };

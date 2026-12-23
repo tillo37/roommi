@@ -899,7 +899,8 @@
       "below_min": "Ngắn hơn thời hạn tối thiểu của chủ nhà.",
       "above_max": "Dài hơn thời hạn tối đa của chủ nhà.",
       "semester_not_accepted": "Chủ nhà này không nhận hợp đồng một học kỳ.",
-      "unavailable": "Không có phòng trong thời gian này."
+      "unavailable": "Không có phòng trong thời gian này.",
+      "declined_before": "Chủ nhà đã từ chối yêu cầu của bạn cho nhà này."
     },
     "status": {
       "pending": "Chờ chủ nhà",
@@ -911,7 +912,8 @@
       "dates_dont_work": "Ngày không phù hợp",
       "listing_taken": "Nhà đã có người thuê",
       "prefer_longer_lease": "Tôi muốn hợp đồng dài hơn",
-      "other": "Lý do khác"
+      "other": "Lý do khác",
+      "takeover_cancelled": "Người đang thuê không rời đi nữa"
     },
     "incomingTitle": "Yêu cầu thuê",
     "incomingHint": "Sinh viên yêu cầu thời hạn theo lịch học. Chấp nhận sẽ tạo hợp đồng và lịch trả tiền thuê.",
@@ -942,6 +944,7 @@
     },
     "links": {
       "explore": "Tìm nhà",
+      "takeover": "Nhận lại hợp đồng thuê",
       "concierge": "Nhờ đội ngũ tìm giúp",
       "aiSearch": "Tìm bằng AI",
       "mapSearch": "Tìm trên bản đồ",
@@ -1185,5 +1188,35 @@
     "unavailable": "Không còn nữa",
     "delete": "Xóa yêu cầu",
     "deleteConfirm": "Xóa thông tin, ghi chú và danh sách của {name}? Không thể hoàn tác."
+  },
+  "takeover": {
+    "title": "Nhận lại hợp đồng thuê",
+    "subtitle": "Một số sinh viên rời đi sớm. Hãy ở tiếp phần hợp đồng còn lại với điều kiện như cũ. Chủ nhà duyệt mọi lần sang nhượng.",
+    "empty": "Hiện không có hợp đồng nào để nhận lại.",
+    "monthsLeft": "{months, plural, other {Còn # tháng}}",
+    "terms": "Bạn có hợp đồng riêng cho thời gian này với cùng giá thuê. Bạn tự đóng tiền cọc.",
+    "fromTenant": "Lời nhắn từ người đang thuê",
+    "addressHidden": "Chúng tôi không hiển thị địa chỉ vì đang có người ở đây.",
+    "mine": "Tin của bạn",
+    "claim": "Xin nhận lại hợp đồng",
+    "closed": "Tin này đã đóng.",
+    "studentsOnly": "Chỉ sinh viên mới có thể nhận lại hợp đồng.",
+    "legalNote": "Ở Hàn Quốc, người thuê cần chủ nhà đồng ý mới được sang nhượng hợp đồng. Hãy lập hợp đồng mới bằng văn bản. Chỉ để tham khảo, không phải tư vấn pháp lý.",
+    "leaving": "Bạn rời đi sớm?",
+    "leavingText": "Nhường phần hợp đồng còn lại cho sinh viên khác. Khi chủ nhà đồng ý, hợp đồng của bạn kết thúc vào ngày trước khi họ chuyển đến.",
+    "noDates": "Bạn chỉ có thể sang nhượng khi còn ít nhất 4 tháng sau ngày bàn giao.",
+    "handover": "Ngày bàn giao",
+    "note": "Lời nhắn cho sinh viên tiếp theo (không bắt buộc)",
+    "photos": "Ảnh nhà hiện tại (không bắt buộc)",
+    "post": "Đăng sang nhượng",
+    "posted": "Tin của bạn đã được đăng.",
+    "looking": "Sinh viên khác có thể xem tin của bạn. Ngày bàn giao là {date}.",
+    "landlordLooking": "Người thuê đang tìm người nhận lại hợp đồng từ {date}. Không có gì thay đổi cho đến khi bạn chấp nhận yêu cầu.",
+    "expired": "Không ai nhận lại trước {date}. Hãy ngừng tìm để chọn ngày mới.",
+    "done": "Đã bàn giao. Hợp đồng này kết thúc vào {date}.",
+    "seeOffer": "Xem tin",
+    "stop": "Ngừng tìm",
+    "tag": "Sang nhượng hợp đồng",
+    "landlordHint": "Nếu bạn chấp nhận, hợp đồng hiện tại kết thúc vào ngày trước {date}. Sinh viên này có hợp đồng mới với cùng điều kiện."
   }
 }

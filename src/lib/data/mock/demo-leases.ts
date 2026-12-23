@@ -2,15 +2,20 @@ import { z } from "zod";
 import { TERM_TYPES, DECLINE_REASONS, LEASE_REQUEST_STATUSES } from "@/lib/domain/lease-request";
 import type { LeaseRequest } from "@/lib/domain/types";
 import { NotAuthorizedError, NotFoundError, ValidationError } from "../repository";
-import { seedProfiles, seedListings, seedLeaseRequests } from "./seed";
+import { seedProfiles, seedListings, seedLeaseRequests, seedRentedHomes, seedTakeovers } from "./seed";
 import type { MockRepository } from "./mock-repository";
 
 // Untrusted, short-lived browser state for the fictional walkthrough only.
 // Never copy names, messages, financial fields, or user-created homes here.
 const sample = z.object({
   id: z.string().regex(/^lr-[a-z0-9]{1,24}$/),
-  listingId: z.string().refine((id) => seedListings.some((l) => l.id === id)),
+  listingId: z.string().refine((id) => [...seedListings, ...seedRentedHomes].some((l) => l.id === id)),
   tenantId: z.string().refine((id) => seedProfiles.some((p) => p.id === id && p.role === "tenant")),
+  // Only the sample offers exist on every server. One a visitor posts lives in memory.
+  takeoverId: z
+    .string()
+    .refine((id) => seedTakeovers.some((t) => t.id === id))
+    .nullish(),
   termType: z.enum(TERM_TYPES),
   months: z.number().int().min(4).max(48),
   moveIn: z.iso.date(),
@@ -46,16 +51,18 @@ export async function restoreDemoLeases(repo: MockRepository, value?: string) {
       let request = await repo.getLeaseRequest(entry.id, entry.tenantId);
       if (!request) {
         if (seedLeaseRequests.some((r) => r.id === entry.id)) continue;
-        request = await repo.createLeaseRequest(
-          {
-            listingId: entry.listingId,
-            tenantId: entry.tenantId,
-            moveIn: entry.moveIn,
-            customMonths: entry.months,
-            termType: entry.termType,
-          },
-          entry.id,
-        );
+        request = entry.takeoverId
+          ? await repo.claimTakeover(entry.tenantId, entry.takeoverId, undefined, entry.id)
+          : await repo.createLeaseRequest(
+              {
+                listingId: entry.listingId,
+                tenantId: entry.tenantId,
+                moveIn: entry.moveIn,
+                customMonths: entry.months,
+                termType: entry.termType,
+              },
+              entry.id,
+            );
       }
       if (
         request.status !== "pending" ||

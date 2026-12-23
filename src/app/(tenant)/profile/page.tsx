@@ -2,7 +2,18 @@ import { isConnected } from "@/lib/backend";
 import { DemoReset } from "@/components/layout/demo-reset";
 import { DEMO_TENANT_ID, seedProfiles } from "@/lib/data/mock/seed";
 import { signOut } from "@/app/account-actions";
-import { BookOpen, CalendarCheck, ChevronRight, FileText, GraduationCap, Heart, LayoutDashboard, Truck, UserPlus } from "lucide-react";
+import {
+  BookOpen,
+  CalendarCheck,
+  ChevronRight,
+  FileText,
+  GraduationCap,
+  Heart,
+  KeyRound,
+  LayoutDashboard,
+  Truck,
+  UserPlus,
+} from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -62,6 +73,7 @@ export default async function ProfilePage() {
   const links = [
     { href: "/saved", label: t("profile.saved"), icon: Heart },
     { href: "/leases", label: t("profile.myLeases"), icon: FileText },
+    ...(user.role === "tenant" ? [{ href: "/takeovers", label: t("takeover.title"), icon: KeyRound }] : []),
     { href: "/moving", label: t("profile.moving"), icon: Truck },
     ...(user.role === "landlord" ? [{ href: "/landlord", label: t("profile.landlordDashboard"), icon: LayoutDashboard }] : []),
     ...(user.role === "admin" ? [{ href: "/admin", label: t("profile.adminDashboard"), icon: LayoutDashboard }] : []),
@@ -215,8 +227,7 @@ export default async function ProfilePage() {
                 {profiles
                   .filter(
                     (p) =>
-                      p.role === role &&
-                      (p.id === DEMO_TENANT_ID || p.role !== "tenant" || !seedProfiles.some((seed) => seed.id === p.id)),
+                      p.role === role && (p.id === DEMO_TENANT_ID || p.role !== "tenant" || !seedProfiles.some((seed) => seed.id === p.id)),
                   )
                   .map((p) => (
                     <form key={p.id} action={switchDemoUser.bind(null, p.id)}>

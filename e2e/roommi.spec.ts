@@ -135,6 +135,66 @@ test("a visitor asks for a home and an admin sends a shortlist", async ({ page, 
   await expect(page.locator("main")).not.toContainText("Sample Visitor");
 });
 
+test("a student takes over a lease once the landlord accepts", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await page
+    .getByRole("region", { name: "Take over a lease" })
+    .getByRole("link", { name: /Officetel with a desk nook/ })
+    .click();
+  await expect(page).toHaveURL(/takeovers\/to-zhang/);
+  await expect(page.locator("main")).not.toContainText("인하로 77");
+  await page.locator("#claim-message").fill("I would like to stay until the end");
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Waiting for landlord")).toBeVisible();
+  // Discard the in-process store ID to simulate a cold server between roles.
+  await page.context().clearCookies({ name: "roommi_demo" });
+  await page.goto("/profile");
+  await page.getByRole("button", { name: /김민수/ }).click();
+  await expect(page).toHaveURL(/landlord$/);
+  await page.goto("/landlord/requests");
+  const claim = page.locator("article").filter({ hasText: "계약 승계" }).filter({ hasText: "Aziz Karimov" });
+  await expect(claim).toContainText("현재 계약은");
+  await claim.getByRole("button", { name: "수락하고 계약 만들기" }).click();
+  await expect(claim.locator('a[href^="/landlord/leases/"]')).toBeVisible();
+  await page.goto("/profile");
+  await page.getByRole("button", { name: /Aziz Karimov/ }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/leases");
+  const request = page.locator("article").filter({ hasText: "Lease takeover" });
+  await expect(request).toContainText("Officetel with a desk nook");
+  await request.locator('a[href^="/leases/"]').click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Officetel with a desk nook");
+  await page.goto("/takeovers");
+  await expect(page.getByRole("link", { name: /Officetel with a desk nook/ })).toHaveCount(0);
+});
+
+test("a tenant offers a lease and takes the offer back", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/leases/lease-aziz");
+  const panel = page.getByRole("region", { name: "Leaving early?" });
+  await panel.locator("#takeover-note").fill("The desk stays");
+  await panel.getByRole("button", { name: "Offer my lease" }).click();
+  await panel.getByRole("link", { name: "See the offer" }).click();
+  await expect(page.getByRole("heading", { name: "Your offer" })).toBeVisible();
+  await expect(page.getByText("The desk stays")).toBeVisible();
+  await page.goto("/leases/lease-aziz");
+  await panel.getByRole("button", { name: "Stop looking" }).click();
+  await expect(panel.getByRole("button", { name: "Offer my lease" })).toBeVisible();
+});
+
+for (const locale of ["en", "ko", "zh", "vi", "ru", "uz", "mn"]) {
+  test("takeover pages fit on small phones in " + locale, async ({ page, context, baseURL }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await context.addCookies([{ name: "jip_locale", value: locale, url: baseURL! }]);
+    for (const path of ["/", "/takeovers", "/takeovers/to-jasur", "/leases/lease-aziz"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+    }
+  });
+}
+
 for (const locale of ["en", "ko", "zh", "vi", "ru", "uz", "mn"]) {
   test("concierge pages fit on small phones in " + locale, async ({ page, context, baseURL }) => {
     await page.setViewportSize({ width: 320, height: 812 });

@@ -1,5 +1,6 @@
 import type { AdminSnapshot } from "@/lib/domain/admin";
 import type { Lead, LeadPatch, NewLead, Shortlist } from "@/lib/domain/lead";
+import type { NewTakeover, Takeover, TakeoverHome } from "@/lib/domain/takeover";
 import type { DeclineReason, LeaseRequestAction, TermType } from "@/lib/domain/lease-request";
 import type {
   Conversation,
@@ -142,6 +143,17 @@ export interface Repository {
   getLeaseRequest(id: string, userId: string): Promise<LeaseRequest | null>;
   /** Applies the state machine; accepting creates the lease and declines other pending requests for the home. */
   decideLeaseRequest(id: string, actorId: string, action: LeaseRequestAction, reason?: DeclineReason): Promise<LeaseRequest>;
+
+  // Lease takeovers. A claim is a lease request, so the landlord answers it with `decideLeaseRequest`.
+  createTakeover(tenantId: string, input: NewTakeover): Promise<Takeover>;
+  /** Also declines the claims that are still waiting. */
+  cancelTakeover(tenantId: string, takeoverId: string): Promise<void>;
+  /** The open or completed takeover of a lease, for the tenant and the landlord. */
+  getLeaseTakeover(leaseId: string, userId: string): Promise<Takeover | null>;
+  /** Open offers by earliest handover, plus closed ones this user asked for. */
+  listTakeovers(userId: string): Promise<TakeoverHome[]>;
+  claimTakeover(tenantId: string, takeoverId: string, message?: string): Promise<LeaseRequest>;
+
   listPayments(leaseId: string): Promise<RentPayment[]>;
   savePayment(p: RentPayment): Promise<void>;
   getDeposit(leaseId: string): Promise<Deposit | null>;

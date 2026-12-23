@@ -78,6 +78,16 @@ test("local connected flow uses separate accounts, Storage, messages and lease d
   await student.locator('article a[href^="/leases/"]').click();
   await expect(student).toHaveURL(/\/leases\/[\da-f-]+$/);
   await expect(student.getByRole("link", { name: title, exact: true })).toBeVisible();
+  // A tenant can offer the rest of the lease with their own photos.
+  await student.fill("#takeover-note", "The desk stays");
+  await student.locator("#takeover-photos").setInputFiles({ name: "now.png", mimeType: "image/png", buffer: await student.screenshot() });
+  await student.getByRole("button", { name: "Offer my lease" }).click();
+  await student.getByRole("link", { name: "See the offer" }).click();
+  await expect(student.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  const photo = student.locator("article img").first();
+  await expect(photo).toHaveAttribute("src", /storage\/v1/);
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(student.locator("main")).not.toContainText("인하로 100");
   await owner.close();
   await student.close();
 });

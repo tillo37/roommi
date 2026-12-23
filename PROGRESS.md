@@ -11,6 +11,7 @@ Updated 13 December 2026. The [README](README.md) covers setup. The [case study]
 - [x] Apply common search constraints to the assistant and search results. Provide offline matching and cap optional model calls.
 - [x] Add an admin area at `/admin` with platform numbers, listing moderation, landlord verification and a read-only list of lease requests.
 - [x] Add the concierge pilot. Anyone can ask for a home at `/find` without an account. Admins follow each lead through its steps, keep notes, pick homes and share them through a private link.
+- [x] Add lease takeover. A tenant who leaves early offers the rest of the lease, another student asks for it and the landlord decides. Accepting ends the old lease the day before the handover, starts a new one on the same terms and moves the remaining installments.
 - [x] Add browser tests for the two roles, seven UI languages, four phone widths, comparison and reset. Run the database and browser suites in CI.
 - [x] Record a [mobile walkthrough](docs/media/walkthrough.mp4) and document the project with screenshots and architecture diagrams.
 

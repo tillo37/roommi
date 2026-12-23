@@ -35,6 +35,11 @@ own preferred language, and can always reveal the original.
 **Lease** — the agreement that a Tenant rents a Listing from a Landlord for a period, with a Deposit,
 Monthly rent and rent day.
 
+**Takeover** — a Tenant's offer of the rest of their Lease to another student (계약 양도). It is *open*, *done* or
+*cancelled*. A student asks for it with a Lease request. When the Landlord accepts, the old Lease ends the day before
+the **Handover**, and a new Lease with the same terms starts that day. Offers don't show the Tenant's name or the
+exact address.
+
 **Rent payment** — one month's rent under a Lease. It is *scheduled*, *due*, *overdue* or *paid*.
 
 **Deposit escrow status** — where the Deposit stands: *pending* (not paid), *held* (paid, held by the

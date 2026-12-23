@@ -13,7 +13,12 @@ export default async function LeasesPage() {
   const tr = await getTranslations("leaseRequest");
   const [leases, allRequests] = await Promise.all([repo.listLeases(user.id), repo.listLeaseRequests(user.id)]);
   const requests = allRequests.filter((r) => r.tenantId === user.id);
-  const listings = await repo.getListingsByIds([...new Set([...leases.map((l) => l.listingId), ...requests.map((r) => r.listingId)])]);
+  const [found, offers] = await Promise.all([
+    repo.getListingsByIds([...new Set([...leases.map((l) => l.listingId), ...requests.map((r) => r.listingId)])]),
+    requests.some((r) => r.takeoverId) ? repo.listTakeovers(user.id) : [],
+  ]);
+  // A home that is being taken over may no longer be listed.
+  const listings = [...found, ...offers.map((o) => o.listing)];
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       {requests.length > 0 && (

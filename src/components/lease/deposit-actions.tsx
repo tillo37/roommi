@@ -62,7 +62,7 @@ export function DepositActions({
           <Button
             key={type}
             variant={type === "dispute" ? "destructive" : "default"}
-            className="h-11 flex-1 rounded-xl"
+            className="h-auto min-h-11 flex-1 rounded-xl whitespace-normal"
             disabled={pending}
             onClick={() => run(type)}
           >

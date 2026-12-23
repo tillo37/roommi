@@ -269,7 +269,10 @@ export interface LeaseRequest {
   message?: string;
   status: LeaseRequestStatus;
   leaseId: string | null;
-  declineReason?: DeclineReason;
+  /** Set when the student asks to take over someone's lease instead of starting a new one. */
+  takeoverId: string | null;
+  /** `takeover_cancelled`: the current tenant stopped looking. Landlords can't pick it. */
+  declineReason?: DeclineReason | "takeover_cancelled";
   createdAt: string;
   decidedAt?: string;
 }

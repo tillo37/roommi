@@ -39,6 +39,7 @@ export function LeaseRequestCard({
   student?: LeaseRequestStudent;
 }) {
   const t = useTranslations("leaseRequest");
+  const takeover = useTranslations("takeover");
   const formatDate = useDateText();
   const [pending, startTransition] = useTransition();
   const [reason, setReason] = useState<DeclineReason>("dates_dont_work");
@@ -78,6 +79,15 @@ export function LeaseRequestCard({
           {t(`status.${request.status}`)}
         </span>
       </div>
+
+      {request.takeoverId && (
+        <div className="rounded-xl border border-signal/30 bg-signal/5 p-3 text-sm">
+          <p className="font-semibold">{takeover("tag")}</p>
+          {viewer === "landlord" && request.status === "pending" && (
+            <p className="mt-0.5 text-pretty text-muted-foreground">{takeover("landlordHint", { date: fmt(request.moveIn) })}</p>
+          )}
+        </div>
+      )}
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-xl bg-muted/60 p-2.5">

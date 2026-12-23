@@ -899,7 +899,8 @@
       "below_min": "短于房东的最短租期。",
       "above_max": "长于房东的最长租期。",
       "semester_not_accepted": "该房东不接受一学期租约。",
-      "unavailable": "这些日期不可用。"
+      "unavailable": "这些日期不可用。",
+      "declined_before": "房东已拒绝你对这套房的申请。"
     },
     "status": {
       "pending": "等待房东回复",
@@ -911,7 +912,8 @@
       "dates_dont_work": "日期不合适",
       "listing_taken": "房子已租出",
       "prefer_longer_lease": "希望租期更长",
-      "other": "其他原因"
+      "other": "其他原因",
+      "takeover_cancelled": "现任租客不再搬走"
     },
     "incomingTitle": "租房申请",
     "incomingHint": "学生按学期安排申请租期。接受后会生成租约和租金计划。",
@@ -942,6 +944,7 @@
     },
     "links": {
       "explore": "找房",
+      "takeover": "接手租约",
       "concierge": "请团队帮忙找",
       "aiSearch": "AI 搜索",
       "mapSearch": "地图找房",
@@ -1185,5 +1188,35 @@
     "unavailable": "已无法租用",
     "delete": "删除委托",
     "deleteConfirm": "删除 {name} 的信息、备注和清单？此操作无法撤销。"
+  },
+  "takeover": {
+    "title": "接手租约",
+    "subtitle": "有些学生会提前离开。你可以按相同条件住完剩余租期。每次转让都需房东同意。",
+    "empty": "目前没有可接手的租约。",
+    "monthsLeft": "{months, plural, other {剩余 # 个月}}",
+    "terms": "你将以相同租金签订这段时间的个人租约，并自行支付押金。",
+    "fromTenant": "现任租客留言",
+    "addressHidden": "此处有人居住，因此不显示详细地址。",
+    "mine": "你发布的转让",
+    "claim": "申请接手",
+    "closed": "该转让已关闭。",
+    "studentsOnly": "只有学生可以接手租约。",
+    "legalNote": "在韩国，租客转让租约需要房东同意。请签订书面新合同。仅供参考，不构成法律建议。",
+    "leaving": "要提前离开吗？",
+    "leavingText": "把剩余租期转给其他学生。房东同意后，你的租约会在对方入住的前一天结束。",
+    "noDates": "交接后租期至少剩余 4 个月才能转让。",
+    "handover": "交接日期",
+    "note": "给下一位学生的留言（可选）",
+    "photos": "房屋现状照片（可选）",
+    "post": "转让我的租约",
+    "posted": "你的转让已发布。",
+    "looking": "其他学生可以看到你的转让。交接日期是 {date}。",
+    "landlordLooking": "你的租客正在找人从 {date} 起接手。在你接受申请之前，一切不变。",
+    "expired": "到 {date} 仍无人接手。请先停止寻找，再选择新日期。",
+    "done": "已完成交接。本租约于 {date} 结束。",
+    "seeOffer": "查看转让",
+    "stop": "停止寻找",
+    "tag": "租约转让",
+    "landlordHint": "如果你接受，现有租约将在 {date} 的前一天结束，该学生将按相同条件签订新租约。"
   }
 }

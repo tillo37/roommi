@@ -306,10 +306,12 @@ export type Database = {
           move_in: string;
           program_end_date: string;
           status: string;
+          takeover_id: string | null;
           tenant_id: string;
           term_type: Database["public"]["Enums"]["academic_term"];
+          hand_over_lease: string | null;
         };
-        ComputedFields: never;
+        ComputedFields: "hand_over_lease";
         Insert: {
           created_at?: string;
           decided_at?: string | null;
@@ -324,6 +326,7 @@ export type Database = {
           move_in: string;
           program_end_date: string;
           status?: string;
+          takeover_id?: string | null;
           tenant_id: string;
           term_type: Database["public"]["Enums"]["academic_term"];
         };
@@ -341,6 +344,7 @@ export type Database = {
           move_in?: string;
           program_end_date?: string;
           status?: string;
+          takeover_id?: string | null;
           tenant_id?: string;
           term_type?: Database["public"]["Enums"]["academic_term"];
         };
@@ -367,7 +371,89 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "lease_requests_takeover_id_fkey";
+            columns: ["takeover_id"];
+            isOneToOne: false;
+            referencedRelation: "lease_takeovers";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "lease_requests_tenant_id_fkey";
+            columns: ["tenant_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lease_takeovers: {
+        Row: {
+          created_at: string;
+          end_date: string;
+          handover: string;
+          id: string;
+          landlord_id: string;
+          lease_id: string;
+          listing_id: string;
+          months: number;
+          note: string;
+          photo_paths: string[];
+          status: string;
+          tenant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          end_date: string;
+          handover: string;
+          id?: string;
+          landlord_id: string;
+          lease_id: string;
+          listing_id: string;
+          months: number;
+          note?: string;
+          photo_paths?: string[];
+          status?: string;
+          tenant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          end_date?: string;
+          handover?: string;
+          id?: string;
+          landlord_id?: string;
+          lease_id?: string;
+          listing_id?: string;
+          months?: number;
+          note?: string;
+          photo_paths?: string[];
+          status?: string;
+          tenant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lease_takeovers_landlord_id_fkey";
+            columns: ["landlord_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lease_takeovers_lease_id_fkey";
+            columns: ["lease_id"];
+            isOneToOne: false;
+            referencedRelation: "leases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lease_takeovers_listing_id_fkey";
+            columns: ["listing_id"];
+            isOneToOne: false;
+            referencedRelation: "listings";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lease_takeovers_tenant_id_fkey";
             columns: ["tenant_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
@@ -1133,6 +1219,34 @@ export type Database = {
           verified: boolean;
         }[];
       };
+      cancel_takeover: { Args: { takeover: string }; Returns: boolean };
+      claim_takeover: {
+        Args: { details: string; takeover: string };
+        Returns: {
+          created_at: string;
+          decided_at: string | null;
+          decline_reason: string | null;
+          end_date: string;
+          id: string;
+          landlord_id: string;
+          lease_id: string | null;
+          listing_id: string;
+          message: string | null;
+          months: number;
+          move_in: string;
+          program_end_date: string;
+          status: string;
+          takeover_id: string | null;
+          tenant_id: string;
+          term_type: Database["public"]["Enums"]["academic_term"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "lease_requests";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       decide_request: {
         Args: { decision: string; reason: string; request: string };
         Returns: {
@@ -1149,6 +1263,7 @@ export type Database = {
           move_in: string;
           program_end_date: string;
           status: string;
+          takeover_id: string | null;
           tenant_id: string;
           term_type: Database["public"]["Enums"]["academic_term"];
         };
@@ -1159,11 +1274,40 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      hand_over_lease: {
+        Args: {
+          r: Omit<Database["public"]["Tables"]["lease_requests"]["Row"], Database["public"]["Tables"]["lease_requests"]["ComputedFields"]>;
+        };
+        Returns: string;
+      };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_conversation_party: { Args: { p_conv: string }; Returns: boolean };
       is_landlord: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_lease_party: { Args: { p_lease: string }; Returns: boolean };
       owns_listing: { Args: { p_listing: string }; Returns: boolean };
+      post_takeover: {
+        Args: { details: string; photos: string[]; rental: string; starts: string };
+        Returns: {
+          created_at: string;
+          end_date: string;
+          handover: string;
+          id: string;
+          landlord_id: string;
+          lease_id: string;
+          listing_id: string;
+          months: number;
+          note: string;
+          photo_paths: string[];
+          status: string;
+          tenant_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "lease_takeovers";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       request_home: {
         Args: { duration: number; home: string; note: string; starts: string; term: Database["public"]["Enums"]["academic_term"] };
         Returns: {
@@ -1180,6 +1324,7 @@ export type Database = {
           move_in: string;
           program_end_date: string;
           status: string;
+          takeover_id: string | null;
           tenant_id: string;
           term_type: Database["public"]["Enums"]["academic_term"];
         };
@@ -1193,6 +1338,7 @@ export type Database = {
       reserve_ai_call: { Args: Record<PropertyKey, never>; Returns: boolean };
       shortlist: { Args: { token: string }; Returns: Json };
       submit_lead: { Args: { lead: Json }; Returns: boolean };
+      takeovers: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       academic_term: "semester" | "year" | "until_graduation" | "custom";

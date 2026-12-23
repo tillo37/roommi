@@ -27,6 +27,18 @@ test("a student request survives different instances for the landlord and studen
     expect((await repo.listLeases(request.tenantId)).filter((l) => l.listingId === request.listingId)).toHaveLength(1);
   }
 });
+test("a takeover claim and its approval survive a different instance", async () => {
+  const first = createMockRepository();
+  const [offer] = await first.listTakeovers("t-aziz");
+  const claim = await first.claimTakeover("t-aziz", offer.id);
+  const pending = saveDemoLease(undefined, claim)!;
+  const second = createMockRepository();
+  await restoreDemoLeases(second, pending);
+  const accepted = await second.decideLeaseRequest(claim.id, claim.landlordId, "accept");
+  const third = createMockRepository();
+  await restoreDemoLeases(third, saveDemoLease(pending, accepted));
+  expect(await third.getLease(accepted.leaseId!, "t-aziz")).toMatchObject({ startDate: offer.handover, endDate: offer.endDate });
+});
 test("a broken or unrelated cookie cannot create a demo lease", async () => {
   const repo = createMockRepository();
   const before = await repo.listLeaseRequests("t-aziz");

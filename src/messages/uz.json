@@ -899,7 +899,8 @@
       "below_min": "Uy egasining minimal muddatidan qisqa.",
       "above_max": "Uy egasining maksimal muddatidan uzoq.",
       "semester_not_accepted": "Bu uy egasi bir semestrlik shartnoma qabul qilmaydi.",
-      "unavailable": "Bu sanalar band."
+      "unavailable": "Bu sanalar band.",
+      "declined_before": "Uy egasi bu uy bo'yicha so'rovingizni allaqachon rad etgan."
     },
     "status": {
       "pending": "Uy egasini kutmoqda",
@@ -911,7 +912,8 @@
       "dates_dont_work": "Sanalar to'g'ri kelmaydi",
       "listing_taken": "Uy allaqachon band",
       "prefer_longer_lease": "Uzoqroq shartnoma kerak",
-      "other": "Boshqa sabab"
+      "other": "Boshqa sabab",
+      "takeover_cancelled": "Hozirgi ijarachi ketmaydigan bo'ldi"
     },
     "incomingTitle": "Ijara so'rovlari",
     "incomingHint": "Talabalar o'quv kalendariga mos muddat so'raydi. Qabul qilsangiz, shartnoma va ijara jadvali yaratiladi.",
@@ -942,6 +944,7 @@
     },
     "links": {
       "explore": "Uy topish",
+      "takeover": "Ijara shartnomasini davom ettirish",
       "concierge": "Jamoamizdan so'rang",
       "aiSearch": "AI qidiruv",
       "mapSearch": "Xaritada qidirish",
@@ -1185,5 +1188,35 @@
     "unavailable": "Endi bo'sh emas",
     "delete": "Murojaatni o'chirish",
     "deleteConfirm": "{name} ma'lumotlari, qaydlari va ro'yxati o'chirilsinmi? Buni qaytarib bo'lmaydi."
+  },
+  "takeover": {
+    "title": "Ijara shartnomasini davom ettirish",
+    "subtitle": "Ba'zi talabalar erta ketadi. Ularning shartnomasini o'sha shartlarda oxirigacha davom ettiring. Har bir o'tkazishni uy egasi tasdiqlaydi.",
+    "empty": "Hozir davom ettiriladigan shartnoma yo'q.",
+    "monthsLeft": "{months, plural, other {# oy qoldi}}",
+    "terms": "Shu sanalar uchun o'sha ijara haqi bilan o'z shartnomangiz bo'ladi. Garovni o'zingiz to'laysiz.",
+    "fromTenant": "Hozirgi ijarachidan",
+    "addressHidden": "Bu yerda odam yashayotgani uchun aniq manzilni ko'rsatmaymiz.",
+    "mine": "Sizning e'loningiz",
+    "claim": "Davom ettirishni so'rash",
+    "closed": "Bu e'lon yopilgan.",
+    "studentsOnly": "Shartnomani faqat talabalar davom ettira oladi.",
+    "legalNote": "Koreyada ijarachi shartnomani boshqaga o'tkazishi uchun uy egasining roziligi kerak. Yangi shartnomani yozma tuzing. Faqat ma'lumot uchun, yuridik maslahat emas.",
+    "leaving": "Erta ketyapsizmi?",
+    "leavingText": "Shartnomaning qolgan qismini boshqa talabaga taklif qiling. Uy egasi tasdiqlasa, shartnomangiz u ko'chib kirishidan bir kun oldin tugaydi.",
+    "noDates": "Topshirish sanasidan keyin kamida 4 oy qolsa, shartnomani taklif qila olasiz.",
+    "handover": "Topshirish sanasi",
+    "note": "Keyingi talabaga xabar (ixtiyoriy)",
+    "photos": "Uyning hozirgi suratlari (ixtiyoriy)",
+    "post": "Shartnomamni taklif qilish",
+    "posted": "E'loningiz joylandi.",
+    "looking": "E'loningizni boshqa talabalar ko'ra oladi. Topshirish sanasi: {date}.",
+    "landlordLooking": "Ijarachingiz {date} sanasidan davom ettiradigan odam qidiryapti. Siz so'rovni qabul qilmaguningizcha hech narsa o'zgarmaydi.",
+    "expired": "{date} sanasigacha hech kim olmadi. Yangi sana tanlash uchun qidirishni to'xtating.",
+    "done": "Topshirildi. Bu shartnoma {date} sanasida tugaydi.",
+    "seeOffer": "E'lonni ko'rish",
+    "stop": "Qidirishni to'xtatish",
+    "tag": "Shartnomani o'tkazish",
+    "landlordHint": "Qabul qilsangiz, hozirgi shartnoma {date} sanasidan bir kun oldin tugaydi. Bu talaba o'sha shartlarda yangi shartnoma oladi."
   }
 }

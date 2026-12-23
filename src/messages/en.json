@@ -899,7 +899,8 @@
       "below_min": "Shorter than the landlord's minimum lease.",
       "above_max": "Longer than the landlord's maximum lease.",
       "semester_not_accepted": "This landlord doesn't take one-semester leases.",
-      "unavailable": "Unavailable for these dates."
+      "unavailable": "Unavailable for these dates.",
+      "declined_before": "The landlord already declined your request for this home."
     },
     "status": {
       "pending": "Waiting for landlord",
@@ -911,7 +912,8 @@
       "dates_dont_work": "The dates don't work for me",
       "listing_taken": "The home is already taken",
       "prefer_longer_lease": "I'm looking for a longer lease",
-      "other": "Other reason"
+      "other": "Other reason",
+      "takeover_cancelled": "The current tenant is no longer leaving"
     },
     "incomingTitle": "Lease requests",
     "incomingHint": "Students ask for a term that matches their academic calendar. Accepting creates the lease and the rent schedule.",
@@ -942,6 +944,7 @@
     },
     "links": {
       "explore": "Find a home",
+      "takeover": "Take over a lease",
       "concierge": "Ask our team",
       "aiSearch": "AI search",
       "mapSearch": "Map search",
@@ -1185,5 +1188,35 @@
     "unavailable": "No longer available",
     "delete": "Delete lead",
     "deleteConfirm": "Delete {name}'s details, notes and shortlist? This can't be undone."
+  },
+  "takeover": {
+    "title": "Take over a lease",
+    "subtitle": "Some students leave early. Finish their lease on the same terms. The landlord approves every takeover.",
+    "empty": "No leases to take over right now.",
+    "monthsLeft": "{months, plural, one {# month left} other {# months left}}",
+    "terms": "You get your own lease for these dates at the same rent. You pay your own deposit.",
+    "fromTenant": "From the current tenant",
+    "addressHidden": "We don't show the street address because someone lives here.",
+    "mine": "Your offer",
+    "claim": "Ask to take over",
+    "closed": "This offer is closed.",
+    "studentsOnly": "Only students can take over a lease.",
+    "legalNote": "In Korea, a tenant needs the landlord's consent to hand a lease to someone else. Get the new contract in writing. For information only, not legal advice.",
+    "leaving": "Leaving early?",
+    "leavingText": "Offer the rest of your lease to another student. Once your landlord approves, your lease ends the day before they move in.",
+    "noDates": "You can offer your lease while at least 4 months are left after the handover.",
+    "handover": "Handover date",
+    "note": "Note to the next student (optional)",
+    "photos": "Photos of the home now (optional)",
+    "post": "Offer my lease",
+    "posted": "Your offer is live.",
+    "looking": "Other students can see your offer. The handover is on {date}.",
+    "landlordLooking": "Your tenant is looking for someone to take over on {date}. Nothing changes until you accept a request.",
+    "expired": "Nobody took over by {date}. Stop looking to offer a new date.",
+    "done": "Handed over. This lease ends on {date}.",
+    "seeOffer": "See the offer",
+    "stop": "Stop looking",
+    "tag": "Lease takeover",
+    "landlordHint": "If you accept, the current lease ends the day before {date}. This student gets a new lease on the same terms."
   }
 }

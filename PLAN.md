@@ -80,6 +80,9 @@ Git: `main`, pushed to https://github.com/tillo37/roommi (public; renamed from `
 - [ ] **Leases shorter than 2 years (Housing Lease Protection Act):** a lease shorter than 2 years may be
   treated as 2 years at the tenant's choice. The info text lives in one i18n key, `leaseRequest.legalNote`;
   a lawyer must check it.
+- [ ] **Lease takeovers:** Civil Act art. 629 requires the landlord's consent. Check the 4-month minimum for the
+  remaining term, how a new contract for the rest of a lease fits the 2-year rule, and how the first deposit is
+  settled. The info text is `takeover.legalNote`.
 - [ ] **Holding deposits:** the escrow flow is demo-only. Holding real deposits likely needs a licence or a
   licensed partner (전자금융거래법 / PG escrow).
 - [ ] **Matching for a fee:** brokering may require a 공인중개사 licence. Pick a business model from
@@ -120,8 +123,8 @@ Git: `main`, pushed to https://github.com/tillo37/roommi (public; renamed from `
 - [x] Metrics: leads per week, match rate, time to match, universities and nationalities
 
 ### Step 5: Lease takeover (양도)
-- [ ] Post "take over my lease" (dates, photos); incoming student claims; landlord approves
-- [ ] Prominent on the student dashboard
+- [x] Post "take over my lease" (dates, photos); incoming student claims; landlord approves
+- [x] Prominent on the student dashboard
 
 ### Step 6: Paperwork
 - [ ] Bilingual (ko/en) lease summary PDF
@@ -161,7 +164,7 @@ Git: `main`, pushed to https://github.com/tillo37/roommi (public; renamed from `
 | `listings` | + max_lease_months, accepts_foreign_students, accepts_semester_lease, furnished, deposit_negotiable, landlord_languages; room_type + `hasuk`, − `goshiwon`; min_lease_months ≥ 4 |
 | `lease_requests` | **new**: student, listing, landlord, term_type, start, end, status, message |
 | `leases` | + term_type, program_end_date, lease_request_id |
-| `lease_takeovers` | **new**: lease, poster, available_from, until, description, photos, status, claimant |
+| `lease_takeovers` | **new**: lease, tenant, handover date, end date, months left, note, photos, status (a claim is a `lease_requests` row with `takeover_id`) |
 | `roommate_profiles` | **new**: user, university, budget, move-in, languages, habits, active |
 | `reviews` | **new**: lease, author, subject, direction, rating, text (completed leases only) |
 | `leads` | **new**: contact, university, nationality, dates, budget, status, lost_reason, notes, assigned listings, shortlist token |

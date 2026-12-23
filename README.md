@@ -23,6 +23,8 @@ Open [the public demo](https://roommi-one.vercel.app) or [Roommi locally](http:/
 
 To try the concierge, open **Find me a home** at `/find` and send a request with made-up details. No account is needed. The request then appears under **Leads** in the admin area, where you can pick homes and open the link a student would receive.
 
+To try a lease takeover, open **Take over a lease** on the home page, choose the officetel near Inha and send a request. Switch to **김민수** and accept it under **요청**. The new lease then appears under **My leases** in Aziz's account. To offer a lease yourself, open one of Aziz's leases and find **Leaving early?**.
+
 To see the admin area, open `/admin` and choose **Open as demo admin**, or switch to the admin under **Profile → Demo account**.
 
 Use fictional data only. Reset the sample account from Profile. A one-hour browser cookie keeps up to eight sample lease requests and their decisions available across server changes. It excludes names and free-text messages. Other sample activity is held in memory per visitor and can disappear if the server changes or restarts. Reset clears the demo cookies and the comparison selection.
@@ -39,6 +41,7 @@ Use fictional data only. Reset the sample account from Profile. A one-hour brows
 | Rent and deposits | Simulated payments and move-out workflow | Read-only schedule. No payment processing or escrow |
 | Admin | Overview, listing moderation, landlord verification and a read-only request list | Same pages. Access is checked again in Postgres |
 | Concierge | Sample leads. Nobody is contacted | Public form without an account, limited to 3 requests a day per contact. Only admins can read leads. The team contacts people itself, since the app sends no messages |
+| Lease takeover | Two sample offers. Posting has no photo upload | Tenants can add photos. Other students don't see the street address or who lives there. The handover runs in one Postgres transaction |
 | Moving | Estimate and sample request | Saved quote requests. No forwarding to movers |
 
 The seven UI languages are English, Korean, Vietnamese, Chinese, Uzbek, Mongolian and Russian. [Translation review](docs/i18n-review.md) tracks remaining native review. Chat supports Japanese too. The assistant can extract preferences and rank homes offline. Free-text translation and generative explanations require a configured model. Commutes use distance estimates. Newly created homes use approximate neighborhood coordinates.

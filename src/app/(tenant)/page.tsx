@@ -7,6 +7,7 @@ import { HomeHero } from "@/components/home/home-hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { LandlordBand } from "@/components/home/landlord-band";
 import { ListingRow } from "@/components/home/listing-row";
+import { TakeoverRow } from "@/components/home/takeover-row";
 import { SampleReviews, TrustSection } from "@/components/home/trust-and-reviews";
 import { CompareBar } from "@/components/listings/compare-bar";
 import { ExploreFilters } from "@/components/listings/explore-filters";
@@ -27,6 +28,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
       <div className="space-y-14 md:space-y-20">
         <HomeHero campuses={campuses} campusId={campusId} />
         <HowItWorks />
+        <TakeoverRow />
         {rows.map((row) => (
           <ListingRow
             key={row.key}

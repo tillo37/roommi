@@ -5,6 +5,7 @@ import { NotAuthorizedError, NotFoundError, ValidationError } from "../repositor
 import { matchesFilter, sortListings } from "@/lib/search/listing-filter";
 import type { AdminSnapshot } from "@/lib/domain/admin";
 import type { Lead, Shortlist } from "@/lib/domain/lead";
+import type { Takeover, TakeoverHome } from "@/lib/domain/takeover";
 import { AREAS, type AreaKey } from "@/lib/domain/areas";
 import { checkTerm, termMonths } from "@/lib/domain/lease-request";
 import type { Listing, StudentProfile, LeaseRequest, MovingRequest } from "@/lib/domain/types";
@@ -14,7 +15,7 @@ function read<T>({ data, error }: Result<T>): NonNullable<T> {
   if (error) {
     if (error.code === "23505") throw new ValidationError("duplicate_request");
     if (error.code === "23P01") throw new ValidationError("unavailable");
-    if (["not_allowed", "invalid_transition", "invalid", "unavailable", "rate_limited"].includes(error.message))
+    if (["not_allowed", "invalid_transition", "invalid", "unavailable", "rate_limited", "declined_before"].includes(error.message))
       throw new ValidationError(error.message);
     throw new Error("Database operation failed (" + error.code + ")");
   }
@@ -271,6 +272,44 @@ export function createSupabaseRepository(db: SupabaseClient<Database>): Reposito
     },
     async decideLeaseRequest(id, _actor, action, reason) {
       return camel(read(await db.rpc("decide_request", { request: id, decision: action, reason: reason ?? "other" }).single()));
+    },
+    async createTakeover(_tenant, input) {
+      if (!uuid(input.leaseId)) throw new NotFoundError();
+      return camel<Takeover>(
+        read(
+          await db
+            .rpc("post_takeover", { rental: input.leaseId, starts: input.handover, details: input.note, photos: input.photoUrls })
+            .single(),
+        ),
+      );
+    },
+    async cancelTakeover(_tenant, id) {
+      if (!uuid(id)) throw new ValidationError("invalid_transition");
+      read(await db.rpc("cancel_takeover", { takeover: id }));
+    },
+    async getLeaseTakeover(leaseId) {
+      const [row] = read(
+        await db
+          .from("lease_takeovers")
+          .select("*")
+          .eq("lease_id", leaseId)
+          .neq("status", "cancelled")
+          .order("status", { ascending: false })
+          .order("created_at", { ascending: false }),
+      );
+      return row ? camel<Takeover>(row) : null;
+    },
+    async listTakeovers() {
+      const rows = read(await db.rpc("takeovers")) as unknown as (Omit<TakeoverHome, "listing"> & { home: Home })[];
+      return rows.map(({ home, photoUrls, ...offer }) => ({
+        ...offer,
+        photoUrls: photoUrls.map((path) => media.getPublicUrl(path).data.publicUrl),
+        listing: listing(home),
+      }));
+    },
+    async claimTakeover(_tenant, id, message) {
+      if (!uuid(id)) throw new NotFoundError();
+      return camel(read(await db.rpc("claim_takeover", { takeover: id, details: message ?? "" }).single()));
     },
     async listPayments(id) {
       return read(await db.from("payments").select("*").eq("lease_id", id).order("period_month")).map((row) =>

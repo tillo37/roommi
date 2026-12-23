@@ -21,6 +21,7 @@ import {
   type ViewingChecklist,
 } from "@/lib/domain/types";
 import { DISTRICT_KEYS } from "@/lib/explore-params";
+import { PHOTO_TYPES } from "@/lib/photo-types";
 import { cn } from "@/lib/utils";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -186,26 +187,11 @@ export function NewListingForm({ connected }: { connected: boolean }) {
       checklist: { ...c, notes: c.notes?.trim() || undefined },
     };
     startTransition(async () => {
-      const uploads: string[] = [];
-      const db = connected ? (await import("@/lib/data/supabase/browser")).browserClient() : null;
+      let uploads: string[] = [];
       try {
-        if (db) {
-          const {
-            data: { user },
-          } = await db.auth.getUser();
-          if (!user || !photos.length || photos.length > 10) throw Error();
-          for (const file of photos) {
-            const ext = new Map([
-              ["image/jpeg", "jpg"],
-              ["image/png", "png"],
-              ["image/webp", "webp"],
-            ]).get(file.type);
-            if (!ext || file.size > 5 * 1024 * 1024) throw Error();
-            const path = user.id + "/" + crypto.randomUUID() + "." + ext;
-            const { error } = await db.storage.from("listing-media").upload(path, file);
-            if (error) throw error;
-            uploads.push(path);
-          }
+        if (connected) {
+          if (!photos.length || photos.length > 10) throw Error();
+          uploads = await (await import("@/lib/data/supabase/upload-photos")).uploadPhotos(photos);
         }
         const res = await createListing(payload, uploads);
         if (res.ok) {
@@ -217,7 +203,7 @@ export function NewListingForm({ connected }: { connected: boolean }) {
         }
       } catch {
         toast.error(f("invalid"));
-        if (uploads.length) await db?.storage.from("listing-media").remove(uploads);
+        if (uploads.length) await (await import("@/lib/data/supabase/upload-photos")).removePhotos(uploads);
       }
     });
   }
@@ -511,7 +497,7 @@ export function NewListingForm({ connected }: { connected: boolean }) {
               type="file"
               aria-label={f("photos")}
               multiple
-              accept="image/jpeg,image/png,image/webp"
+              accept={PHOTO_TYPES}
               onChange={(e) => setPhotos(Array.from(e.target.files ?? []))}
             />
           ) : (
