@@ -1,6 +1,7 @@
 import { leaseEndDate } from "@/lib/domain/lease-request";
 import { CITY_PHOTOS, ENTRANCE_PHOTOS, KITCHEN_PHOTOS, ROOM_PHOTOS, unsplashPage, type StockPhoto } from "./stock-photos";
 import { sizedPhoto } from "@/lib/photo-url";
+import type { ContactMethod, Lead, LeadStatus, LostReason } from "@/lib/domain/lead";
 import type {
   Conversation,
   LeaseRequest,
@@ -408,3 +409,26 @@ export const seedLeaseRequests: LeaseRequest[] = ([
     createdAt: iso(60 * 24 * REQUEST_AGE_DAYS[i]),
   };
 });
+
+// ---- Concierge leads (people without an account) ----------------------------------------------
+type L = {
+  id: string; name: string; via: [ContactMethod, string]; lang: Lead["language"]; from: Lead["nationality"]; campus: string;
+  moveIn: string; months: number; /** 만원: deposit, monthly */ budget: [number, number]; note?: string;
+  status: LeadStatus; daysAgo: number; matchedAfter?: number; lost?: LostReason; homes?: string[]; adminNotes?: string;
+};
+export const seedLeads: Lead[] = ([
+  { id: "lead-linh", name: "Vo Khanh Linh", via: ["email", "linh@example.org"], lang: "vi", from: "VN", campus: "inha", moveIn: "2027-03-01", months: 6, budget: [300, 45], note: "I'm still in Hanoi, so I can only do video viewings.", status: "new", daysAgo: 1 },
+  { id: "lead-bekzod", name: "Bekzod Yusupov", via: ["telegram", "@demo_bekzod"], lang: "uz", from: "UZ", campus: "inu", moveIn: "2027-02-25", months: 12, budget: [500, 65], status: "new", daysAgo: 3 },
+  { id: "lead-gao", name: "Gao Ruixue", via: ["wechat", "demo-ruixue"], lang: "zh", from: "CN", campus: "suny-korea", moveIn: "2027-02-27", months: 12, budget: [1000, 80], note: "Quiet building, please.", status: "contacted", daysAgo: 6, adminNotes: "Prefers an officetel. Free for a call after 18:00." },
+  { id: "lead-temuulen", name: "Temuulen Ganbold", via: ["phone", "+82 10-0000-0000"], lang: "mn", from: "MN", campus: "inu", moveIn: "2027-03-01", months: 6, budget: [500, 70], status: "viewing_sent", daysAgo: 11, homes: ["l-songdo-05", "l-songdo-06"], adminNotes: "Sent two homes near INU." },
+  { id: "lead-anya", name: "Anna Volkova", via: ["email", "anna@example.org"], lang: "ru", from: "KZ", campus: "inha", moveIn: "2027-03-01", months: 24, budget: [500, 50], status: "matched", daysAgo: 18, matchedAfter: 8, homes: ["l-inha-01"] },
+  { id: "lead-rahul", name: "Rahul Mehta", via: ["whatsapp", "+91 00000 00000"], lang: "en", from: "IN", campus: "inha", moveIn: "2027-02-25", months: 12, budget: [500, 60], status: "lease_signed", daysAgo: 33, matchedAfter: 12, homes: ["l-inha-07"] },
+  { id: "lead-putri", name: "Putri Lestari", via: ["kakao", "demo-putri"], lang: "en", from: "ID", campus: "inha", moveIn: "2027-03-01", months: 6, budget: [100, 30], status: "lost", daysAgo: 25, lost: "budget" },
+] satisfies L[] as L[]).map((r) => ({
+  id: r.id, name: r.name, contactMethod: r.via[0], contact: r.via[1], language: r.lang, nationality: r.from, universityId: r.campus,
+  moveIn: r.moveIn, stayMonths: r.months, budgetDeposit: r.budget[0] * 10_000, budgetMonthly: r.budget[1] * 10_000, note: r.note ?? "",
+  status: r.status, lostReason: r.lost ?? null, adminNotes: r.adminNotes ?? "", listingIds: r.homes ?? [],
+  // Real tokens are random. Fixed ones keep sample links working when the demo server changes.
+  shortlistToken: `demo-${r.id}`,
+  createdAt: iso(60 * 24 * r.daysAgo), matchedAt: r.matchedAfter ? iso(60 * 24 * (r.daysAgo - r.matchedAfter)) : null,
+}));

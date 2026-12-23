@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { setChatLanguage, setUiLocale, switchDemoUser } from "@/app/actions";
 import { ThemeSelect } from "@/components/common/theme-select";
 import { VerifiedStudentBadge } from "@/components/student/verified-badge";
+import { dateText } from "@/lib/date-text";
 import { formatManwon } from "@/lib/domain/money";
 import { universityName } from "@/lib/domain/universities";
 import { getRepository } from "@/lib/data";
@@ -148,7 +149,7 @@ export default async function ProfilePage() {
                     <span className="text-muted-foreground">
                       {v.acceptedSlot
                         ? t("viewing.acceptedFor", {
-                            date: format.dateTime(new Date(v.acceptedSlot), {
+                            date: dateText(locale, new Date(v.acceptedSlot), {
                               month: "short",
                               day: "numeric",
                               hour: "numeric",

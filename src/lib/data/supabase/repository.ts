@@ -4,6 +4,7 @@ import type { Repository } from "../repository";
 import { NotAuthorizedError, NotFoundError, ValidationError } from "../repository";
 import { matchesFilter, sortListings } from "@/lib/search/listing-filter";
 import type { AdminSnapshot } from "@/lib/domain/admin";
+import type { Lead, Shortlist } from "@/lib/domain/lead";
 import { AREAS, type AreaKey } from "@/lib/domain/areas";
 import { checkTerm, termMonths } from "@/lib/domain/lease-request";
 import type { Listing, StudentProfile, LeaseRequest, MovingRequest } from "@/lib/domain/types";
@@ -13,7 +14,8 @@ function read<T>({ data, error }: Result<T>): NonNullable<T> {
   if (error) {
     if (error.code === "23505") throw new ValidationError("duplicate_request");
     if (error.code === "23P01") throw new ValidationError("unavailable");
-    if (["not_allowed", "invalid_transition", "invalid", "unavailable"].includes(error.message)) throw new ValidationError(error.message);
+    if (["not_allowed", "invalid_transition", "invalid", "unavailable", "rate_limited"].includes(error.message))
+      throw new ValidationError(error.message);
     throw new Error("Database operation failed (" + error.code + ")");
   }
   if (data == null) throw new NotFoundError();
@@ -295,6 +297,16 @@ export function createSupabaseRepository(db: SupabaseClient<Database>): Reposito
         read(await db.from("moving_requests").update({ status: "cancelled" }).eq("id", id).eq("tenant_id", user).select().single()),
       );
     },
+    async createLead(input) {
+      read(await db.rpc("submit_lead", { lead: input }));
+    },
+    async getShortlist(token) {
+      if (!uuid(token)) return null;
+      const result = await db.rpc("shortlist", { token });
+      if (!result.error && !result.data) return null;
+      const { homes, ...shortlist } = read(result) as unknown as Omit<Shortlist, "listings"> & { homes: Home[] };
+      return { ...shortlist, listings: homes.map(listing) };
+    },
     // The database functions check the caller's role, so the admin id isn't sent.
     async getAdminSnapshot() {
       return read(await db.rpc("admin_snapshot")) as unknown as AdminSnapshot;
@@ -304,6 +316,23 @@ export function createSupabaseRepository(db: SupabaseClient<Database>): Reposito
     },
     async setLandlordVerified(_admin, id, verified) {
       read(await db.rpc("admin_verify_landlord", { account: id, verified }));
+    },
+    async listLeads() {
+      return (read(await db.rpc("admin_leads")) as unknown as object[]).map((row) => camel<Lead>(row));
+    },
+    async updateLead(_admin, id, patch) {
+      if (!uuid(id)) throw new ValidationError("invalid");
+      const change =
+        "to" in patch
+          ? { from_status: patch.from, to_status: patch.to, reason: patch.lostReason }
+          : "adminNotes" in patch
+            ? { notes: patch.adminNotes }
+            : { homes: patch.listingIds };
+      read(await db.rpc("admin_update_lead", { lead: id, ...change }));
+    },
+    async deleteLead(_admin, id) {
+      if (!uuid(id)) throw new ValidationError("invalid");
+      read(await db.rpc("admin_delete_lead", { lead: id }));
     },
   };
   return repo;

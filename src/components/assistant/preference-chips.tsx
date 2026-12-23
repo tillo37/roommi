@@ -1,7 +1,8 @@
 "use client";
 
 import { Pencil, X } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -58,7 +59,7 @@ function NumericEditor({ chip, onChange }: { chip: Chip & { edit: NonNullable<Ch
 
 export function PreferenceChips({ preferences, onChange }: { preferences: Preferences; onChange: (p: Preferences) => void }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatDate = useDateText();
   const p = preferences;
   const chips: Chip[] = [];
   if (p.maxDeposit !== null)
@@ -72,7 +73,7 @@ export function PreferenceChips({ preferences, onChange }: { preferences: Prefer
   if (p.maxCommuteMinutes !== null)
     chips.push({ id: "commute", label: t("assistant.chip.maxCommute", { minutes: p.maxCommuteMinutes }), remove: () => ({ ...p, maxCommuteMinutes: null }), edit: { key: "maxCommuteMinutes", value: p.maxCommuteMinutes, unit: "minutes" } });
   if (p.moveInDate)
-    chips.push({ id: "movein", label: t("assistant.chip.moveIn", { date: format.dateTime(new Date(`${p.moveInDate}T00:00:00`), { month: "short", day: "numeric", year: "numeric" }) }), remove: () => ({ ...p, moveInDate: null }) });
+    chips.push({ id: "movein", label: t("assistant.chip.moveIn", { date: formatDate(new Date(`${p.moveInDate}T00:00:00`), { month: "short", day: "numeric", year: "numeric" }) }), remove: () => ({ ...p, moveInDate: null }) });
   if (p.leaseMonths !== null) chips.push({ id: "lease", label: t("assistant.leaseMonths", { months: p.leaseMonths }), remove: () => ({ ...p, leaseMonths: null }) });
   for (const r of p.roomTypes) chips.push({ id: `rt-${r}`, label: t(`roomType.${r}`), remove: () => ({ ...p, roomTypes: p.roomTypes.filter((x) => x !== r) }) });
   for (const m of p.mustHaves) chips.push({ id: `mh-${m}`, label: t("assistant.chip.mustHave", { item: t(`assistant.mustHave.${m}`) }), remove: () => ({ ...p, mustHaves: p.mustHaves.filter((x) => x !== m) }) });

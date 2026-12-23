@@ -1,4 +1,6 @@
+import { UserRound } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -18,6 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const isAdmin = (await getCurrentUser()).role === "admin";
   if (!isAdmin && isConnected) notFound();
   const t = await getTranslations("admin");
+  const nav = await getTranslations("nav");
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="glass sticky top-0 z-30 border-b">
@@ -31,7 +34,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           {isAdmin && <AdminNav variant="top" />}
           <div className="flex items-center gap-1">
             <LanguageSwitcher />
-            <ThemeToggle />
+            {/* Narrow phones have no room for it. The profile page has the same setting. */}
+            <span className="hidden sm:contents">
+              <ThemeToggle />
+            </span>
+            {isAdmin && (
+              <Link
+                href="/profile"
+                aria-label={nav("profile")}
+                className={buttonVariants({ variant: "ghost", size: "icon", className: "size-10 rounded-full" })}
+              >
+                <UserRound className="size-5" aria-hidden />
+              </Link>
+            )}
           </div>
         </div>
       </header>

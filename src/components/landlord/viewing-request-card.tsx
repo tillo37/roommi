@@ -1,7 +1,8 @@
 "use client";
 
 import { Footprints, Video } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { respondToViewing } from "@/app/actions";
@@ -21,9 +22,9 @@ export function ViewingRequestCard({
   canRespond: boolean;
 }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatDate = useDateText();
   const [pending, startTransition] = useTransition();
-  const fmt = (iso: string) => format.dateTime(new Date(iso), { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const fmt = (iso: string) => formatDate(new Date(iso), { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const statusTone =
     request.status === "accepted" ? "bg-success/10 text-success" : request.status === "pending" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground";
   return (

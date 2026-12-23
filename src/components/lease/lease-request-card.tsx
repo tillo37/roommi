@@ -1,7 +1,8 @@
 "use client";
 
 import { AlertTriangle, CalendarRange, GraduationCap } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { decideLeaseRequest } from "@/app/lease-request-actions";
@@ -38,10 +39,10 @@ export function LeaseRequestCard({
   student?: LeaseRequestStudent;
 }) {
   const t = useTranslations("leaseRequest");
-  const format = useFormatter();
+  const formatDate = useDateText();
   const [pending, startTransition] = useTransition();
   const [reason, setReason] = useState<DeclineReason>("dates_dont_work");
-  const fmt = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00`), { year: "numeric", month: "short", day: "numeric" });
+  const fmt = (iso: string) => formatDate(new Date(`${iso}T00:00:00`), { year: "numeric", month: "short", day: "numeric" });
 
   const prog = request.programEndDate;
   const endsAfter = prog !== null && request.endDate > prog;

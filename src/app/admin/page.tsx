@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, ShieldAlert } from "lucide-react";
+import { ChevronRight, Clock, HandHeart, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -27,14 +27,16 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 export default async function AdminOverview() {
   const admin = await requireAdmin();
   const repo = await getRepository();
-  const [snapshot, universities, t, format, locale] = await Promise.all([
+  const [snapshot, leads, universities, t, format, locale] = await Promise.all([
     repo.getAdminSnapshot(admin.id),
+    repo.listLeads(admin.id),
     repo.listUniversities(),
     getTranslations(),
     getFormatter(),
     getLocale(),
   ]);
   const s = summarize(snapshot, new Date());
+  const newLeads = leads.filter((l) => l.status === "new").length;
   const accountName = (id: string) => snapshot.accounts.find((a) => a.id === id)?.displayName ?? "–";
   const listingTitle = (id: string) => snapshot.listings.find((l) => l.id === id)?.title ?? "–";
   const campus = (id: string) => {
@@ -85,10 +87,22 @@ export default async function AdminOverview() {
 
       <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-2">
         <Panel title={t("admin.attention")}>
-          {s.staleRequests.length + s.unverifiedLandlords.length === 0 ? (
+          {newLeads + s.staleRequests.length + s.unverifiedLandlords.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("admin.allClear")}</p>
           ) : (
             <ul className="-mx-2 max-h-80 overflow-y-auto">
+              {newLeads > 0 && (
+                <li>
+                  <Link href="/admin/leads?filter=new" className="flex items-center gap-3 rounded-xl p-2 hover:bg-muted/50">
+                    <HandHeart className="size-5 shrink-0 text-signal" aria-hidden />
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="block truncate font-medium">{t("leads.title")}</span>
+                      <span className="text-muted-foreground">{t("leads.toContact", { count: newLeads })}</span>
+                    </span>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </Link>
+                </li>
+              )}
               {s.staleRequests.map(({ request, days }) => (
                 <li key={request.id}>
                   <Link href="/admin/requests?filter=pending" className="flex items-center gap-3 rounded-xl p-2 hover:bg-muted/50">

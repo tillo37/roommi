@@ -2,7 +2,8 @@
 
 import { FileSignature, Info } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { requestLease } from "@/app/lease-request-actions";
@@ -49,7 +50,7 @@ export function LeaseRequestDialog({
   triggerClassName?: string;
 }) {
   const t = useTranslations("leaseRequest");
-  const format = useFormatter();
+  const formatDate = useDateText();
   const [open, setOpen] = useState(false);
   const [moveIn, setMoveIn] = useState(defaultMoveIn);
   const [customMonths, setCustomMonths] = useState(String(Math.max(limits.minLeaseMonths, MIN_TERM_MONTHS)));
@@ -68,7 +69,7 @@ export function LeaseRequestDialog({
   const [term, setTerm] = useState<TermType>(defaultTerm ?? firstOk);
   const selected = options.find((o) => o.term === term)!;
 
-  const fmt = (iso: string) => format.dateTime(new Date(`${iso}T00:00:00`), { year: "numeric", month: "short", day: "numeric" });
+  const fmt = (iso: string) => formatDate(new Date(`${iso}T00:00:00`), { year: "numeric", month: "short", day: "numeric" });
   const issueText = (i: TermIssue) => t(`issues.${i}`, { min: limits.minLeaseMonths, max: limits.maxLeaseMonths ?? 0 });
 
   if (!hasStudentProfile) {

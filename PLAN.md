@@ -115,9 +115,9 @@ Git: `main`, pushed to https://github.com/tillo37/roommi (public; renamed from `
 - [x] Info note on the 2-year rule (single i18n key, needs legal review)
 
 ### Step 4: Concierge (manual pilot)
-- [ ] Public "Find me a home" form (no account) → lead
-- [ ] Admin leads dashboard: status new → contacted → viewing_sent → matched → lease_signed | lost (+ reason), notes, assign listings, shortlist link
-- [ ] Metrics: leads per week, match rate, time to match, universities and nationalities
+- [x] Public "Find me a home" form (no account) → lead
+- [x] Admin leads dashboard: status new → contacted → viewing_sent → matched → lease_signed | lost (+ reason), notes, assign listings, shortlist link
+- [x] Metrics: leads per week, match rate, time to match, universities and nationalities
 
 ### Step 5: Lease takeover (양도)
 - [ ] Post "take over my lease" (dates, photos); incoming student claims; landlord approves

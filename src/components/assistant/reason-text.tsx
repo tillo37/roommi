@@ -1,11 +1,12 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import type { FitReason, WatchReason } from "@/lib/assistant/rank";
 
 export function useReasonText() {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatDate = useDateText();
   return {
     fit(r: FitReason): string {
       switch (r.code) {
@@ -31,7 +32,7 @@ export function useReasonText() {
           return t("assistant.reasons.watch.long_min_lease", { months: r.months });
         case "available_late":
           return t("assistant.reasons.watch.available_late", {
-            date: format.dateTime(new Date(`${r.date}T00:00:00`), { month: "short", day: "numeric" }),
+            date: formatDate(new Date(`${r.date}T00:00:00`), { month: "short", day: "numeric" }),
           });
         case "far_commute":
           return t("assistant.reasons.watch.far_commute", { minutes: r.minutes });

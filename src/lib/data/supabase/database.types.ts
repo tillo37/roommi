@@ -216,6 +216,81 @@ export type Database = {
           },
         ];
       };
+      leads: {
+        Row: {
+          admin_notes: string;
+          budget_deposit: number;
+          budget_monthly: number;
+          contact: string;
+          contact_method: string;
+          created_at: string;
+          id: string;
+          language: string;
+          listing_ids: string[];
+          lost_reason: string | null;
+          matched_at: string | null;
+          move_in: string;
+          name: string;
+          nationality: string;
+          note: string;
+          shortlist_token: string;
+          status: string;
+          stay_months: number;
+          university_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          admin_notes?: string;
+          budget_deposit: number;
+          budget_monthly: number;
+          contact: string;
+          contact_method: string;
+          created_at?: string;
+          id?: string;
+          language: string;
+          listing_ids?: string[];
+          lost_reason?: string | null;
+          matched_at?: string | null;
+          move_in: string;
+          name: string;
+          nationality: string;
+          note?: string;
+          shortlist_token?: string;
+          status?: string;
+          stay_months: number;
+          university_id: string;
+        };
+        Update: {
+          admin_notes?: string;
+          budget_deposit?: number;
+          budget_monthly?: number;
+          contact?: string;
+          contact_method?: string;
+          created_at?: string;
+          id?: string;
+          language?: string;
+          listing_ids?: string[];
+          lost_reason?: string | null;
+          matched_at?: string | null;
+          move_in?: string;
+          name?: string;
+          nationality?: string;
+          note?: string;
+          shortlist_token?: string;
+          status?: string;
+          stay_months?: number;
+          university_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leads_university_id_fkey";
+            columns: ["university_id"];
+            isOneToOne: false;
+            referencedRelation: "universities";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lease_requests: {
         Row: {
           created_at: string;
@@ -1040,8 +1115,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_delete_lead: { Args: { lead: string }; Returns: boolean };
+      admin_leads: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_snapshot: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_suspend_listing: { Args: { hide: boolean; home: string }; Returns: boolean };
+      admin_update_lead: {
+        Args: { from_status?: string; homes?: string[]; lead: string; notes?: string; reason?: string; to_status?: string };
+        Returns: boolean;
+      };
       admin_verify_landlord: { Args: { account: string; verified: boolean }; Returns: boolean };
       applicant_summaries: {
         Args: Record<PropertyKey, never>;
@@ -1110,6 +1191,8 @@ export type Database = {
         };
       };
       reserve_ai_call: { Args: Record<PropertyKey, never>; Returns: boolean };
+      shortlist: { Args: { token: string }; Returns: Json };
+      submit_lead: { Args: { lead: Json }; Returns: boolean };
     };
     Enums: {
       academic_term: "semester" | "year" | "until_graduation" | "custom";

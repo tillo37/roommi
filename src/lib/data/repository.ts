@@ -1,4 +1,5 @@
 import type { AdminSnapshot } from "@/lib/domain/admin";
+import type { Lead, LeadPatch, NewLead, Shortlist } from "@/lib/domain/lead";
 import type { DeclineReason, LeaseRequestAction, TermType } from "@/lib/domain/lease-request";
 import type {
   Conversation,
@@ -49,7 +50,10 @@ export interface ListingFilter {
 /** `commute_asc` is applied by the campus-search layer (needs a campus), the repository treats it as newest. */
 export type ListingSort = "newest" | "rent_asc" | "deposit_asc" | "total_asc" | "size_desc" | "commute_asc";
 
-export type NewListingInput = Omit<Listing, "id" | "ownerId" | "createdAt" | "photos" | "lat" | "lng" | "landlordVerified" | "suspended"> & {
+export type NewListingInput = Omit<
+  Listing,
+  "id" | "ownerId" | "createdAt" | "photos" | "lat" | "lng" | "landlordVerified" | "suspended"
+> & {
   lat?: number;
   lng?: number;
   photoUrls: string[];
@@ -150,11 +154,19 @@ export interface Repository {
   listMovingRequests(tenantId: string): Promise<MovingRequest[]>;
   cancelMovingRequest(tenantId: string, id: string): Promise<MovingRequest>;
 
+  // Concierge. These two work without an account.
+  createLead(input: NewLead): Promise<void>;
+  getShortlist(token: string): Promise<Shortlist | null>;
+
   // Admin. Every method rejects a caller who isn't an admin.
   getAdminSnapshot(adminId: string): Promise<AdminSnapshot>;
   /** Hides a published listing, or publishes a hidden one again. */
   setListingSuspended(adminId: string, listingId: string, suspended: boolean): Promise<void>;
   setLandlordVerified(adminId: string, landlordId: string, verified: boolean): Promise<void>;
+  /** Newest first. */
+  listLeads(adminId: string): Promise<Lead[]>;
+  updateLead(adminId: string, leadId: string, patch: LeadPatch): Promise<void>;
+  deleteLead(adminId: string, leadId: string): Promise<void>;
 }
 
 export class NotAuthorizedError extends Error {

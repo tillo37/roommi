@@ -2,6 +2,7 @@ import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { getTranslations } from "next-intl/server";
+import { ConciergeBand } from "@/components/home/concierge-band";
 import { HomeHero } from "@/components/home/home-hero";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { LandlordBand } from "@/components/home/landlord-band";
@@ -10,6 +11,7 @@ import { SampleReviews, TrustSection } from "@/components/home/trust-and-reviews
 import { CompareBar } from "@/components/listings/compare-bar";
 import { ExploreFilters } from "@/components/listings/explore-filters";
 import { ListingCard } from "@/components/listings/listing-card";
+import { buttonVariants } from "@/components/ui/button";
 import { searchLink, type SearchParams } from "@/lib/explore-params";
 import { loadExplore } from "@/lib/search/explore";
 import { loadHomeRows } from "@/lib/search/home-rows";
@@ -37,6 +39,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
             favorites={favorites}
           />
         ))}
+        <ConciergeBand />
         <TrustSection />
         <SampleReviews />
         <LandlordBand />
@@ -77,12 +80,17 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         <div className="rounded-2xl border border-dashed p-10 text-center">
           <p className="font-semibold">{t("explore.noResults")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{t("explore.noResultsHint")}</p>
-          <Link href="/" className="text-primary underline">
-            {t("common.reset")}
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <Link href={searchLink("/find", sp)} className={buttonVariants({ className: "h-11 px-5" })}>
+              {t("concierge.title")}
+            </Link>
+            <Link href="/" className={buttonVariants({ variant: "outline", className: "h-11 px-5" })}>
+              {t("common.reset")}
+            </Link>
+          </div>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((r, i) => (
             <li key={r.listing.id} className="rise" style={{ "--i": Math.min(i, 8) } as CSSProperties}>
               <ListingCard

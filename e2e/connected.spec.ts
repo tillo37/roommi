@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 import { test, expect } from "@playwright/test";
 
 test("local connected flow uses separate accounts, Storage, messages and lease decisions", async ({ browser }) => {
@@ -76,7 +77,29 @@ test("local connected flow uses separate accounts, Storage, messages and lease d
   await expect(student.locator("article")).toContainText("Accepted");
   await student.locator('article a[href^="/leases/"]').click();
   await expect(student).toHaveURL(/\/leases\/[\da-f-]+$/);
-  await expect(student.getByText(title, { exact: true })).toBeVisible();
+  await expect(student.getByRole("link", { name: title, exact: true })).toBeVisible();
   await owner.close();
   await student.close();
+});
+
+test("a visitor without an account sends a lead and opens a shortlist", async ({ page }) => {
+  test.skip(!process.env.ROOMMI_LOCAL_SERVICE_KEY, "Requires a local Supabase app running on port 3188");
+  await page.route(/^https:\/\//, (r) => r.abort());
+  const app = "http://127.0.0.1:3188";
+  const contact = crypto.randomUUID() + "@example.org";
+  await page.goto(app + "/find?campus=inu");
+  await page.locator("#nationality").selectOption("UZ");
+  await page.locator("#name").fill("Sample Visitor");
+  await page.locator("#contact").fill(contact);
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByRole("heading", { name: "We've got your request" })).toBeVisible();
+  const service = createClient("http://127.0.0.1:56321", process.env.ROOMMI_LOCAL_SERVICE_KEY!, { auth: { persistSession: false } });
+  const { data: lead } = await service.from("leads").select("shortlist_token,university_id").eq("contact", contact).single();
+  expect(lead!.university_id).toBe("inu");
+  await page.goto(`${app}/shortlist/${lead!.shortlist_token}`);
+  await expect(page.getByRole("heading", { name: "Homes picked for you" })).toBeVisible();
+  // Everything else still needs an account.
+  await page.goto(app + "/admin/leads");
+  await expect(page).toHaveURL(/\/login$/);
 });

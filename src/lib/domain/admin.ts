@@ -82,17 +82,28 @@ function weekStart(iso: string): string {
   return addDays(iso, -((new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7));
 }
 
-function tally(values: Array<string | null>): Array<{ id: string; count: number }> {
+export function tally(values: Array<string | null>): Array<{ id: string; count: number }> {
   const counts = new Map<string, number>();
   for (const v of values) if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
 }
 
-function median(values: number[]): number | null {
+export function median(values: number[]): number | null {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** Counts per week for the charts, oldest first. */
+export function weeklyCounts(createdAt: string[], now: Date): Array<{ weekStart: string; count: number }> {
+  const thisWeek = weekStart(todayIso(now));
+  const weeks = Array.from({ length: WEEKS_SHOWN }, (_, i) => ({ weekStart: addDays(thisWeek, (i - WEEKS_SHOWN + 1) * 7), count: 0 }));
+  for (const at of createdAt) {
+    const week = weeks.find((w) => w.weekStart === weekStart(todayIso(new Date(at))));
+    if (week) week.count += 1;
+  }
+  return weeks;
 }
 
 /** Whole days since the request was sent, in Korean calendar days. */
@@ -105,13 +116,6 @@ export function summarize(snapshot: AdminSnapshot, now: Date): AdminSummary {
   const students = accounts.filter((a) => a.role === "tenant");
   const published = listings.filter((l) => l.status === "published");
   const pending = requests.filter((r) => r.status === "pending");
-
-  const thisWeek = weekStart(todayIso(now));
-  const weekly = Array.from({ length: WEEKS_SHOWN }, (_, i) => ({ weekStart: addDays(thisWeek, (i - WEEKS_SHOWN + 1) * 7), count: 0 }));
-  for (const r of requests) {
-    const week = weekly.find((w) => w.weekStart === weekStart(todayIso(new Date(r.createdAt))));
-    if (week) week.count += 1;
-  }
 
   const decisionDays = requests.flatMap((r) =>
     r.decidedAt && (r.status === "accepted" || r.status === "declined") ? [(Date.parse(r.decidedAt) - Date.parse(r.createdAt)) / DAY] : [],
@@ -127,7 +131,10 @@ export function summarize(snapshot: AdminSnapshot, now: Date): AdminSummary {
       of: new Set(requests.map((r) => r.tenantId)).size,
     },
     medianDecisionDays: median(decisionDays),
-    weekly,
+    weekly: weeklyCounts(
+      requests.map((r) => r.createdAt),
+      now,
+    ),
     universities: tally(students.map((a) => a.universityId)),
     nationalities: tally(students.map((a) => a.nationality)),
     staleRequests: pending

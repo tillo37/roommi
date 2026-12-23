@@ -942,6 +942,7 @@
     },
     "links": {
       "explore": "Tìm nhà",
+      "concierge": "Nhờ đội ngũ tìm giúp",
       "aiSearch": "Tìm bằng AI",
       "mapSearch": "Tìm trên bản đồ",
       "moving": "Hỗ trợ chuyển nhà",
@@ -1105,5 +1106,84 @@
     "homes": "{count, plural, other {# nhà đang đăng}}",
     "noProfile": "Chưa có hồ sơ sinh viên",
     "unverifiedLandlords": "Chủ nhà chưa xác minh"
+  },
+  "concierge": {
+    "title": "Tìm nhà giúp tôi",
+    "subtitle": "Hãy cho chúng tôi biết trường, thời gian và ngân sách của bạn. Đội ngũ Roommi sẽ chọn nhà phù hợp và gửi danh sách cho bạn. Không cần tài khoản.",
+    "bandTitle": "Muốn có người tìm giúp bạn?",
+    "name": "Tên của bạn",
+    "contactMethod": "Chúng tôi nên liên hệ với bạn bằng cách nào?",
+    "contact": "Email, ID hoặc số điện thoại",
+    "stay": "Thời gian ở",
+    "note": "Điều gì khác? (không bắt buộc)",
+    "consent": "Roommi có thể dùng thông tin này để tìm nhà và liên hệ với tôi. Tôi có thể yêu cầu xóa bất cứ lúc nào.",
+    "submit": "Gửi yêu cầu",
+    "demoNote": "Đây là bản demo. Hãy dùng thông tin giả. Sẽ không ai liên hệ với bạn.",
+    "sentTitle": "Chúng tôi đã nhận được yêu cầu",
+    "sentText": "Đội ngũ Roommi sẽ liên hệ với bạn về những căn nhà phù hợp.",
+    "sentDemo": "Trong dịch vụ thật, đội ngũ sẽ liên hệ với bạn về những căn nhà phù hợp. Bạn có thể xem yêu cầu của mình như đội ngũ nhìn thấy.",
+    "seeAdmin": "Xem như đội ngũ Roommi",
+    "limit": "Hiện chúng tôi không thể nhận thêm yêu cầu. Vui lòng thử lại sau.",
+    "shortlistTitle": "Nhà được chọn cho bạn",
+    "shortlistEmpty": "Những căn nhà này không còn nữa. Hãy yêu cầu chúng tôi tìm nhà mới.",
+    "methods": {
+      "email": "Email",
+      "phone": "Điện thoại"
+    }
+  },
+  "leads": {
+    "title": "Khách nhờ tìm",
+    "hint": "Những người nhờ đội ngũ tìm nhà.",
+    "toContact": "{count, plural, other {# người}} đang chờ liên hệ lần đầu",
+    "status": {
+      "new": "Mới",
+      "contacted": "Đã liên hệ",
+      "viewing_sent": "Đã gửi lịch xem",
+      "matched": "Đã có nhà",
+      "lease_signed": "Đã ký hợp đồng",
+      "lost": "Đã đóng"
+    },
+    "lost": {
+      "found_elsewhere": "Đã tìm được nơi khác",
+      "no_fit": "Không có nhà phù hợp",
+      "budget": "Ngân sách quá thấp",
+      "no_reply": "Không trả lời nữa",
+      "other": "Khác"
+    },
+    "stats": {
+      "waiting": "Chờ liên hệ",
+      "open": "Đang xử lý",
+      "matched": "Đã có nhà",
+      "time": "Thời gian trung vị để có nhà"
+    },
+    "issues": {
+      "deposit": "Cọc vượt ngân sách",
+      "rent": "Tiền thuê vượt ngân sách",
+      "move_in": "Trống quá muộn",
+      "term": "Thời gian ở không phù hợp"
+    },
+    "weekly": "Yêu cầu tìm nhà mỗi tuần",
+    "byUniversity": "Yêu cầu theo trường",
+    "byNationality": "Yêu cầu theo quốc tịch",
+    "progress": "Tiến độ",
+    "moveTo": "Chuyển sang “{status}”",
+    "lose": "Đóng yêu cầu",
+    "reason": "Lý do",
+    "reopen": "Mở lại",
+    "needs": "Nhu cầu",
+    "sent": "Ngày gửi",
+    "notes": "Ghi chú nội bộ",
+    "notesHint": "Chỉ quản trị viên thấy.",
+    "shortlist": "Danh sách chọn",
+    "shortlistHint": "Thêm nhà rồi gửi liên kết cho sinh viên. Xem được mà không cần tài khoản.",
+    "suggestions": "Nhà gợi ý",
+    "add": "Thêm",
+    "remove": "Bỏ",
+    "copyLink": "Sao chép liên kết",
+    "copied": "Đã sao chép liên kết.",
+    "openLink": "Mở",
+    "unavailable": "Không còn nữa",
+    "delete": "Xóa yêu cầu",
+    "deleteConfirm": "Xóa thông tin, ghi chú và danh sách của {name}? Không thể hoàn tác."
   }
 }

@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, sessionUserId } from "@/lib/session";
 import { isConnected } from "@/lib/backend";
 import { Plus } from "lucide-react";
 import Link from "next/link";
@@ -11,7 +11,8 @@ import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
 export async function AppShell({ children }: { children: ReactNode }) {
-  const canList = !isConnected || (await getCurrentUser()).role === "landlord";
+  // Visitors without an account see this shell on the concierge pages.
+  const canList = !isConnected || ((await sessionUserId()) !== null && (await getCurrentUser()).role === "landlord");
   const t = await getTranslations("shell");
   return (
     <div className="flex min-h-dvh flex-col">

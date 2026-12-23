@@ -942,6 +942,7 @@
     },
     "links": {
       "explore": "Uy topish",
+      "concierge": "Jamoamizdan so'rang",
       "aiSearch": "AI qidiruv",
       "mapSearch": "Xaritada qidirish",
       "moving": "Ko'chishda yordam",
@@ -1105,5 +1106,84 @@
     "homes": "{count, plural, other {# ta e'lon qilingan uy}}",
     "noProfile": "Talaba profili yo'q",
     "unverifiedLandlords": "Tasdiqlanmagan uy egalari"
+  },
+  "concierge": {
+    "title": "Menga uy toping",
+    "subtitle": "Kampus, sana va byudjetingizni ayting. Roommi jamoasi mos uylarni tanlab, ro'yxatini yuboradi. Akkaunt kerak emas.",
+    "bandTitle": "Uyni siz uchun biz topaylikmi?",
+    "name": "Ismingiz",
+    "contactMethod": "Siz bilan qanday bog'lanaylik?",
+    "contact": "E-mail, ID yoki raqam",
+    "stay": "Yashash muddati",
+    "note": "Yana biror narsa? (ixtiyoriy)",
+    "consent": "Roommi bu ma'lumotlardan menga uy topish va bog'lanish uchun foydalanishi mumkin. Istalgan vaqtda o'chirishni so'rashim mumkin.",
+    "submit": "So'rovni yuborish",
+    "demoNote": "Bu demo. O'ylab topilgan ma'lumot kiriting. Hech kim siz bilan bog'lanmaydi.",
+    "sentTitle": "So'rovingizni oldik",
+    "sentText": "Roommi jamoasi mos uylar bilan siz bilan bog'lanadi.",
+    "sentDemo": "Haqiqiy xizmatda jamoa mos uylar bilan siz bilan bog'lanadi. So'rovingizni jamoa ko'zi bilan ko'rishingiz mumkin.",
+    "seeAdmin": "Jamoa ko'rinishida ochish",
+    "limit": "Hozir ko'proq so'rov qabul qila olmaymiz. Keyinroq urinib ko'ring.",
+    "shortlistTitle": "Siz uchun tanlangan uylar",
+    "shortlistEmpty": "Bu uylar endi bo'sh emas. Bizdan yangilarini so'rang.",
+    "methods": {
+      "email": "E-mail",
+      "phone": "Telefon"
+    }
+  },
+  "leads": {
+    "title": "Murojaatlar",
+    "hint": "Jamoadan uy topishni so'ragan odamlar.",
+    "toContact": "{count, plural, other {# kishi}} birinchi aloqani kutmoqda",
+    "status": {
+      "new": "Yangi",
+      "contacted": "Bog'lanildi",
+      "viewing_sent": "Ko'rish yuborildi",
+      "matched": "Uy topildi",
+      "lease_signed": "Shartnoma tuzildi",
+      "lost": "Yopildi"
+    },
+    "lost": {
+      "found_elsewhere": "Boshqa joydan topdi",
+      "no_fit": "Mos uy yo'q",
+      "budget": "Byudjet kam",
+      "no_reply": "Javob bermay qo'ydi",
+      "other": "Boshqa"
+    },
+    "stats": {
+      "waiting": "Aloqani kutmoqda",
+      "open": "Jarayonda",
+      "matched": "Uy topildi",
+      "time": "Uy topishning median vaqti"
+    },
+    "issues": {
+      "deposit": "Garov byudjetdan yuqori",
+      "rent": "Ijara byudjetdan yuqori",
+      "move_in": "Kech bo'shaydi",
+      "term": "Muddat mos emas"
+    },
+    "weekly": "Haftalik murojaatlar",
+    "byUniversity": "Universitetlar bo'yicha murojaatlar",
+    "byNationality": "Fuqarolik bo'yicha murojaatlar",
+    "progress": "Jarayon",
+    "moveTo": "“{status}” deb belgilash",
+    "lose": "Yopish",
+    "reason": "Sabab",
+    "reopen": "Qayta ochish",
+    "needs": "Nima kerak",
+    "sent": "Yuborilgan",
+    "notes": "Jamoa qaydlari",
+    "notesHint": "Faqat administratorlar ko'radi.",
+    "shortlist": "Tanlangan uylar",
+    "shortlistHint": "Uylarni qo'shing, so'ng havolani talabaga yuboring. Akkauntsiz ochiladi.",
+    "suggestions": "Tavsiya etilgan uylar",
+    "add": "Qo'shish",
+    "remove": "Olib tashlash",
+    "copyLink": "Havolani nusxalash",
+    "copied": "Havola nusxalandi.",
+    "openLink": "Ochish",
+    "unavailable": "Endi bo'sh emas",
+    "delete": "Murojaatni o'chirish",
+    "deleteConfirm": "{name} ma'lumotlari, qaydlari va ro'yxati o'chirilsinmi? Buni qaytarib bo'lmaydi."
   }
 }

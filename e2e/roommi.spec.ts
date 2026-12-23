@@ -102,6 +102,52 @@ test("an admin hides a home from students and the landlord can't republish it", 
   await expect(page.locator("article h1")).toBeVisible();
 });
 
+test("a visitor asks for a home and an admin sends a shortlist", async ({ page, context, baseURL }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/find?campus=inu&stay=semester");
+  await expect(page.locator("#universityId")).toHaveValue("inu");
+  await page.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.locator("#nationality")).toBeFocused();
+  await page.locator("#nationality").selectOption("VN");
+  await page.locator("#name").fill("Sample Visitor");
+  await page.locator("#contact").fill("visitor@example.org");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Send my request" }).click();
+  await expect(page.getByRole("heading", { name: "We've got your request" })).toBeFocused();
+
+  await page.goto("/admin");
+  await page.getByRole("button", { name: "Open as demo admin" }).click();
+  // The address was already /admin, so wait for the switch itself.
+  await expect.poll(async () => (await context.cookies()).some((c) => c.name === "jip_user" && c.value === "admin-soyeon")).toBe(true);
+  await context.addCookies([{ name: "jip_locale", value: "en", url: baseURL! }]);
+  await page.goto("/admin/leads?filter=new");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  await page.getByRole("link", { name: "Sample Visitor" }).click();
+  await expect(page.getByText("visitor@example.org")).toBeVisible();
+  await page.getByRole("button", { name: /^Add: Furnished officetel next/ }).click();
+  await expect(page.getByRole("button", { name: /^Remove: Furnished officetel next/ })).toBeVisible();
+  await page.getByRole("button", { name: "Mark as “Contacted”" }).click();
+  await expect(page.locator('[aria-current="step"]')).toContainText("Contacted");
+  const shortlist = (await page.getByRole("link", { name: "Open", exact: true }).getAttribute("href"))!;
+  await page.goto(shortlist);
+  await expect(page.locator("main article")).toHaveCount(1);
+  await expect(page.locator("main")).toContainText("Furnished officetel next");
+  await expect(page.locator("main")).not.toContainText("Sample Visitor");
+});
+
+for (const locale of ["en", "ko", "zh", "vi", "ru", "uz", "mn"]) {
+  test("concierge pages fit on small phones in " + locale, async ({ page, context, baseURL }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    const cookies = { jip_locale: locale, jip_user: "admin-soyeon" };
+    await context.addCookies(Object.entries(cookies).map(([name, value]) => ({ name, value, url: baseURL! })));
+    for (const path of ["/find", "/shortlist/demo-lead-temuulen", "/admin", "/admin/leads", "/admin/leads/lead-temuulen"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+    }
+  });
+}
+
 for (const locale of ["en", "ko", "zh", "vi", "ru", "uz", "mn"]) {
   test("listing actions fit on phones in " + locale, async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "jip_locale", value: locale, url: baseURL! }]);

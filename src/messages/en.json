@@ -942,6 +942,7 @@
     },
     "links": {
       "explore": "Find a home",
+      "concierge": "Ask our team",
       "aiSearch": "AI search",
       "mapSearch": "Map search",
       "moving": "Moving help",
@@ -1105,5 +1106,84 @@
     "homes": "{count, plural, one {# published home} other {# published homes}}",
     "noProfile": "No student profile yet",
     "unverifiedLandlords": "Unverified landlords"
+  },
+  "concierge": {
+    "title": "Find me a home",
+    "subtitle": "Tell us your campus, dates and budget. Our team picks homes that fit and sends you a shortlist. You don't need an account.",
+    "bandTitle": "Rather have someone search for you?",
+    "name": "Your name",
+    "contactMethod": "How should we contact you?",
+    "contact": "Email, ID or number",
+    "stay": "Length of stay",
+    "note": "Anything else? (optional)",
+    "consent": "Roommi may use these details to find me a home and contact me about it. I can ask for them to be deleted at any time.",
+    "submit": "Send my request",
+    "demoNote": "This is a demo. Use made-up details. Nobody will contact you.",
+    "sentTitle": "We've got your request",
+    "sentText": "Someone from the Roommi team will contact you with homes that fit.",
+    "sentDemo": "In the real service, the team would now contact you with homes that fit. You can see your request the way the team does.",
+    "seeAdmin": "See it as the team",
+    "limit": "We can't take more requests right now. Please try again later.",
+    "shortlistTitle": "Homes picked for you",
+    "shortlistEmpty": "These homes are no longer available. Ask us for new ones.",
+    "methods": {
+      "email": "Email",
+      "phone": "Phone"
+    }
+  },
+  "leads": {
+    "title": "Leads",
+    "hint": "People who asked the team to find them a home.",
+    "toContact": "{count, plural, one {# person is} other {# people are}} waiting for a first contact",
+    "status": {
+      "new": "New",
+      "contacted": "Contacted",
+      "viewing_sent": "Viewing sent",
+      "matched": "Matched",
+      "lease_signed": "Lease signed",
+      "lost": "Lost"
+    },
+    "lost": {
+      "found_elsewhere": "Found a home elsewhere",
+      "no_fit": "Nothing suitable",
+      "budget": "Budget too low",
+      "no_reply": "Stopped replying",
+      "other": "Other"
+    },
+    "stats": {
+      "waiting": "Waiting for contact",
+      "open": "In progress",
+      "matched": "Matched",
+      "time": "Median time to match"
+    },
+    "issues": {
+      "deposit": "Deposit over budget",
+      "rent": "Rent over budget",
+      "move_in": "Free too late",
+      "term": "Stay length doesn't fit"
+    },
+    "weekly": "Leads per week",
+    "byUniversity": "Leads by university",
+    "byNationality": "Leads by nationality",
+    "progress": "Progress",
+    "moveTo": "Mark as “{status}”",
+    "lose": "Mark as lost",
+    "reason": "Reason",
+    "reopen": "Pick up again",
+    "needs": "What they need",
+    "sent": "Sent",
+    "notes": "Team notes",
+    "notesHint": "Only admins see these.",
+    "shortlist": "Shortlist",
+    "shortlistHint": "Add homes, then send the student the link. It works without an account.",
+    "suggestions": "Suggested homes",
+    "add": "Add",
+    "remove": "Remove",
+    "copyLink": "Copy link",
+    "copied": "Link copied.",
+    "openLink": "Open",
+    "unavailable": "No longer available",
+    "delete": "Delete lead",
+    "deleteConfirm": "Delete {name}'s details, notes and shortlist? This can't be undone."
   }
 }

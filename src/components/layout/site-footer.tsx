@@ -9,6 +9,7 @@ const COLUMNS = [
     key: "students",
     links: [
       ["/", "explore"],
+      ["/find", "concierge"],
       ["/assistant", "aiSearch"],
       ["/map", "mapSearch"],
       ["/moving", "moving"],

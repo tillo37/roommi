@@ -45,7 +45,14 @@ agreed, return in progress), *refunded*, or *disputed*.
 before the Deposit is returned. Disagreement opens a **Dispute**, whose evidence forms a timeline.
 
 **Admin** — a member of the Roommi team. Sees accounts, Listings and Lease requests across the platform,
-but not messages, email addresses, budgets or visa details.
+but not messages, account email addresses, budgets or visa details. Contact details and a budget that someone sends with
+a Lead are visible to Admins.
 
 **Hidden listing** — a published Listing an Admin has taken down. The Landlord can't publish it again until
 an Admin restores it.
+
+**Lead** — a request from someone who wants the Roommi team to find them a home. No account is needed. It is *new*,
+*contacted*, *viewing sent*, *matched* or *lease signed*, or *lost* with a reason.
+
+**Shortlist** — the homes an Admin picked for a Lead. Anyone with its private link can open it. It doesn't show the
+person's name or contact details, or exact addresses, and leaves out homes that are no longer published.

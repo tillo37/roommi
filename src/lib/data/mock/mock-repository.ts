@@ -17,6 +17,7 @@ import type {
   ViewingRequest,
 } from "@/lib/domain/types";
 import { checkTerm, leaseEndDate, LeaseRequestError, nextLeaseRequestStatus, termMonths } from "@/lib/domain/lease-request";
+import { ADMIN_NOTES_MAX, canMoveLead, SHORTLIST_MAX, type Lead } from "@/lib/domain/lead";
 import { MOVE_OUT_ITEM_KEYS } from "@/lib/domain/types";
 import { SEED_UNIVERSITIES } from "@/lib/domain/universities";
 import { NotAuthorizedError, NotFoundError, ValidationError, type Repository } from "../repository";
@@ -28,6 +29,7 @@ import {
   seedMessages,
   seedProfiles,
   seedStudentProfiles,
+  seedLeads,
   seedLeaseRequests,
   seedTranslations,
   seedViewingRequests,
@@ -50,7 +52,11 @@ interface Store {
   payments: Map<string, RentPayment>;
   deposits: Map<string, Deposit>; // by leaseId
   moveOuts: Map<string, MoveOutReport>; // by leaseId
+  leads: Map<string, Lead>;
 }
+
+/** Keeps one demo visitor from filling the server's memory. */
+const DEMO_LEAD_LIMIT = 30;
 
 let counter = 0;
 export function newId(prefix: string): string {
@@ -175,6 +181,7 @@ function createStore(): Store {
     payments: new Map(),
     deposits: new Map(),
     moveOuts: new Map(),
+    leads: new Map(seedLeads.map((l) => [l.id, clone(l)])),
   };
   seedLeases(store);
   return store;
@@ -200,6 +207,7 @@ export function createMockRepository(yearShift = 0): MockRepository {
       p.programEnd = shift(p.programEnd);
       if (p.arrivalDate) p.arrivalDate = shift(p.arrivalDate);
     }
+    for (const l of s.leads.values()) l.moveIn = shift(l.moveIn);
     for (const r of s.leaseRequests.values()) {
       r.moveIn = shift(r.moveIn);
       r.endDate = leaseEndDate(r.moveIn, r.months);
@@ -602,6 +610,58 @@ export function createMockRepository(yearShift = 0): MockRepository {
       if (req.tenantId !== tenantId) throw new NotAuthorizedError();
       req.status = "cancelled";
       return clone(req);
+    },
+
+    async createLead(input) {
+      if (input.moveIn < todayIso() || !s.universities.has(input.universityId)) throw new ValidationError("invalid");
+      if (s.leads.size >= DEMO_LEAD_LIMIT) throw new ValidationError("rate_limited");
+      const id = newId("lead");
+      s.leads.set(id, {
+        ...clone(input),
+        id,
+        status: "new",
+        lostReason: null,
+        adminNotes: "",
+        listingIds: [],
+        shortlistToken: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        matchedAt: null,
+      });
+    },
+    async getShortlist(token) {
+      const lead = [...s.leads.values()].find((l) => l.shortlistToken === token);
+      if (!lead) return null;
+      const listings = lead.listingIds.flatMap((id) => s.listings.get(id) ?? []).filter((l) => l.status === "published");
+      return clone({ universityId: lead.universityId, moveIn: lead.moveIn, stayMonths: lead.stayMonths, listings });
+    },
+    async listLeads(adminId) {
+      assertAdmin(adminId);
+      return [...s.leads.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(clone);
+    },
+    async updateLead(adminId, leadId, patch) {
+      assertAdmin(adminId);
+      const lead = s.leads.get(leadId);
+      if (!lead) throw new ValidationError("invalid");
+      if ("to" in patch) {
+        if (lead.status !== patch.from || !canMoveLead(patch.from, patch.to) || (patch.to === "lost" && !patch.lostReason))
+          throw new ValidationError("invalid_transition");
+        lead.status = patch.to;
+        lead.lostReason = patch.to === "lost" ? patch.lostReason! : null;
+        if (patch.to === "matched") lead.matchedAt = new Date().toISOString();
+        if (patch.to === "contacted") lead.matchedAt = null;
+      } else if ("adminNotes" in patch) {
+        if (patch.adminNotes.length > ADMIN_NOTES_MAX) throw new ValidationError("invalid");
+        lead.adminNotes = patch.adminNotes;
+      } else {
+        const ids = patch.listingIds;
+        if (ids.length > SHORTLIST_MAX || new Set(ids).size !== ids.length || ids.some((id) => !s.listings.has(id)))
+          throw new ValidationError("invalid");
+        lead.listingIds = [...ids];
+      }
+    },
+    async deleteLead(adminId, leadId) {
+      assertAdmin(adminId);
+      if (!s.leads.delete(leadId)) throw new ValidationError("invalid");
     },
 
     async getAdminSnapshot(adminId) {

@@ -3,7 +3,8 @@
 import { toast } from "sonner";
 import { ArrowUp, ChevronLeft, Languages } from "lucide-react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,7 +24,7 @@ function mergeThread(old: ChatThreadView, next: ChatThreadView): ChatThreadView 
 
 function Bubble({ m }: { m: ChatMessageView }) {
   const t = useTranslations();
-  const format = useFormatter();
+  const formatDate = useDateText();
   const [showOriginal, setShowOriginal] = useState(false);
   const translated = m.translatedFrom !== null && m.provider !== "demo";
   return (
@@ -38,7 +39,7 @@ function Bubble({ m }: { m: ChatMessageView }) {
         {showOriginal ? m.originalText : m.text}
       </div>
       <div className="flex items-center gap-2 px-1 text-[11px] text-muted-foreground">
-        <time dateTime={m.createdAt}>{format.dateTime(new Date(m.createdAt), { hour: "numeric", minute: "2-digit" })}</time>
+        <time dateTime={m.createdAt}>{formatDate(new Date(m.createdAt), { hour: "numeric", minute: "2-digit" })}</time>
         {translated && (
           <>
             <span aria-hidden>·</span>

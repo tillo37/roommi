@@ -942,6 +942,7 @@
     },
     "links": {
       "explore": "找房",
+      "concierge": "请团队帮忙找",
       "aiSearch": "AI 搜索",
       "mapSearch": "地图找房",
       "moving": "搬家帮助",
@@ -1105,5 +1106,84 @@
     "homes": "{count, plural, other {# 套已发布房源}}",
     "noProfile": "尚无学生资料",
     "unverifiedLandlords": "未认证房东"
+  },
+  "concierge": {
+    "title": "帮我找房",
+    "subtitle": "告诉我们你的校区、日期和预算。Roommi 团队会挑选合适的房源并发给你。无需注册账号。",
+    "bandTitle": "想让别人帮你找房？",
+    "name": "你的姓名",
+    "contactMethod": "我们该如何联系你？",
+    "contact": "邮箱、账号或号码",
+    "stay": "居住时长",
+    "note": "还有其他要求吗？（选填）",
+    "consent": "Roommi 可以使用这些信息为我找房并与我联系。我可以随时要求删除。",
+    "submit": "发送请求",
+    "demoNote": "这是演示。请填写虚构信息。不会有人联系你。",
+    "sentTitle": "我们已收到你的请求",
+    "sentText": "Roommi 团队会带着合适的房源联系你。",
+    "sentDemo": "在正式服务中，团队会带着合适的房源联系你。你可以从团队的视角查看自己的请求。",
+    "seeAdmin": "以团队视角查看",
+    "limit": "我们暂时无法接收更多请求。请稍后再试。",
+    "shortlistTitle": "为你挑选的房源",
+    "shortlistEmpty": "这些房源已无法租用。请让我们重新为你挑选。",
+    "methods": {
+      "email": "电子邮件",
+      "phone": "电话"
+    }
+  },
+  "leads": {
+    "title": "找房委托",
+    "hint": "请团队帮忙找房的人。",
+    "toContact": "{count, plural, other {# 人}}正在等待首次联系",
+    "status": {
+      "new": "新委托",
+      "contacted": "已联系",
+      "viewing_sent": "已发看房安排",
+      "matched": "已匹配",
+      "lease_signed": "已签约",
+      "lost": "已关闭"
+    },
+    "lost": {
+      "found_elsewhere": "已在别处找到",
+      "no_fit": "没有合适的房源",
+      "budget": "预算过低",
+      "no_reply": "不再回复",
+      "other": "其他"
+    },
+    "stats": {
+      "waiting": "等待联系",
+      "open": "进行中",
+      "matched": "已匹配",
+      "time": "匹配时间中位数"
+    },
+    "issues": {
+      "deposit": "押金超出预算",
+      "rent": "月租超出预算",
+      "move_in": "空出时间太晚",
+      "term": "居住时长不符"
+    },
+    "weekly": "每周找房委托",
+    "byUniversity": "各大学委托数",
+    "byNationality": "各国籍委托数",
+    "progress": "进度",
+    "moveTo": "标记为“{status}”",
+    "lose": "关闭委托",
+    "reason": "原因",
+    "reopen": "重新跟进",
+    "needs": "需求",
+    "sent": "提交日期",
+    "notes": "团队备注",
+    "notesHint": "仅管理员可见。",
+    "shortlist": "推荐清单",
+    "shortlistHint": "添加房源，然后把链接发给学生。无需账号即可打开。",
+    "suggestions": "推荐房源",
+    "add": "添加",
+    "remove": "移除",
+    "copyLink": "复制链接",
+    "copied": "链接已复制。",
+    "openLink": "打开",
+    "unavailable": "已无法租用",
+    "delete": "删除委托",
+    "deleteConfirm": "删除 {name} 的信息、备注和清单？此操作无法撤销。"
   }
 }

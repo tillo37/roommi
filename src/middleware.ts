@@ -30,7 +30,8 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await db.auth.getUser();
   const path = request.nextUrl.pathname;
-  if (!user && !["/login", "/auth/callback"].includes(path)) {
+  const open = ["/login", "/auth/callback", "/find"].includes(path) || path.startsWith("/shortlist/");
+  if (!user && !open) {
     if (path.startsWith("/api/")) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     return NextResponse.redirect(new URL("/login", request.url));
   }

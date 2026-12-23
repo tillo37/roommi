@@ -1,7 +1,8 @@
 "use client";
 
 import { Camera, CheckCircle2, Circle } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useDateText } from "@/components/common/use-date-text";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveMoveOut } from "@/app/actions";
@@ -14,7 +15,7 @@ import { cn } from "@/lib/utils";
 export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report: MoveOutReport | null; side: "tenant" | "landlord" }) {
   const t = useTranslations("lease");
   const common = useTranslations("common");
-  const format = useFormatter();
+  const formatDate = useDateText();
   const [pending, startTransition] = useTransition();
   const [items, setItems] = useState<MoveOutItem[]>(report?.items ?? MOVE_OUT_ITEM_KEYS.map((key) => ({ key, ok: true })));
   const [photos, setPhotos] = useState<string[]>(report?.photoUrls ?? []);
@@ -122,7 +123,7 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
               {c.label}
               <span className="block text-xs">
                 {c.at
-                  ? format.dateTime(new Date(c.at), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+                  ? formatDate(new Date(c.at), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
                   : t("notConfirmed")}
               </span>
             </span>
