@@ -45,7 +45,7 @@ export function MoveOutForm({ leaseId, report, side }: { leaseId: string; report
       <ul className="divide-y rounded-2xl border">
         {items.map((item, i) => (
           <li key={item.key} className="space-y-2 p-3">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-medium">{t(`moveOutItems.${item.key}`)}</span>
               <div className="flex gap-1" role="group" aria-label={t(`moveOutItems.${item.key}`)}>
                 {[true, false].map((ok) => (

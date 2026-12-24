@@ -105,13 +105,15 @@ test("an admin hides a home from students and the landlord can't republish it", 
 test("a visitor asks for a home and an admin sends a shortlist", async ({ page, context, baseURL }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/find?campus=inu&stay=semester");
-  await expect(page.locator("#universityId")).toHaveValue("inu");
+  // While the page streams in, a hidden copy of the form can exist too.
+  const form = page.locator("form").filter({ visible: true });
+  await expect(form.locator("#universityId")).toHaveValue("inu");
   await page.getByRole("button", { name: "Send my request" }).click();
-  await expect(page.locator("#nationality")).toBeFocused();
-  await page.locator("#nationality").selectOption("VN");
-  await page.locator("#name").fill("Sample Visitor");
-  await page.locator("#contact").fill("visitor@example.org");
-  await page.getByRole("checkbox").check();
+  await expect(form.locator("#nationality")).toBeFocused();
+  await form.locator("#nationality").selectOption("VN");
+  await form.locator("#name").fill("Sample Visitor");
+  await form.locator("#contact").fill("visitor@example.org");
+  await form.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Send my request" }).click();
   await expect(page.getByRole("heading", { name: "We've got your request" })).toBeFocused();
 
